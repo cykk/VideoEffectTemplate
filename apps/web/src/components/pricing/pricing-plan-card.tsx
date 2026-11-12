@@ -59,20 +59,20 @@ export function PricingPlanCard({
   const ctaClassName = cn(
     "h-11 w-full rounded-lg text-sm font-semibold transition-colors duration-200",
     isCurrentPlan &&
-      "cursor-default border border-slate-200 bg-slate-100 text-slate-500 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-500",
+      "cursor-default border border-border bg-muted text-muted-foreground hover:border-border hover:bg-muted hover:text-muted-foreground",
     !isCurrentPlan &&
       isPrimaryCta &&
-      "bg-primary text-white shadow-sm hover:bg-primary/90",
+      "bg-cta text-cta-foreground shadow-sm hover:bg-cta-hover",
     !isCurrentPlan &&
       !isPrimaryCta &&
       !checkoutDisabled &&
       cn(
-        "border border-slate-300 bg-white text-slate-900 shadow-none",
+        "border border-border bg-card text-foreground shadow-none",
         "group-hover:border-primary group-hover:bg-primary/5 group-hover:text-primary",
         "hover:border-primary hover:bg-primary/5 hover:text-primary"
       ),
     checkoutDisabled &&
-      "cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400 hover:border-slate-200 hover:bg-slate-100 hover:text-slate-400 group-hover:border-slate-200 group-hover:bg-slate-100 group-hover:text-slate-400"
+      "cursor-not-allowed border-border bg-muted text-muted-foreground/70 hover:border-border hover:bg-muted hover:text-muted-foreground/70 group-hover:border-border group-hover:bg-muted group-hover:text-muted-foreground/70"
   );
 
   const ctaButton = (
@@ -107,16 +107,16 @@ export function PricingPlanCard({
       <div
       onClick={onSelect}
       className={cn(
-        "group relative flex h-full cursor-pointer flex-col rounded-2xl border bg-white p-6 shadow-sm transition-[border-color,box-shadow] duration-200",
+        "group relative flex h-full cursor-pointer flex-col rounded-2xl border bg-card p-6 shadow-sm transition-[border-color,box-shadow] duration-200",
         isSelected
-          ? "border-2 border-primary bg-white"
-          : "border-2 border-slate-200 hover:border-slate-300 hover:shadow-md",
+          ? "border-2 border-primary bg-card"
+          : "border-2 border-border hover:border-border hover:shadow-md",
         className
       )}
     >
       <div className="mb-5 text-center">
-        <h3 className="text-2xl font-bold text-slate-900">{name}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-slate-500">{description}</p>
+        <h3 className="text-2xl font-bold text-foreground">{name}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
       </div>
 
       <div className="mb-5" onClick={(event) => event.stopPropagation()}>
@@ -138,7 +138,7 @@ export function PricingPlanCard({
               className="mt-0.5 size-4 shrink-0 text-primary"
               aria-hidden="true"
             />
-            <span className="text-sm leading-relaxed text-slate-600">{feature}</span>
+            <span className="text-sm leading-relaxed text-muted-foreground">{feature}</span>
           </li>
         ))}
       </ul>

@@ -21,13 +21,13 @@ export function PlanTypeToggle({
   
   return (
     <div className={cn("flex justify-center", className)}>
-      <div className="inline-flex items-center gap-2 p-1 bg-slate-50/50 backdrop-blur-sm rounded-xl border border-neutral-800">
+      <div className="inline-flex items-center gap-2 p-1 bg-background/50 backdrop-blur-sm rounded-xl border border-neutral-800">
         <button
           onClick={() => onPlanTypeChange('subscription')}
           className={cn(
             "px-6 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
             planType === 'subscription'
-              ? "bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/30"
+              ? "bg-gradient-to-r from-primary to-primary text-white shadow-lg shadow-primary/30"
               : "text-neutral-400 hover:text-neutral-200"
           )}
         >
@@ -38,7 +38,7 @@ export function PlanTypeToggle({
           className={cn(
             "px-6 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
             planType === 'credits'
-              ? "bg-gradient-to-r from-brand-500 to-brand-600 text-white shadow-lg shadow-brand-500/30"
+              ? "bg-gradient-to-r from-primary to-primary text-white shadow-lg shadow-primary/30"
               : "text-neutral-400 hover:text-neutral-200"
           )}
         >

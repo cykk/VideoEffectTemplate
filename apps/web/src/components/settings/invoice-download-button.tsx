@@ -177,7 +177,7 @@ export function InvoiceDownloadButton({
       size="sm"
       onClick={handleDownload}
       disabled={isGenerating}
-      className="h-8 w-8 cursor-pointer rounded-full p-0 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100"
+      className="h-8 w-8 cursor-pointer rounded-full p-0 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-50 dark:text-neutral-400 dark:hover:bg-elevated dark:hover:text-neutral-100"
       title={copy.downloadTitle}
     >
       <Download className={`h-4 w-4 ${isGenerating ? "animate-pulse" : ""}`} />

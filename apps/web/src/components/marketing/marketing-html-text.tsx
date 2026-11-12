@@ -14,7 +14,7 @@ export function MarketingHtmlText({
   return (
     <Component
       className={cn(
-        "[&_strong]:font-semibold [&_strong]:text-slate-900",
+        "[&_strong]:font-semibold [&_strong]:text-foreground",
         className
       )}
       dangerouslySetInnerHTML={{ __html: html }}

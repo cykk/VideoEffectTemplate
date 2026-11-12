@@ -36,7 +36,7 @@ export function AccountPageClient({ locale }: AccountPageClientProps) {
     <div className="max-w-4xl">
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-foreground">{profile.subtitle}</h1>
-        <p className="mt-2 text-slate-500">{profile.description}</p>
+        <p className="mt-2 text-muted-foreground">{profile.description}</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -72,21 +72,21 @@ export function AccountPageClient({ locale }: AccountPageClientProps) {
               </div>
               <div>
                 <p className="font-medium text-foreground">{user.name || profile.noNameSet}</p>
-                <p className="text-sm text-slate-400">{user.email}</p>
+                <p className="text-sm text-muted-foreground/70">{user.email}</p>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center gap-2">
-                <Mail className="h-4 w-4 text-slate-500" />
-                <span className="text-sm text-slate-500">{profile.basicInfo.emailLabel}</span>
+                <Mail className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">{profile.basicInfo.emailLabel}</span>
               </div>
               <p className="text-sm font-medium text-foreground">{user.email}</p>
             </div>
 
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-slate-500" />
-              <span className="text-sm text-slate-500">{profile.basicInfo.registrationDate}</span>
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm text-muted-foreground">{profile.basicInfo.registrationDate}</span>
             </div>
             <p className="text-sm font-medium text-foreground">
               {user.createdAt
@@ -106,19 +106,19 @@ export function AccountPageClient({ locale }: AccountPageClientProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">{profile.accountStatus.emailVerification}</span>
+              <span className="text-sm text-muted-foreground">{profile.accountStatus.emailVerification}</span>
               <Badge variant={user.emailVerified ? "default" : "secondary"}>
                 {user.emailVerified ? profile.accountStatus.verified : profile.accountStatus.unverified}
               </Badge>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">{profile.accountStatus.accountStatus}</span>
+              <span className="text-sm text-muted-foreground">{profile.accountStatus.accountStatus}</span>
               <Badge variant="default">{profile.accountStatus.normal}</Badge>
             </div>
 
             <div className="flex items-center justify-between">
-              <span className="text-sm text-slate-500">{profile.accountStatus.loginMethod}</span>
+              <span className="text-sm text-muted-foreground">{profile.accountStatus.loginMethod}</span>
               <Badge variant="outline">
                 {user.image ? profile.accountStatus.oauth : profile.accountStatus.emailLogin}
               </Badge>
@@ -128,10 +128,10 @@ export function AccountPageClient({ locale }: AccountPageClientProps) {
       </div>
 
       <div className="mt-8 flex gap-4">
-        <button className="inline-flex items-center justify-center rounded-md bg-brand-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+        <button className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
           {profile.actions.editProfile}
         </button>
-        <button className="inline-flex items-center justify-center rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
+        <button className="inline-flex items-center justify-center rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-400">
           {profile.actions.changePassword}
         </button>
       </div>

@@ -221,7 +221,7 @@ export function BillingHistory({ dict, locale }: BillingHistoryProps) {
         <div className="space-y-4">
           {orders.map((order, index) => (
             <div key={order.id}>
-              <div className="flex items-center justify-between p-4 rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 hover:shadow-md transition-shadow">
+              <div className="flex items-center justify-between p-4 rounded-lg border border-neutral-200 bg-card dark:border-border dark:bg-card hover:shadow-md transition-shadow">
                 <div className="flex items-center gap-4 flex-1">
                   <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900">
                     <CreditCard className="h-5 w-5 text-blue-600 dark:text-blue-400" />
@@ -229,7 +229,7 @@ export function BillingHistory({ dict, locale }: BillingHistoryProps) {
                   
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-neutral-900 dark:text-neutral-100">
+                      <h4 className="font-semibold text-neutral-900 dark:text-foreground">
                         {order.productName}
                       </h4>
                       <Badge variant={getStatusBadgeVariant(order.status)} className="flex items-center gap-1">
@@ -251,7 +251,7 @@ export function BillingHistory({ dict, locale }: BillingHistoryProps) {
                   </div>
                   
                   <div className="text-right">
-                    <p className="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+                    <p className="text-lg font-bold text-neutral-900 dark:text-foreground">
                       {formatAmount(order.amount, order.currency)}
                     </p>
                   </div>

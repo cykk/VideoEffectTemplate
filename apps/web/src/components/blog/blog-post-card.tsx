@@ -29,8 +29,8 @@ export function BlogPostCard({ post, dictionary, locale }: BlogPostCardProps) {
   );
 
   return (
-    <article className="group flex h-full flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
-      <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+    <article className="group flex h-full flex-col rounded-2xl border border-border/80 bg-card p-6 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
+      <div className="mb-4 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
           <Calendar className="h-4 w-4" aria-hidden="true" />
           <time dateTime={post.publishedAt}>
@@ -43,20 +43,20 @@ export function BlogPostCard({ post, dictionary, locale }: BlogPostCardProps) {
         </span>
       </div>
 
-      <h2 className="text-xl font-semibold tracking-tight text-slate-900 transition-colors group-hover:text-brand-700">
-        <Link href={href} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+      <h2 className="text-xl font-semibold tracking-tight text-foreground transition-colors group-hover:text-primary">
+        <Link href={href} className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {post.title}
         </Link>
       </h2>
 
-      <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">{post.description}</p>
+      <p className="mt-3 flex-1 text-sm leading-6 text-muted-foreground">{post.description}</p>
 
       {post.tags.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2" aria-label={dictionary.tagsLabel}>
           {post.tags.map((tag) => (
             <li
               key={tag}
-              className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600"
+              className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground"
             >
               {tag}
             </li>
@@ -67,7 +67,7 @@ export function BlogPostCard({ post, dictionary, locale }: BlogPostCardProps) {
       <div className="mt-6">
         <Link
           href={href}
-          className="inline-flex items-center text-sm font-semibold text-brand-600 transition-colors hover:text-brand-700"
+          className="inline-flex items-center text-sm font-semibold text-primary transition-colors hover:text-primary"
         >
           {dictionary.readMore}
         </Link>

@@ -8,6 +8,17 @@ process.env.REPLICATE_WEBHOOK_SECRET = 'test-secret';
 process.env.AI_FEATURES = JSON.stringify({
   image: { version: 'a'.repeat(64), credits: 25 },
   raindance: { version: 'b'.repeat(64), credits: 20, kind: 'image_pair', imageFields: ['image', 'image_2'], params: { aspect_ratio: '9:16' } },
+  'image-to-video': {
+    version: 'c'.repeat(64),
+    credits: 50,
+    kind: 'image_single',
+    promptField: 'prompt',
+    imageFields: ['image'],
+    defaultVariant: 'wan-video/wan-2.5-i2v',
+    variants: {
+      'wan-video/wan-2.5-i2v': { version: 'c'.repeat(64), credits: 50, params: { duration: 5 } },
+    },
+  },
 });
 process.env.BETTER_AUTH_SECRET = 'test-auth-secret-for-upload-tokens';
 process.env.NEXT_PUBLIC_APP_URL = 'https://api.example.com';
@@ -177,5 +188,37 @@ test('image pair job rejects bad or duplicated uploads without charging', async 
   await assert.rejects(jobs.submitAiJob('user', 'raindance-req-2', 'raindance', { images: [one.token, one.token] }), /invalid/);
   await assert.rejects(jobs.submitAiJob('user', 'raindance-req-2', 'raindance', { images: [one.token] }), /invalid/);
   await assert.rejects(jobs.submitAiJob('user', 'raindance-req-2', 'raindance', { prompt: 'text only' }), /invalid/);
+  assert.equal((await account()).totalBalance, 100);
+});
+
+test('image single job sends prompt, presigned image, and merged options', async () => {
+  const one = await uploads.storeAiUpload(jpeg());
+  let sent;
+  requestPrediction = async body => { sent = body; return { id: 'pred-i2v', status: 'starting' }; };
+  const job = await jobs.submitAiJob('user', 'i2v-req-1', 'image-to-video', {
+    prompt: 'A cat walking in the rain',
+    images: [one.token],
+    variantSlug: 'wan-video/wan-2.5-i2v',
+    options: { duration: 10, aspect_ratio: '16:9' },
+  });
+  assert.equal(job.featureKey, 'image-to-video');
+  assert.equal((await account()).totalBalance, 50);
+  assert.equal(sent.version, 'c'.repeat(64));
+  assert.equal(sent.input.prompt, 'A cat walking in the rain');
+  assert.equal(sent.input.duration, 10);
+  assert.equal(sent.input.aspect_ratio, '16:9');
+  assert.match(sent.input.image, /^https:\/\/r2\.example\.com\/private\/ai-uploads\//);
+});
+
+test('image single job rejects missing prompt or image without charging', async () => {
+  const one = await uploads.storeAiUpload(jpeg());
+  await assert.rejects(
+    jobs.submitAiJob('user', 'i2v-req-2', 'image-to-video', { images: [one.token], variantSlug: 'wan-video/wan-2.5-i2v' }),
+    /invalid/,
+  );
+  await assert.rejects(
+    jobs.submitAiJob('user', 'i2v-req-2', 'image-to-video', { prompt: 'only text', variantSlug: 'wan-video/wan-2.5-i2v' }),
+    /invalid/,
+  );
   assert.equal((await account()).totalBalance, 100);
 });

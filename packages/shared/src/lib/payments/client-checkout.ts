@@ -1,5 +1,7 @@
 const TOOL_PATH_PATTERNS = [
     /^\/$/,
+    /^\/raindance\/?$/,
+    /^\/creations\/?$/,
 ]
 
 export const PAYMENT_CREDITS_REFRESH_KEY = "payment-credits-refresh"

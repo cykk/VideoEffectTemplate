@@ -61,7 +61,7 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
   return (
     <div>
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">{billingDict.title}</h1>
+        <h1 className="text-2xl font-bold text-neutral-900 dark:text-foreground mb-2">{billingDict.title}</h1>
         <p className="text-base text-neutral-600 dark:text-neutral-400">{billingDict.pageDescription}</p>
       </div>
 
@@ -69,16 +69,16 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
         {ordersData.map((order) => (
           <div
             key={order.id}
-            className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4 sm:p-6 hover:bg-neutral-50 dark:hover:bg-neutral-900/50 transition-colors"
+            className="rounded-lg border border-neutral-200 dark:border-border bg-card dark:bg-card p-4 sm:p-6 hover:bg-neutral-50 dark:hover:bg-neutral-900/50 transition-colors"
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-4 flex-1">
-                <div className="p-3 rounded-lg bg-neutral-100 dark:bg-neutral-800 hidden sm:block">
+                <div className="p-3 rounded-lg bg-neutral-100 dark:bg-elevated hidden sm:block">
                   <Receipt className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
                 </div>
                 <div className="space-y-1">
                   <div className="flex items-center gap-3">
-                    <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">{order.product}</h3>
+                    <h3 className="text-base font-semibold text-neutral-900 dark:text-foreground">{order.product}</h3>
                     <span className={`inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ${order.statusColor}`}>
                       {order.statusLabel}
                     </span>
@@ -103,8 +103,8 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between sm:justify-end gap-6 sm:pl-4 sm:border-l sm:border-neutral-100 sm:dark:border-neutral-800">
-                <div className="text-xl font-semibold text-neutral-900 dark:text-neutral-100">{order.amount}</div>
+              <div className="flex items-center justify-between sm:justify-end gap-6 sm:pl-4 sm:border-l sm:border-neutral-100 sm:dark:border-border">
+                <div className="text-xl font-semibold text-neutral-900 dark:text-foreground">{order.amount}</div>
               </div>
             </div>
             {order.receipts?.map(receipt => <div key={receipt.id} className="mt-3 border-t pt-2 text-sm">
@@ -118,7 +118,7 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
       </div>
 
       {ordersData.length === 0 && (
-        <div className="rounded-lg border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-12 text-center">
+        <div className="rounded-lg border border-neutral-200 dark:border-border bg-card dark:bg-card p-12 text-center">
           <Receipt className="w-12 h-12 text-neutral-400 dark:text-neutral-600 mx-auto mb-4" />
           <p className="text-base text-neutral-500 dark:text-neutral-400">{billingDict.noRecords}</p>
         </div>
@@ -129,20 +129,20 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
           {pagination.hasPrev ? (
             <Link
               href={buildHref(pagination.currentPage - 1)}
-              className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 hover:text-neutral-900 dark:hover:text-neutral-100 transition-all shadow-sm"
+              className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-border bg-card dark:bg-card text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 hover:text-neutral-900 dark:hover:text-neutral-100 transition-all shadow-sm"
             >
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">{paginationDict.previous}</span>
             </Link>
           ) : (
-            <div className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-medium text-neutral-700 dark:text-neutral-300 opacity-40 cursor-not-allowed">
+            <div className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-border bg-card dark:bg-card text-sm font-medium text-neutral-700 dark:text-neutral-300 opacity-40 cursor-not-allowed">
               <ChevronLeft className="w-4 h-4" />
               <span className="hidden sm:inline">{paginationDict.previous}</span>
             </div>
           )}
 
           <div className="mx-4 flex items-center gap-1 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <span className="px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 min-w-[2rem] text-center">
+            <span className="px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-elevated text-neutral-900 dark:text-foreground min-w-[2rem] text-center">
               {pagination.currentPage}
             </span>
             <span className="text-neutral-400 dark:text-neutral-600">/</span>
@@ -152,13 +152,13 @@ export function OrdersPageClient({ locale }: { locale: Locale }) {
           {pagination.hasNext ? (
             <Link
               href={buildHref(pagination.currentPage + 1)}
-              className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 hover:text-neutral-900 dark:hover:text-neutral-100 transition-all shadow-sm"
+              className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-border bg-card dark:bg-card text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-neutral-900 hover:text-neutral-900 dark:hover:text-neutral-100 transition-all shadow-sm"
             >
               <span className="hidden sm:inline">{paginationDict.next}</span>
               <ChevronRight className="w-4 h-4" />
             </Link>
           ) : (
-            <div className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 text-sm font-medium text-neutral-700 dark:text-neutral-300 opacity-40 cursor-not-allowed">
+            <div className="inline-flex items-center justify-center h-9 px-4 gap-2 rounded-md border border-neutral-200 dark:border-border bg-card dark:bg-card text-sm font-medium text-neutral-700 dark:text-neutral-300 opacity-40 cursor-not-allowed">
               <span className="hidden sm:inline">{paginationDict.next}</span>
               <ChevronRight className="w-4 h-4" />
             </div>

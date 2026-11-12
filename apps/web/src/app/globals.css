@@ -1,7 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@theme inline {
+/* dark: 变体：仅在 .dark 或工作台作用域内生效，不再跟随系统深色模式 */
+@custom-variant dark (&:where(.dark, .dark *, .workspace-theme, .workspace-theme *));
+
+/* 原子层：inline + static，变量始终输出到 :root，供 .workspace-theme 等作用域引用 */
+@theme static inline {
 
 
     /*基础设施：设置 Tailwind v4 的默认无衬线字体为 Inter。  */
@@ -49,7 +53,64 @@
     --color-accent-900: var(--color-brand-900);
     --color-accent-950: var(--color-brand-950);
 
-    /* Slate 灰度（中性色） */
+    /* Studio（工作台深色底，对齐 zeovid Cinema Dark） */
+    --color-studio-black: #0A0A0F;
+    --color-studio-dark: #141419;
+    --color-studio-card: #1C1C24;
+    --color-studio-elevated: #23232D;
+    --color-studio-border: #2A2A35;
+
+    /* Indigo 主色调（工作台链接 / 选中，与 zeovid 完整色阶一致） */
+    --color-indigo-50: #EEF2FF;
+    --color-indigo-100: #E0E7FF;
+    --color-indigo-200: #C7D2FE;
+    --color-indigo-300: #A5B4FC;
+    --color-indigo-400: #818CF8;
+    --color-indigo-500: #6366F1;
+    --color-indigo-600: #4F46E5;
+    --color-indigo-700: #4338CA;
+    --color-indigo-800: #3730A3;
+    --color-indigo-900: #312E81;
+    --color-indigo-950: #1E3A8A;
+
+    /* Cyan 强调色（工作台主 CTA / Generate，与 zeovid 完整色阶一致） */
+    --color-cyan-50: #ECFEFF;
+    --color-cyan-100: #CFFAFE;
+    --color-cyan-200: #A5F3FC;
+    --color-cyan-300: #67E8F9;
+    --color-cyan-400: #22D3EE;
+    --color-cyan-500: #06B6D4;
+    --color-cyan-600: #0891B2;
+    --color-cyan-700: #0E7490;
+    --color-cyan-800: #155E75;
+    --color-cyan-900: #164E63;
+    --color-cyan-950: #083344;
+
+    /* Platform 语义色（工作台 B1：Indigo 交互 + Cyan 行动） */
+    --color-platform-link: var(--color-indigo-400);
+    --color-platform-link-strong: var(--color-indigo-500);
+    --color-platform-cta: var(--color-cyan-500);
+    --color-platform-cta-hover: var(--color-cyan-600);
+    /* CTA 文字色：深色字 on Cyan-500 对比度 8.14:1（白字仅 2.43:1，不达 WCAG AA） */
+    --color-platform-cta-foreground: #0A0A0F;
+
+    /* 侧栏 NEW / HOT 徽标 */
+    --color-chrome-badge-hot: #EF4444;
+
+    /* Neutral 灰度（工作台 / zeovid Cinema Dark 文案） */
+    --color-neutral-50: #F9FAFB;
+    --color-neutral-100: #F3F4F6;
+    --color-neutral-200: #E5E7EB;
+    --color-neutral-300: #D1D5DB;
+    --color-neutral-400: #9CA3AF;
+    --color-neutral-500: #6B7280;
+    --color-neutral-600: #4B5563;
+    --color-neutral-700: #374151;
+    --color-neutral-800: #1F2937;
+    --color-neutral-900: #111827;
+    --color-neutral-950: #030712;
+
+  /* Slate 灰度（中性色） */
     --color-slate-50: #F8FAFC;
     --color-slate-100: #F1F5F9;
     --color-slate-200: #E2E8F0;
@@ -71,7 +132,15 @@
     --color-amber-500: #F59E0B;
     --color-red-500: #EF4444;
     --color-blue-500: #3B82F6;
+}
 
+/*
+ * 语义层：必须使用非 inline 的 @theme。
+ * 原因：@theme inline 会把 var(--color-panel) 直接展开成具体值，
+ * 导致 .workspace-theme 等作用域对语义变量的覆盖对工具类完全无效。
+ * 使用 static 确保变量始终输出到 :root，供作用域覆盖。
+ */
+@theme static {
     /* ========================================
      语义化颜色（Semantic）
      用于特定用途，引用原子颜色
@@ -91,6 +160,10 @@
     /* 主色系 — brand-600 保证白字对比度 4.6:1 (WCAG AA) */
     --color-primary: var(--color-brand-600);
     --color-primary-foreground: #FFFFFF;
+    /* CTA：所有转化 / 付费 / 生成主按钮。浅色作用域沿用主色，深色作用域在 .workspace-theme 内覆盖为 Cyan + 深色字 */
+    --color-cta: var(--color-brand-600);
+    --color-cta-foreground: #FFFFFF;
+    --color-cta-hover: var(--color-brand-700);
     --color-secondary: var(--color-surface-elevated);
     --color-secondary-foreground: var(--color-slate-900);
     --color-accent: var(--color-brand-600);
@@ -291,6 +364,11 @@
     }
 
     --radius: 0.625rem;
+
+    /* 滚动条（浅色默认；工作台在 .workspace-theme 内覆盖） */
+    --scrollbar-track: var(--color-slate-50);
+    --scrollbar-thumb: var(--color-slate-300);
+    --scrollbar-thumb-hover: var(--color-slate-400);
 }
 
 @layer base {
@@ -357,12 +435,12 @@
     }
 
     *::-webkit-scrollbar-track {
-        background: var(--color-slate-50) !important;
+        background: var(--scrollbar-track) !important;
         transition: none !important;
     }
 
     *::-webkit-scrollbar-thumb {
-        background: var(--color-slate-300) !important;
+        background: var(--scrollbar-thumb) !important;
         border-radius: 4px;
         transition: none !important;
         box-shadow: none !important;
@@ -370,7 +448,7 @@
     }
 
     *::-webkit-scrollbar-thumb:hover {
-        background: var(--color-slate-400) !important;
+        background: var(--scrollbar-thumb-hover) !important;
         border-radius: 4px;
         transition: none !important;
         box-shadow: none !important;
@@ -378,7 +456,7 @@
     }
 
     *::-webkit-scrollbar-thumb:active {
-        background: var(--color-slate-400) !important;
+        background: var(--scrollbar-thumb-hover) !important;
         border-radius: 4px;
         transition: none !important;
         box-shadow: none !important;
@@ -388,7 +466,7 @@
     /* Firefox */
     * {
         scrollbar-width: thin;
-        scrollbar-color: var(--color-slate-300) var(--color-slate-50);
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
 }
 
@@ -479,6 +557,31 @@
         );
         background-size: 250% 100%;
         background-repeat: no-repeat;
+    }
+
+    /*
+     * 暖色“品牌时刻”：Indigo → 洋红 → 粉。
+     * 仅用于首页 Hero、模板卡片、徽标等情绪化场景；
+     * 交互色（Indigo）与 Generate（Cyan）保持不变。
+     */
+    .bg-brand-warm {
+        background-image: linear-gradient(135deg, #6366F1 0%, #D946EF 55%, #EC4899 100%);
+    }
+
+    .text-brand-warm {
+        background-image: linear-gradient(135deg, #818CF8 0%, #E879F9 55%, #F472B6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .border-brand-warm {
+        border-color: transparent;
+        background-image:
+            linear-gradient(var(--color-studio-card), var(--color-studio-card)),
+            linear-gradient(135deg, #6366F1 0%, #D946EF 55%, #EC4899 100%);
+        background-origin: border-box;
+        background-clip: padding-box, border-box;
     }
 
     /* 隐藏滚动条但保留滚动功能 */
@@ -687,4 +790,197 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb {
 
 textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     background-color: rgb(var(--color-brand-500-rgb) / 0.6);
+}
+
+/*
+ * 工作台深色作用域（Cinema Dark，对齐 zeovid）
+ * 由 WorkspaceShell 同时挂到容器与 document.body，
+ * 使 Radix Portal（Dialog / Sheet / 下拉 / Select）也继承深色。
+ */
+.workspace-theme {
+    color-scheme: dark;
+    --scrollbar-track: var(--color-studio-dark);
+    --scrollbar-thumb: var(--color-studio-border);
+    --scrollbar-thumb-hover: var(--color-studio-border);
+
+    /* ---- 以下语义 token 与 zeovid globals.css 逐项一致 ---- */
+    /* 派生 token 一律直指原子色，避免 var(--color-primary) 在 :root 被预先解析成 Teal */
+
+    /* 背景和前景 */
+    --color-background: var(--color-studio-black);
+    --color-foreground: var(--color-neutral-50);
+    --color-card: var(--color-studio-card);
+    --color-card-foreground: var(--color-neutral-50);
+    --color-popover: var(--color-studio-card);
+    --color-popover-foreground: var(--color-neutral-50);
+    --color-muted: var(--color-studio-card);
+    --color-muted-foreground: var(--color-neutral-300);
+
+    /* 主色系：Indigo 主色 + Cyan 强调 */
+    --color-primary: var(--color-indigo-500);
+    --color-primary-foreground: #FFFFFF;
+    --color-primary-rgb: 99 102 241;
+    --color-cta: var(--color-cyan-500);
+    --color-cta-foreground: #0A0A0F;
+    --color-cta-hover: var(--color-cyan-600);
+    --color-secondary: var(--color-studio-card);
+    --color-secondary-foreground: var(--color-neutral-50);
+    --color-accent: var(--color-cyan-500);
+    --color-accent-foreground: #FFFFFF;
+
+    /* 交互状态 */
+    --color-border: var(--color-studio-border);
+    --color-input: var(--color-studio-border);
+    --color-ring: var(--color-indigo-500);
+
+    /* 功能色（500 系，适配深底） */
+    --color-success: var(--color-green-500);
+    --color-success-foreground: #FFFFFF;
+    --color-warning: var(--color-amber-500);
+    --color-warning-foreground: #FFFFFF;
+    --color-error: var(--color-red-500);
+    --color-error-foreground: #FFFFFF;
+    --color-info: var(--color-blue-500);
+    --color-info-foreground: #FFFFFF;
+    --color-destructive: var(--color-red-500);
+    --color-destructive-foreground: #FFFFFF;
+
+    /* 任务状态色 */
+    --color-processing: var(--color-amber-500);
+    --color-processing-foreground: #FFFFFF;
+    --color-published: var(--color-cyan-500);
+    --color-published-foreground: #FFFFFF;
+
+    /* Sidebar */
+    --color-sidebar: var(--color-studio-dark);
+    --color-sidebar-foreground: var(--color-neutral-50);
+    --color-sidebar-primary: var(--color-indigo-500);
+    --color-sidebar-primary-foreground: #FFFFFF;
+    --color-sidebar-accent: var(--color-studio-card);
+    --color-sidebar-accent-foreground: var(--color-neutral-50);
+    --color-sidebar-border: var(--color-studio-border);
+    --color-sidebar-ring: var(--color-indigo-500);
+
+    /* Workspace */
+    --color-workspace: var(--color-studio-black);
+    --color-workspace-foreground: var(--color-neutral-50);
+    --color-panel: var(--color-studio-card);
+    --color-panel-foreground: var(--color-neutral-50);
+    --color-elevated: var(--color-studio-elevated);
+    --color-elevated-foreground: var(--color-neutral-50);
+
+    /* Charts */
+    --color-chart-1: var(--color-indigo-500);
+    --color-chart-2: var(--color-cyan-500);
+    --color-chart-3: var(--color-blue-500);
+    --color-chart-4: var(--color-amber-500);
+    --color-chart-5: var(--color-green-500);
+
+    /* 视频卡片 */
+    --color-video-card: var(--color-studio-card);
+    --color-video-card-foreground: var(--color-neutral-50);
+    --color-video-card-border: var(--color-studio-border);
+    --color-video-card-hover: var(--color-studio-elevated);
+
+    /* 视频播放器 */
+    --color-player-bg: var(--color-studio-black);
+    --color-player-controls: var(--color-studio-elevated);
+    --color-player-progress: var(--color-indigo-500);
+    --color-player-text: var(--color-neutral-50);
+
+    /* 状态徽章 */
+    --color-badge-draft: var(--color-neutral-500);
+    --color-badge-draft-foreground: #FFFFFF;
+    --color-badge-processing: var(--color-amber-500);
+    --color-badge-processing-foreground: #FFFFFF;
+    --color-badge-published: var(--color-cyan-500);
+    --color-badge-published-foreground: #FFFFFF;
+    --color-badge-error: var(--color-red-500);
+    --color-badge-error-foreground: #FFFFFF;
+
+    /* 上传区域 */
+    --color-upload-border: var(--color-studio-border);
+    --color-upload-border-hover: var(--color-indigo-500);
+    --color-upload-bg: var(--color-studio-card);
+    --color-upload-bg-hover: var(--color-studio-elevated);
+    --color-upload-text: var(--color-neutral-400);
+    --color-upload-icon: var(--color-indigo-500);
+
+    /* 进度条 */
+    --color-progress-bg: var(--color-studio-border);
+    --color-progress-fill: var(--color-indigo-500);
+    --color-progress-success: var(--color-green-500);
+    --color-progress-error: var(--color-red-500);
+
+    /* Landing Page（与 zeovid 一致的深色区块） */
+    --color-landing-features: #0E0E14;
+    --color-landing-section: #08080C;
+    --color-landing-faq: #0D0D12;
+    --color-landing-surface-secondary: #0C0C11;
+    --background-image-landing-glow: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(99, 102, 241, 0.05), rgba(255, 255, 255, 0));
+    --gradient-hero: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.18) 0%, var(--color-studio-black) 55%);
+}
+
+/* 工作台内 Toast：与 zeovid Cinema Dark Pro 一致（覆盖上方 !important 的浅色规则） */
+.workspace-theme [data-sonner-toast],
+.workspace-theme [data-sonner-toast][data-styled="true"],
+.workspace-theme [data-sonner-toast][data-styled="true"][data-type] {
+    background-color: var(--color-studio-elevated) !important;
+    color: #FFFFFF !important;
+    border: 1px solid var(--color-studio-border) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+    padding: 16px !important;
+    max-width: 90vw !important;
+    min-width: 300px !important;
+}
+
+.workspace-theme [data-sonner-toast] [data-title],
+.workspace-theme [data-sonner-toast] [data-description],
+.workspace-theme [data-sonner-toast] [data-content],
+.workspace-theme [data-sonner-toast] div {
+    color: #FFFFFF !important;
+    white-space: nowrap !important;
+}
+
+/* 工作台内滑块 hover：与 zeovid 一致（Indigo-400），避免回落到 Teal brand-500 */
+.workspace-theme .slider::-webkit-slider-thumb:hover,
+.workspace-theme .slider::-moz-range-thumb:hover {
+    background: var(--color-indigo-400);
+    box-shadow: 0 4px 12px rgb(99 102 241 / 0.6);
+}
+
+/* 工作台内窄滚动条 / Textarea 滚动条：与 zeovid 一致 */
+.workspace-theme .scrollbar-thin::-webkit-scrollbar-thumb,
+.workspace-theme .scrollbar-reading::-webkit-scrollbar-thumb {
+    background: rgb(42 42 53 / 0.9);
+}
+
+.workspace-theme .scrollbar-thin::-webkit-scrollbar-thumb:hover,
+.workspace-theme .scrollbar-reading::-webkit-scrollbar-thumb:hover {
+    background: rgb(55 55 70);
+}
+
+.workspace-theme .scrollbar-thin,
+.workspace-theme .scrollbar-reading {
+    scrollbar-color: rgb(42 42 53 / 0.9) transparent;
+}
+
+.workspace-theme textarea[data-slot="textarea"] {
+    scrollbar-color: rgb(156 163 175 / 0.3) transparent;
+}
+
+.workspace-theme textarea[data-slot="textarea"]::-webkit-scrollbar-thumb {
+    background-color: rgb(156 163 175 / 0.3);
+}
+
+.workspace-theme textarea[data-slot="textarea"]::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(156 163 175 / 0.5);
+}
+
+.workspace-theme textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb {
+    background-color: rgb(99 102 241 / 0.4);
+}
+
+.workspace-theme textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(99 102 241 / 0.6);
 }

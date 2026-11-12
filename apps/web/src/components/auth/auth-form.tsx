@@ -225,7 +225,7 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
                             onClick={() => handleOAuth("google")}
                             disabled={pendingProvider !== null}
                             className={cn(
-                                "relative flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-muted px-4 text-sm font-medium text-foreground shadow-sm ring-1 ring-inset ring-border transition-all duration-200 hover:bg-slate-200 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
+                                "relative flex cursor-pointer items-center justify-center gap-3 rounded-xl bg-muted px-4 text-sm font-medium text-foreground shadow-sm ring-1 ring-inset ring-border transition-all duration-200 hover:bg-elevated hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50",
                                 isModal ? "h-12" : "py-3.5"
                             )}
                         >
@@ -271,8 +271,8 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
                                     type="submit"
                                     disabled={magicStatus === "sending"}
                                     className={cn(
-                                        "flex w-full cursor-pointer items-center justify-center rounded-xl px-4 py-3.5 text-sm font-semibold text-white shadow-lg transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]",
-                                        "bg-primary hover:bg-primary/90 shadow-primary/25 focus-visible:outline-primary"
+                                        "flex w-full cursor-pointer items-center justify-center rounded-xl px-4 py-3.5 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]",
+                                        "bg-cta hover:bg-cta-hover shadow-cta/25 focus-visible:outline-cta"
                                     )}
                                 >
                                     {magicStatus === "sending" ? (

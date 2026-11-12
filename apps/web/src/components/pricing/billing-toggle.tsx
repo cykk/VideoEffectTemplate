@@ -32,7 +32,7 @@ export function BillingToggle({
 
   return (
     <div className={cn("flex items-center justify-center", className)}>
-      <div className="inline-flex items-center rounded-full bg-slate-100 p-1 shadow-sm">
+      <div className="inline-flex items-center rounded-full bg-muted p-1 shadow-sm">
         {PERIODS.map((value) => {
           const isSelected = period === value;
           const isAnnual = value === "yearly";
@@ -53,8 +53,8 @@ export function BillingToggle({
                 "relative inline-flex cursor-pointer items-center justify-center rounded-full px-5 py-2 text-sm font-medium transition-all",
                 "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-2",
                 isSelected
-                  ? "bg-white font-semibold text-primary shadow-sm"
-                  : "text-slate-500 hover:bg-white/70 hover:text-slate-700"
+                  ? "bg-card font-semibold text-primary shadow-sm"
+                  : "text-muted-foreground hover:bg-card/70 hover:text-foreground/80"
               )}
             >
               <span>{label}</span>
@@ -63,8 +63,8 @@ export function BillingToggle({
                   className={cn(
                     "ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold",
                     isSelected
-                      ? "bg-brand-100 text-brand-700"
-                      : "bg-slate-200/80 text-slate-500"
+                      ? "bg-primary/15 text-primary"
+                      : "bg-elevated/80 text-muted-foreground"
                   )}
                 >
                   {annualSaveLabel}

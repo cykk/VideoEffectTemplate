@@ -59,7 +59,7 @@ export function AuthPageContent({ mode }: AuthPageContentProps) {
     }, [locale, returnTo]);
 
     return (
-        <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="min-h-screen bg-background text-foreground">
             <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col justify-center px-4 py-12 sm:px-6">
                 <div className="mb-6 flex flex-col items-center gap-4">
                     <Link href={homeHref} className="transition-opacity hover:opacity-80">
@@ -69,7 +69,7 @@ export function AuthPageContent({ mode }: AuthPageContentProps) {
 
                 <section className="w-full rounded-2xl border border-border bg-card p-0 shadow-2xl">
                     {!isSuccess && (
-                        <header className="flex min-h-0 flex-col justify-center space-y-3 border-b border-slate-100/80 px-8 pb-5 pr-8 pt-8 text-center sm:px-9 sm:pt-9">
+                        <header className="flex min-h-0 flex-col justify-center space-y-3 border-b border-border/80 px-8 pb-5 pr-8 pt-8 text-center sm:px-9 sm:pt-9">
                             <h1 className="text-2xl font-bold tracking-tight text-foreground">
                                 {headerCopy.title}
                             </h1>

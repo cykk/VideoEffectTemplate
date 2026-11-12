@@ -86,7 +86,7 @@ export function AppUpgradeDialog({
           showCloseButton
           overlayClassName="z-[10000]"
           className={cn(
-            "z-[10001] flex max-h-[90vh] w-full max-w-6xl flex-col gap-0 overflow-hidden rounded-2xl border border-slate-200 p-0 sm:max-w-6xl",
+            "z-[10001] flex max-h-[90vh] w-full max-w-6xl flex-col gap-0 overflow-hidden rounded-2xl border border-border p-0 sm:max-w-6xl",
             "[&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4",
             "[&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:rounded-lg [&>[data-slot=dialog-close]]:p-2"
           )}

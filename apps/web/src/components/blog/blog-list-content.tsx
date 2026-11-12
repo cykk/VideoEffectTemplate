@@ -12,13 +12,13 @@ interface BlogListContentProps {
 
 export function BlogListContent({ posts, dictionary, locale }: BlogListContentProps) {
   return (
-    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-brand-50/40 via-background to-background">
+    <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-primary/10 via-background to-background">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <section className="pb-10 pt-16 text-center">
           <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
             {dictionary.heading}
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">{dictionary.subtitle}</p>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{dictionary.subtitle}</p>
         </section>
 
         <section className="pb-20" aria-labelledby="blog-posts-heading">
@@ -27,7 +27,7 @@ export function BlogListContent({ posts, dictionary, locale }: BlogListContentPr
           </h2>
 
           {posts.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center text-slate-600">
+            <p className="rounded-2xl border border-dashed border-border bg-card px-6 py-12 text-center text-muted-foreground">
               {dictionary.noBlogPosts}
             </p>
           ) : (
@@ -55,10 +55,10 @@ export function RelatedPosts({ posts, dictionary, locale }: RelatedPostsProps) {
   }
 
   return (
-    <section className="mt-16 border-t border-slate-200 pt-12" aria-labelledby="related-posts-heading">
+    <section className="mt-16 border-t border-border pt-12" aria-labelledby="related-posts-heading">
       <h2
         id="related-posts-heading"
-        className="text-2xl font-semibold tracking-tight text-slate-900"
+        className="text-2xl font-semibold tracking-tight text-foreground"
       >
         {dictionary.relatedPosts}
       </h2>
@@ -87,7 +87,7 @@ export function BlogBackLink({ dictionary, locale }: BlogBackLinkProps) {
   return (
     <Link
       href={href}
-      className="inline-flex items-center text-sm font-medium text-brand-600 transition-colors hover:text-brand-700"
+      className="inline-flex items-center text-sm font-medium text-primary transition-colors hover:text-primary"
     >
       ← {dictionary.backToBlog}
     </Link>

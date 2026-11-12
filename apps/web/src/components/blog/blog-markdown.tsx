@@ -24,7 +24,7 @@ function MarkdownLink({
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-medium text-brand-600 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-700"
+        className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary"
         {...props}
       >
         {children}
@@ -35,7 +35,7 @@ function MarkdownLink({
   return (
     <Link
       href={href ?? "#"}
-      className="font-medium text-brand-600 underline decoration-brand-200 underline-offset-2 transition-colors hover:text-brand-700"
+      className="font-medium text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:text-primary"
       {...props}
     >
       {children}
@@ -47,7 +47,7 @@ export function BlogMarkdown({ content, className }: BlogMarkdownProps) {
   return (
     <div
       className={cn(
-        "blog-markdown space-y-5 text-base leading-7 text-slate-700",
+        "blog-markdown space-y-5 text-base leading-7 text-foreground/80",
         className
       )}
     >
@@ -55,32 +55,32 @@ export function BlogMarkdown({ content, className }: BlogMarkdownProps) {
         remarkPlugins={[remarkGfm]}
         components={{
           h2: ({ children }) => (
-            <h2 className="mt-10 scroll-mt-24 text-2xl font-semibold tracking-tight text-slate-900 first:mt-0">
+            <h2 className="mt-10 scroll-mt-24 text-2xl font-semibold tracking-tight text-foreground first:mt-0">
               {children}
             </h2>
           ),
           h3: ({ children }) => (
-            <h3 className="mt-8 scroll-mt-24 text-xl font-semibold text-slate-900">
+            <h3 className="mt-8 scroll-mt-24 text-xl font-semibold text-foreground">
               {children}
             </h3>
           ),
           p: ({ children }) => <p>{children}</p>,
           ul: ({ children }) => (
-            <ul className="list-disc space-y-2 pl-6 marker:text-brand-500">
+            <ul className="list-disc space-y-2 pl-6 marker:text-primary">
               {children}
             </ul>
           ),
           ol: ({ children }) => (
-            <ol className="list-decimal space-y-2 pl-6 marker:font-medium marker:text-brand-600">
+            <ol className="list-decimal space-y-2 pl-6 marker:font-medium marker:text-primary">
               {children}
             </ol>
           ),
           li: ({ children }) => <li>{children}</li>,
           strong: ({ children }) => (
-            <strong className="font-semibold text-slate-900">{children}</strong>
+            <strong className="font-semibold text-foreground">{children}</strong>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-l-4 border-brand-200 bg-brand-50/60 px-4 py-3 text-slate-700">
+            <blockquote className="border-l-4 border-primary/25 bg-primary/10 px-4 py-3 text-foreground/80">
               {children}
             </blockquote>
           ),
@@ -96,7 +96,7 @@ export function BlogMarkdown({ content, className }: BlogMarkdownProps) {
             }
 
             return (
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-sm font-medium text-slate-800">
+              <code className="rounded bg-muted px-1.5 py-0.5 text-sm font-medium text-foreground">
                 {children}
               </code>
             );
@@ -107,7 +107,7 @@ export function BlogMarkdown({ content, className }: BlogMarkdownProps) {
             </pre>
           ),
           a: MarkdownLink,
-          hr: () => <hr className="my-10 border-slate-200" />,
+          hr: () => <hr className="my-10 border-border" />,
         }}
       >
         {content}

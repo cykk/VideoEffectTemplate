@@ -109,31 +109,31 @@ export function CancelSubscriptionModal({
           <AlertTriangle className="w-5 h-5 text-yellow-500" />
           {dict?.benefits.title}
         </DialogTitle>
-        <DialogDescription className="pt-4 text-slate-500">
-          {dict?.benefits.description} <strong className="text-slate-700">{periodEnd || dict?.benefits.periodEndFallback}</strong>:
+        <DialogDescription className="pt-4 text-muted-foreground">
+          {dict?.benefits.description} <strong className="text-foreground/80">{periodEnd || dict?.benefits.periodEndFallback}</strong>:
         </DialogDescription>
       </DialogHeader>
 
       <div className="py-6 space-y-3">
-        <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-100 border border-slate-200">
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted border border-border">
           <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5" />
           <div>
             <div className="font-medium text-foreground">{dict?.benefits.items.creditAllowance.title}</div>
-            <div className="text-sm text-slate-500">{dict?.benefits.items.creditAllowance.description}</div>
+            <div className="text-sm text-muted-foreground">{dict?.benefits.items.creditAllowance.description}</div>
           </div>
         </div>
-        <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-100 border border-slate-200">
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted border border-border">
           <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5" />
           <div>
             <div className="font-medium text-foreground">{dict?.benefits.items.premiumModels.title}</div>
-            <div className="text-sm text-slate-500">{dict?.benefits.items.premiumModels.description}</div>
+            <div className="text-sm text-muted-foreground">{dict?.benefits.items.premiumModels.description}</div>
           </div>
         </div>
-        <div className="flex items-start gap-3 p-3 rounded-lg bg-slate-100 border border-slate-200">
+        <div className="flex items-start gap-3 p-3 rounded-lg bg-muted border border-border">
           <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5" />
           <div>
             <div className="font-medium text-foreground">{dict?.benefits.items.commercialLicense.title}</div>
-            <div className="text-sm text-slate-500">{dict?.benefits.items.commercialLicense.description}</div>
+            <div className="text-sm text-muted-foreground">{dict?.benefits.items.commercialLicense.description}</div>
           </div>
         </div>
       </div>
@@ -148,7 +148,7 @@ export function CancelSubscriptionModal({
         </Button>
         <Button
           variant="ghost"
-          className="w-full sm:w-auto text-slate-500 hover:bg-transparent hover:text-slate-500 cursor-pointer"
+          className="w-full sm:w-auto text-muted-foreground hover:bg-transparent hover:text-muted-foreground cursor-pointer"
           onClick={() => setStep("survey")}
         >
           {dict?.benefits.buttons.continue}
@@ -162,10 +162,10 @@ export function CancelSubscriptionModal({
     <>
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-foreground">
-          <Frown className="w-5 h-5 text-slate-500" />
+          <Frown className="w-5 h-5 text-muted-foreground" />
           {dict?.survey.title}
         </DialogTitle>
-        <DialogDescription className="text-slate-500">
+        <DialogDescription className="text-muted-foreground">
           {dict?.survey.description}
         </DialogDescription>
       </DialogHeader>
@@ -182,7 +182,7 @@ export function CancelSubscriptionModal({
             )}
           >
             <RadioGroupItem value="too_expensive" id="r1" className="border-neutral-500 text-indigo-500" />
-            <span className="flex-1 text-sm font-medium text-slate-700">{dict?.survey.reasons.tooExpensive}</span>
+            <span className="flex-1 text-sm font-medium text-foreground/80">{dict?.survey.reasons.tooExpensive}</span>
           </div>
           
           <div 
@@ -195,7 +195,7 @@ export function CancelSubscriptionModal({
             )}
           >
             <RadioGroupItem value="not_using" id="r2" className="border-neutral-500 text-indigo-500" />
-            <span className="flex-1 text-sm font-medium text-slate-700">{dict?.survey.reasons.notUsing}</span>
+            <span className="flex-1 text-sm font-medium text-foreground/80">{dict?.survey.reasons.notUsing}</span>
           </div>
           
           <div 
@@ -208,7 +208,7 @@ export function CancelSubscriptionModal({
             )}
           >
             <RadioGroupItem value="missing_features" id="r3" className="border-neutral-500 text-indigo-500" />
-            <span className="flex-1 text-sm font-medium text-slate-700">{dict?.survey.reasons.missingFeatures}</span>
+            <span className="flex-1 text-sm font-medium text-foreground/80">{dict?.survey.reasons.missingFeatures}</span>
           </div>
           
           <div 
@@ -221,7 +221,7 @@ export function CancelSubscriptionModal({
             )}
           >
             <RadioGroupItem value="found_alternative" id="r4" className="border-neutral-500 text-indigo-500" />
-            <span className="flex-1 text-sm font-medium text-slate-700">{dict?.survey.reasons.foundAlternative}</span>
+            <span className="flex-1 text-sm font-medium text-foreground/80">{dict?.survey.reasons.foundAlternative}</span>
           </div>
           
           <div 
@@ -234,7 +234,7 @@ export function CancelSubscriptionModal({
             )}
           >
             <RadioGroupItem value="other" id="r5" className="border-neutral-500 text-indigo-500" />
-            <span className="flex-1 text-sm font-medium text-slate-700">{dict?.survey.reasons.other}</span>
+            <span className="flex-1 text-sm font-medium text-foreground/80">{dict?.survey.reasons.other}</span>
           </div>
         </RadioGroup>
       </div>
@@ -254,8 +254,8 @@ export function CancelSubscriptionModal({
           className={cn(
             "cursor-pointer transition-colors",
             !reason 
-              ? "text-slate-500 cursor-not-allowed hover:bg-transparent hover:text-slate-500" 
-              : "text-slate-700 hover:bg-transparent hover:text-slate-700"
+              ? "text-muted-foreground cursor-not-allowed hover:bg-transparent hover:text-muted-foreground" 
+              : "text-foreground/80 hover:bg-transparent hover:text-foreground/80"
           )}
         >
           {dict?.survey.buttons.continue}
@@ -286,7 +286,7 @@ export function CancelSubscriptionModal({
           variant="outline"
           onClick={() => handleOpenChange(false)}
           disabled={isPending}
-          className="bg-transparent border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-foreground cursor-pointer"
+          className="bg-transparent border-border text-foreground/80 hover:bg-muted hover:text-foreground cursor-pointer"
         >
           {dict?.confirm.buttons.no}
         </Button>
@@ -325,7 +325,7 @@ export function CancelSubscriptionModal({
           variant="outline"
           onClick={() => handleOpenChange(false)}
           disabled={isResuming}
-          className="bg-transparent border-slate-200 text-slate-700 hover:bg-slate-100 hover:text-foreground cursor-pointer"
+          className="bg-transparent border-border text-foreground/80 hover:bg-muted hover:text-foreground cursor-pointer"
         >
           {dict?.success.buttons.gotIt}
         </Button>
@@ -343,7 +343,7 @@ export function CancelSubscriptionModal({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="sm:max-w-[500px] bg-card border-border text-foreground shadow-2xl [&>button]:text-slate-500 [&>button]:hover:text-foreground [&>button]:cursor-pointer rounded-3xl">
+      <DialogContent className="sm:max-w-[500px] bg-card border-border text-foreground shadow-2xl [&>button]:text-muted-foreground [&>button]:hover:text-foreground [&>button]:cursor-pointer rounded-3xl">
         {step === "benefits" && renderBenefitsStep()}
         {step === "survey" && renderSurveyStep()}
         {step === "confirm" && renderConfirmStep()}

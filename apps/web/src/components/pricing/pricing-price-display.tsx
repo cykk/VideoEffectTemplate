@@ -22,7 +22,7 @@ export function PricingPriceDisplay({
   if (pricing.unavailable) {
     return (
       <div className={cn("py-5 text-center", className)}>
-        <p className="text-sm leading-relaxed text-slate-500">{pricing.billingNote}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{pricing.billingNote}</p>
       </div>
     );
   }
@@ -30,23 +30,23 @@ export function PricingPriceDisplay({
   return (
     <div className={cn("py-5 text-center", className)}>
       <div className="flex flex-wrap items-baseline justify-center gap-x-2 gap-y-1">
-        <span className="text-4xl font-bold tracking-tight text-slate-900">
+        <span className="text-4xl font-bold tracking-tight text-foreground">
           {formatUsdPrice(pricing.amount)}
         </span>
-        <span className="text-base font-medium text-slate-500">
+        <span className="text-base font-medium text-muted-foreground">
           {pricing.periodSuffix}
         </span>
         {showOriginal ? (
-          <span className="text-lg font-medium text-slate-400 line-through">
+          <span className="text-lg font-medium text-muted-foreground/70 line-through">
             {formatUsdPrice(pricing.originalAmount!)}
           </span>
         ) : null}
       </div>
       {pricing.billingNote ? (
-        <p className="mt-2 text-sm text-slate-500">{pricing.billingNote}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{pricing.billingNote}</p>
       ) : null}
       {freeNote ? (
-        <p className="mt-2 text-sm text-slate-500">{freeNote}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{freeNote}</p>
       ) : null}
     </div>
   );

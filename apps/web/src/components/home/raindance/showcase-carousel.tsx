@@ -42,7 +42,7 @@ export function ShowcaseCarousel({ items, alts }: ShowcaseCarouselProps) {
             playsInline
             preload={index === 0 ? "metadata" : "none"}
             aria-label={alts[index] ?? alts[0]}
-            className="aspect-[9/16] w-full rounded-2xl bg-slate-100 object-cover"
+            className="aspect-[9/16] w-full rounded-2xl bg-muted object-cover"
           />
         </li>
       ))}

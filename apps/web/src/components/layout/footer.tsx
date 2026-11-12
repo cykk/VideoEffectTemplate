@@ -15,7 +15,7 @@ interface FooterProps {
 }
 
 const footerLinkClassName =
-    "group flex items-center py-1.5 text-sm font-medium text-slate-600 transition-colors duration-200 hover:text-brand-600";
+    "group flex items-center py-1.5 text-sm font-medium text-muted-foreground transition-colors duration-200 hover:text-primary";
 
 export function Footer({
     dictionary,
@@ -33,7 +33,7 @@ export function Footer({
     const termsHref = currentLocale === "en" ? "/terms" : `/${currentLocale}/terms`;
 
     return (
-        <footer className="bg-gradient-to-b from-white to-primary/[0.03] border-t border-slate-200/50">
+        <footer className="bg-gradient-to-b from-card to-primary/[0.03] border-t border-border/50">
             <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="space-y-4 sm:col-span-2 lg:col-span-1">
@@ -45,18 +45,18 @@ export function Footer({
                             supportLabel={brandIdentity.support_label}
                             homeAriaLabel={brandIdentity.home_aria_label}
                         />
-                        <p className="max-w-xs text-sm leading-relaxed text-slate-600">
+                        <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
                             {dictionary.description}
                         </p>
                         {brandDictionary.brand.discovery.site_hint ? (
-                            <p className="text-xs font-semibold tracking-[0.08em] text-slate-600">
+                            <p className="text-xs font-semibold tracking-[0.08em] text-muted-foreground">
                                 {brandDictionary.brand.discovery.site_hint}
                             </p>
                         ) : null}
                         {supportEmail ? <div>
                             <a
                                 href={`mailto:${supportEmail}`}
-                                className="inline-flex items-center gap-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:text-brand-600"
+                                className="inline-flex items-center gap-2 text-sm font-medium text-foreground/80 transition-colors duration-200 hover:text-primary"
                             >
                                 <Mail className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
                                 <span>{supportEmail}</span>
@@ -65,7 +65,7 @@ export function Footer({
                     </div>
 
                     <div className="space-y-4">
-                        <h3 className="text-xs font-semibold text-slate-900 tracking-wider uppercase">
+                        <h3 className="text-xs font-semibold text-foreground tracking-wider uppercase">
                             {dictionary.product}
                         </h3>
                         <ul className="space-y-1">
@@ -85,7 +85,7 @@ export function Footer({
                     </div>
 
                     <div className="space-y-4">
-                        <h3 className="text-xs font-semibold text-slate-900 tracking-wider uppercase">
+                        <h3 className="text-xs font-semibold text-foreground tracking-wider uppercase">
                             {dictionary.account}
                         </h3>
                         <ul className="space-y-1">
@@ -103,7 +103,7 @@ export function Footer({
                     </div>
 
                     <div className="space-y-4">
-                        <h3 className="text-xs font-semibold text-slate-900 tracking-wider uppercase">
+                        <h3 className="text-xs font-semibold text-foreground tracking-wider uppercase">
                             {dictionary.company}
                         </h3>
                         <ul className="space-y-1">
@@ -121,9 +121,9 @@ export function Footer({
                     </div>
                 </div>
 
-                <div className="mt-12 border-t border-slate-200/50 pt-8">
+                <div className="mt-12 border-t border-border/50 pt-8">
                     <div className="flex flex-col items-center justify-between space-y-4 md:flex-row md:space-y-0">
-                        <p className="text-sm text-slate-600">
+                        <p className="text-sm text-muted-foreground">
                             {dictionary.copyright.replace("{year}", currentYear.toString())}
                         </p>
                     </div>

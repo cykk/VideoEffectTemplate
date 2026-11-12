@@ -31,7 +31,7 @@ export function FinalCTA({
     return (
         <div
             className={cn(
-                "relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600/90 to-accent-600/90 backdrop-blur-sm py-20 lg:py-24 px-12 lg:px-16 text-center max-w-4xl mx-auto",
+                "relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/90 to-accent/90 backdrop-blur-sm py-20 lg:py-24 px-12 lg:px-16 text-center max-w-4xl mx-auto",
                 className
             )}
         >
@@ -49,7 +49,7 @@ export function FinalCTA({
                 <Button
                     size="lg"
                     onClick={scrollToTop}
-                    className="group bg-white text-brand-600 hover:bg-slate-50 text-base lg:text-lg font-bold px-10 lg:px-12 h-14 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 rounded-full cursor-pointer"
+                    className="group bg-card text-primary hover:bg-background text-base lg:text-lg font-bold px-10 lg:px-12 h-14 shadow-xl hover:shadow-2xl transition-all duration-300 hover:-translate-y-1 rounded-full cursor-pointer"
                 >
                     <span className="flex items-center gap-2">
                         {dict?.choosePlan ?? ""}

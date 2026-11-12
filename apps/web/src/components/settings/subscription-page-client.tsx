@@ -79,20 +79,20 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
       )}
 
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100 mb-2">{dict.header.title}</h1>
+        <h1 className="text-2xl font-bold text-neutral-900 dark:text-foreground mb-2">{dict.header.title}</h1>
         <p className="text-base text-neutral-600 dark:text-neutral-400">{dict.header.description}</p>
       </div>
       {subscription.provider === 'waffo' && <WaffoManagement currentPlan={subscription.planId || ''} scheduled={Boolean(subscription.scheduledPlanId)} />}
 
-      <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-6 shadow-sm">
+      <div className="rounded-xl border border-neutral-200 dark:border-border bg-card dark:bg-card p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
           <div className="flex items-start gap-4">
-            <div className={`p-3 rounded-xl ${isActive ? "bg-purple-50 dark:bg-purple-900/20" : "bg-neutral-100 dark:bg-neutral-800"}`}>
+            <div className={`p-3 rounded-xl ${isActive ? "bg-purple-50 dark:bg-purple-900/20" : "bg-neutral-100 dark:bg-elevated"}`}>
               <Crown className={`w-8 h-8 ${isActive ? "text-purple-600 dark:text-purple-400" : "text-neutral-500 dark:text-neutral-400"}`} />
             </div>
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <h2 className="text-2xl font-bold text-neutral-900 dark:text-neutral-100">{subscription.planName}</h2>
+                <h2 className="text-2xl font-bold text-neutral-900 dark:text-foreground">{subscription.planName}</h2>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${statusColor}`}>{statusLabel}</span>
               </div>
               <p className="text-neutral-500 dark:text-neutral-400">
@@ -106,24 +106,24 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-neutral-100 dark:border-neutral-900">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-neutral-100 dark:border-border">
           <div>
             <div className="text-sm text-neutral-500 dark:text-neutral-400 mb-1">
               {isCancelScheduled ? dict.details.accessExpiresOn : dict.details.nextBillingDate}
             </div>
-            <div className={`text-base font-medium ${isCancelScheduled ? "text-amber-600 dark:text-amber-500" : "text-neutral-900 dark:text-neutral-100"}`}>
+            <div className={`text-base font-medium ${isCancelScheduled ? "text-amber-600 dark:text-amber-500" : "text-neutral-900 dark:text-foreground"}`}>
               {periodEndDate}
             </div>
           </div>
           <div>
             <div className="text-sm text-neutral-500 dark:text-neutral-400 mb-1">{dict.details.creditsPerPeriod}</div>
-            <div className="text-base font-medium text-neutral-900 dark:text-neutral-100">
+            <div className="text-base font-medium text-neutral-900 dark:text-foreground">
               {formatAppNumber(subscription.creditsPerPeriod, locale)}
             </div>
           </div>
         </div>
 
-        <div className="mt-8 p-4 rounded-lg bg-neutral-50 dark:bg-neutral-900 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-8 p-4 rounded-lg bg-neutral-50 dark:bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
           {isActive && !isCancelScheduled ? (
             <>
               <div className="text-sm text-neutral-500 dark:text-neutral-400 text-center sm:text-left">
@@ -142,8 +142,8 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        <div className="mt-4 rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
-          <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">
+        <div className="mt-4 rounded-lg border border-neutral-200 bg-card p-4 dark:border-border dark:bg-card">
+          <h3 className="text-sm font-semibold text-neutral-900 dark:text-foreground">
             {dict.actions.planChanges.title}
           </h3>
           <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">

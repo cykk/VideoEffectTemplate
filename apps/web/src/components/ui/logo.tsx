@@ -36,7 +36,7 @@ export function LogoMark(props: React.SVGProps<SVGSVGElement>) {
   );
 }
 
-/** 方案 U1：MP3ToText.io 统一 brand-700 实色 */
+/** 字标：dark 变体使用暖色品牌渐变（Indigo → 洋红 → 粉），light 变体用于深色底的实色 */
 export function BrandWordmark({
   brandName,
   supportLabel,
@@ -45,7 +45,8 @@ export function BrandWordmark({
   className,
   hideOnMobile = false,
 }: BrandWordmarkProps) {
-  const wordmarkColor = variant === "light" ? "text-brand-100" : "text-brand-700";
+  const wordmarkColor =
+    variant === "light" ? "text-brand-100" : "text-brand-warm";
 
   return (
     <span
@@ -79,7 +80,7 @@ export function LogoWordmark({ className = "", variant = "dark" }: { className?:
 export function Logo({ className = "", showText = true, ...props }: LogoProps) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
-      <LogoMark className="flex-shrink-0 text-brand-600" {...props} />
+      <LogoMark className="flex-shrink-0 text-primary" {...props} />
       {showText ? <LogoWordmark /> : null}
     </div>
   );

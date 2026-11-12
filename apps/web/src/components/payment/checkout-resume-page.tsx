@@ -111,13 +111,13 @@ export function CheckoutResumePage() {
 
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-6 py-16">
-      <div className="mx-auto w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+      <div className="mx-auto w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
         {errorMessage ? (
           <div className="space-y-4">
-            <h1 className="text-xl font-semibold text-slate-900">
+            <h1 className="text-xl font-semibold text-foreground">
               {pageDict.errorTitle}
             </h1>
-            <p className="text-sm leading-6 text-slate-500">{errorMessage}</p>
+            <p className="text-sm leading-6 text-muted-foreground">{errorMessage}</p>
             <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:justify-center">
               <Button onClick={() => void resumeCheckout()}>
                 {pageDict.actions.tryAgain}
@@ -130,10 +130,10 @@ export function CheckoutResumePage() {
         ) : (
           <div className="space-y-3">
             <LoaderCircle className="mx-auto size-8 animate-spin text-primary" aria-hidden="true" />
-            <h1 className="text-xl font-semibold text-slate-900">
+            <h1 className="text-xl font-semibold text-foreground">
               {pageDict.title}
             </h1>
-            <p className="text-sm leading-6 text-slate-500">{pageDict.description}</p>
+            <p className="text-sm leading-6 text-muted-foreground">{pageDict.description}</p>
           </div>
         )}
       </div>

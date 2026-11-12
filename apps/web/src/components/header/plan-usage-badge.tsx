@@ -19,7 +19,7 @@ type PlanUsageBadgeProps = {
 export function PlanUsageBadge({ entitlements, loading = false, locale }: PlanUsageBadgeProps) {
   const queryClient = useQueryClient();
   const copy = getDictionary(locale).app.account.credits;
-  if (loading) return <div className="h-9 w-24 animate-pulse rounded bg-slate-100" />;
+  if (loading) return <div className="h-9 w-24 animate-pulse rounded bg-muted" />;
   if (!entitlements) return null;
 
   const balance = new Intl.NumberFormat(locale).format(entitlements.totalBalance);
@@ -36,22 +36,22 @@ export function PlanUsageBadge({ entitlements, loading = false, locale }: PlanUs
     }}>
       <PopoverTrigger asChild>
         <button type="button" aria-label={copy.detail.title}
-          className="inline-flex h-9 items-center gap-2 rounded border border-slate-200 bg-white px-3 text-sm font-medium text-slate-800 hover:bg-slate-50">
+          className="inline-flex h-9 items-center gap-2 rounded border border-border bg-card px-3 text-sm font-medium text-foreground hover:bg-background">
           <Coins className="size-4 text-emerald-600" aria-hidden="true" />
           {copy.badge.label.replace("{count}", balance)}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-64 space-y-3 rounded p-4">
-        <p className="text-sm font-semibold text-slate-900">{copy.detail.title}</p>
+        <p className="text-sm font-semibold text-foreground">{copy.detail.title}</p>
         <dl className="space-y-2 text-sm">
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
-              <dt className="text-slate-600">{label}</dt>
-              <dd className="font-medium tabular-nums text-slate-900">{new Intl.NumberFormat(locale).format(value)}</dd>
+              <dt className="text-muted-foreground">{label}</dt>
+              <dd className="font-medium tabular-nums text-foreground">{new Intl.NumberFormat(locale).format(value)}</dd>
             </div>
           ))}
         </dl>
-        <Link href={pricingHref} className="block border-t border-slate-200 pt-3 text-sm font-medium text-emerald-700 hover:underline">
+        <Link href={pricingHref} className="block border-t border-border pt-3 text-sm font-medium text-emerald-700 hover:underline">
           {copy.action.manage}
         </Link>
       </PopoverContent>

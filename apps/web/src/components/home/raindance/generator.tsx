@@ -51,9 +51,18 @@ interface RaindanceGeneratorProps {
   authDictionary: AuthModalDictionary;
   packs: CreditPackInfo[];
   termsHref: string;
+  variant?: "marketing" | "workspace";
 }
 
-export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHref }: RaindanceGeneratorProps) {
+export function RaindanceGenerator({
+  dictionary,
+  authDictionary,
+  packs,
+  termsHref,
+  variant = "marketing",
+}: RaindanceGeneratorProps) {
+  const ws = variant === "workspace";
+  const resumeBase = ws ? "/raindance" : "/";
   const copy = dictionary.generator;
   const { data: user, isFetched, reload } = useUserBootstrap();
   const authenticated = Boolean(user?.authenticated);
@@ -91,7 +100,10 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
   const bothReady = Boolean(tokens[0] && tokens[1]);
   const busyUploading = slots.some((slot) => slot.status === "processing" || slot.status === "uploading");
   const cost = config?.credits ?? null;
-  const resumePath = buildResumePath(tokens.filter((token): token is string => Boolean(token)));
+  const resumePath = buildResumePath(
+    tokens.filter((token): token is string => Boolean(token)),
+    resumeBase,
+  );
 
   const releaseBlob = (index: number) => {
     const url = blobUrlsRef.current[index];
@@ -410,7 +422,9 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
     <div ref={rootRef} className="scroll-mt-16">
       {phase === "done" && videoUrl ? (
         <section className="mx-auto mb-6 w-full max-w-sm space-y-3" aria-live="polite">
-          <h2 className="text-center text-lg font-semibold text-slate-900">{copy.result.title}</h2>
+          <h2 className={cn("text-center text-lg font-semibold", ws ? "text-foreground" : "text-foreground")}>
+            {copy.result.title}
+          </h2>
           <video
             src={videoUrl}
             controls
@@ -424,7 +438,7 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
             type="button"
             onClick={() => void handleSave()}
             disabled={saving}
-            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-white disabled:opacity-60"
+            className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-cta text-base font-semibold text-cta-foreground disabled:opacity-60"
           >
             {saving ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Download className="size-4" aria-hidden="true" />}
             {saving ? copy.result.saving : copy.result.save}
@@ -440,14 +454,17 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
             <button
               type="button"
               onClick={resetForAnother}
-              className="inline-flex min-h-12 cursor-pointer items-center gap-2 text-sm font-medium text-slate-700"
+              className={cn(
+                "inline-flex min-h-12 cursor-pointer items-center gap-2 text-sm font-medium",
+                ws ? "text-muted-foreground" : "text-foreground/80",
+              )}
             >
               <RefreshCw className="size-4" aria-hidden="true" />
               {copy.cta.makeAnother}
             </button>
           </div>
-          {isIos ? <p className="text-xs text-slate-500">{copy.result.iosHint}</p> : null}
-          {notice ? <p className="text-xs text-slate-500">{notice}</p> : null}
+          {isIos ? <p className={cn("text-xs", ws ? "text-muted-foreground" : "text-muted-foreground")}>{copy.result.iosHint}</p> : null}
+          {notice ? <p className={cn("text-xs", ws ? "text-muted-foreground" : "text-muted-foreground")}>{notice}</p> : null}
         </section>
       ) : null}
 
@@ -460,7 +477,10 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
               <label
                 htmlFor={inputId}
                 className={cn(
-                  "relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-slate-500 transition-colors",
+                  "relative flex aspect-square w-full cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-2 border-dashed transition-colors",
+                  ws
+                    ? "border-border bg-muted text-muted-foreground"
+                    : "border-border bg-background text-muted-foreground",
                   slot.preview && "border-solid border-transparent",
                   editable ? "hover:border-primary" : "pointer-events-none opacity-70",
                 )}
@@ -495,7 +515,12 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
                   <>
                     <Camera className="size-7" aria-hidden="true" />
                     <span className="text-sm font-medium">{labels[index]}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-sm">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium shadow-sm",
+                        ws ? "bg-elevated text-foreground" : "bg-card text-foreground/80",
+                      )}
+                    >
                       <Plus className="size-3" aria-hidden="true" />
                       {copy.slots.add}
                     </span>
@@ -531,16 +556,22 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
       </div>
 
       {phase === "running" ? (
-        <section className="mx-auto mt-5 w-full max-w-sm space-y-3 rounded-2xl border border-slate-200 bg-white p-4" aria-live="polite">
+        <section
+          className={cn(
+            "mx-auto mt-5 w-full max-w-sm space-y-3 rounded-2xl border p-4",
+            ws ? "border-border bg-card" : "border-border bg-card",
+          )}
+          aria-live="polite"
+        >
           <div className="flex items-center gap-2">
             <LoaderCircle className="size-4 animate-spin text-primary" aria-hidden="true" />
-            <h2 className="text-base font-semibold text-slate-900">{copy.progress.title}</h2>
+            <h2 className={cn("text-base font-semibold", ws ? "text-foreground" : "text-foreground")}>{copy.progress.title}</h2>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100" role="presentation">
+          <div className={cn("h-1.5 overflow-hidden rounded-full", ws ? "bg-muted" : "bg-muted")} role="presentation">
             <div className="h-full w-1/3 animate-pulse rounded-full bg-primary" />
           </div>
-          <p className="text-sm text-slate-600">{copy.progress.description}</p>
-          <p className="text-xs text-slate-500">{copy.progress.tip}</p>
+          <p className={cn("text-sm", ws ? "text-muted-foreground" : "text-muted-foreground")}>{copy.progress.description}</p>
+          <p className={cn("text-xs", ws ? "text-muted-foreground" : "text-muted-foreground")}>{copy.progress.tip}</p>
         </section>
       ) : null}
 
@@ -552,9 +583,15 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
       ) : null}
 
       {unavailable ? (
-        <section className="mx-auto mt-5 w-full max-w-sm rounded-2xl border border-slate-200 bg-slate-50 p-4" role="status">
-          <h2 className="text-base font-semibold text-slate-900">{copy.unavailable.title}</h2>
-          <p className="mt-1 text-sm text-slate-600">{copy.unavailable.description}</p>
+        <section
+          className={cn(
+            "mx-auto mt-5 w-full max-w-sm rounded-2xl border p-4",
+            ws ? "border-border bg-muted" : "border-border bg-background",
+          )}
+          role="status"
+        >
+          <h2 className={cn("text-base font-semibold", ws ? "text-foreground" : "text-foreground")}>{copy.unavailable.title}</h2>
+          <p className={cn("mt-1 text-sm", ws ? "text-muted-foreground" : "text-muted-foreground")}>{copy.unavailable.description}</p>
         </section>
       ) : null}
 
@@ -564,25 +601,36 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
         </p>
       ) : null}
       {paymentWait === "pending" ? (
-        <p role="status" className="mx-auto mt-4 w-full max-w-sm text-center text-sm text-slate-600">
+        <p
+          role="status"
+          className={cn(
+            "mx-auto mt-4 w-full max-w-sm text-center text-sm",
+            ws ? "text-muted-foreground" : "text-muted-foreground",
+          )}
+        >
           {dictionary.gates.credits.pending}
         </p>
       ) : null}
 
       {showCta ? (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-auto sm:mt-5 sm:max-w-sm sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div
+          className={cn(
+            "fixed inset-x-0 bottom-0 z-40 border-t px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mx-auto sm:mt-5 sm:max-w-sm sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none",
+            ws ? "border-border bg-background/95" : "border-border bg-card/95",
+          )}
+        >
           <div className="mx-auto w-full max-w-sm">
-            <p className="mb-2 text-center text-xs text-slate-500">{hint}</p>
+            <p className={cn("mb-2 text-center text-xs", ws ? "text-muted-foreground" : "text-muted-foreground")}>{hint}</p>
             <button
               type="button"
               onClick={phase === "failed" ? handleRetry : handleGenerate}
               disabled={ctaBusy || busyUploading || unavailable}
-              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-white shadow-lg shadow-primary/25 transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-cta text-base font-semibold text-cta-foreground shadow-lg shadow-cta/25 transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
             >
               {ctaBusy || busyUploading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
               {ctaLabel}
             </button>
-            <p className="mt-2 hidden text-center text-xs text-slate-500 sm:block">
+            <p className={cn("mt-2 hidden text-center text-xs sm:block", ws ? "text-muted-foreground" : "text-muted-foreground")}>
               {copy.consent.text}{" "}
               <Link href={termsHref} className="underline underline-offset-2">
                 {copy.consent.link}
@@ -592,7 +640,7 @@ export function RaindanceGenerator({ dictionary, authDictionary, packs, termsHre
         </div>
       ) : null}
       {showCta ? (
-        <p className="mx-auto mt-4 w-full max-w-sm text-center text-xs text-slate-500 sm:hidden">
+        <p className={cn("mx-auto mt-4 w-full max-w-sm text-center text-xs sm:hidden", ws ? "text-muted-foreground" : "text-muted-foreground")}>
           {copy.consent.text}{" "}
           <Link href={termsHref} className="underline underline-offset-2">
             {copy.consent.link}

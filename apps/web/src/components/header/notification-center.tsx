@@ -103,14 +103,14 @@ export function NotificationCenter({
                 className={cn(
                     "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer",
                     isLight
-                        ? "text-neutral-500 hover:bg-slate-100 hover:text-slate-700"
-                        : "text-neutral-300 hover:bg-brand-500/10 hover:text-brand-200"
+                        ? "text-neutral-500 hover:bg-muted hover:text-foreground/80"
+                        : "text-neutral-300 hover:bg-primary/10 hover:text-indigo-200"
                 )}
                 aria-label="Notifications"
             >
                 <Bell className={cn(
                     "w-5 h-5 transition-all duration-300 group-hover:scale-110 group-hover:rotate-12",
-                    isLight ? "group-hover:text-slate-700" : "group-hover:text-brand-300"
+                    isLight ? "group-hover:text-foreground/80" : "group-hover:text-indigo-300"
                 )} />
                 {unreadCount > 0 && (
                     <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-red-500 animate-pulse" />
@@ -119,7 +119,7 @@ export function NotificationCenter({
 
             {/* Dropdown */}
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-white dark:bg-neutral-900 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-800 z-50 overflow-hidden">
+                <div className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-2rem)] bg-card dark:bg-neutral-900 rounded-xl shadow-xl border border-neutral-200 dark:border-neutral-800 z-50 overflow-hidden">
                     {/* Header */}
                     <div className="flex items-center justify-between p-4 border-b border-neutral-200 dark:border-neutral-800">
                         <h3 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">

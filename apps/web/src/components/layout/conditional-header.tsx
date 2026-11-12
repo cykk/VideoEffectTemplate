@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { locales } from "@markless/shared/src/i18n/types";
 import type { UserEntitlements } from "@markless/shared/src/types/user-entitlements";
+import { isWorkspaceRoute } from "@/config/workspace-menu";
 import { Header } from "./header";
 
 interface HeaderUser {
@@ -43,7 +44,7 @@ export function ConditionalHeader({
   const pathname = usePathname();
   const mode = resolveHeaderMode(pathname);
 
-  if (mode === "none") {
+  if (mode === "none" || isWorkspaceRoute(pathname)) {
     return null;
   }
 

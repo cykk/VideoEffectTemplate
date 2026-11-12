@@ -69,7 +69,7 @@ export function WelcomeCreditsSignupIntro({
       >
         <span className="font-semibold text-primary">{offerHighlight}</span>
         {offerSuffix ? (
-          <span className="text-slate-500">{offerSuffix}</span>
+          <span className="text-muted-foreground">{offerSuffix}</span>
         ) : null}
       </p>
     );
@@ -94,10 +94,10 @@ export function WelcomeCreditsSignupIntro({
         size={isProminent ? "prominent" : "default"}
       />
       {subtext ? (
-        <p className="text-sm leading-relaxed text-slate-500">{subtext}</p>
+        <p className="text-sm leading-relaxed text-muted-foreground">{subtext}</p>
       ) : null}
       {noCreditCardHint ? (
-        <p className="text-xs text-slate-500">{noCreditCardHint}</p>
+        <p className="text-xs text-muted-foreground">{noCreditCardHint}</p>
       ) : null}
     </div>
   );

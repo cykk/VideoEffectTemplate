@@ -12,3 +12,8 @@ export type ShowcaseItem = {
 };
 
 export const SHOWCASE_ITEMS: ShowcaseItem[] = [];
+
+/** 工作台右栏演示视频（取首个 showcase 条目）。 */
+export function getWorkspaceDemoMedia(): ShowcaseItem | null {
+  return SHOWCASE_ITEMS[0] ?? null;
+}

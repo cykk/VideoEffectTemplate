@@ -51,6 +51,16 @@ export async function storeAiUpload(buffer: Buffer): Promise<{ token: string; ex
   return { token: `${id}.${expiresAtText}.${sign(id, expiresAtText)}`, expiresAt }
 }
 
+/** 为已存在的临时上传对象重新签发令牌（用于任务「再次生成」复用原图）；非临时区对象键返回 null。 */
+export function reissueAiUploadToken(key: unknown): { token: string; expiresAt: number } | null {
+  if (typeof key !== 'string' || !key.startsWith(AI_UPLOAD_PREFIX)) return null
+  const id = key.slice(AI_UPLOAD_PREFIX.length)
+  if (!/^[A-Za-z0-9_-]{21}$/.test(id)) return null
+  const expiresAt = Date.now() + AI_UPLOAD_TTL_MS
+  const expiresAtText = expiresAt.toString(36)
+  return { token: `${id}.${expiresAtText}.${sign(id, expiresAtText)}`, expiresAt }
+}
+
 /** 校验令牌并返回 R2 对象键；无效或过期时返回 null。 */
 export function resolveAiUploadKey(token: unknown): string | null {
   if (typeof token !== 'string') return null

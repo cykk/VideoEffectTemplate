@@ -47,7 +47,7 @@ export function SubscriptionUpgradeSuccessModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         overlayClassName="z-[10030]"
-        className="z-[10031] w-full max-w-md rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl"
+        className="z-[10031] w-full max-w-md rounded-2xl border border-border bg-card p-0 shadow-2xl"
       >
         <DialogTitle className="sr-only">{dict.title}</DialogTitle>
         <DialogDescription className="sr-only">
@@ -56,14 +56,14 @@ export function SubscriptionUpgradeSuccessModal({
             .replace("{interval}", intervalLabel)}
         </DialogDescription>
 
-        <div className="border-b border-slate-100 px-6 pb-5 pt-6 text-center">
+        <div className="border-b border-border px-6 pb-5 pt-6 text-center">
           <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </div>
-          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-bold tracking-tight text-foreground">
             {dict.title}
           </h2>
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">
             {dict.description
               .replace("{tierName}", planName)
               .replace("{interval}", intervalLabel)}
@@ -75,17 +75,17 @@ export function SubscriptionUpgradeSuccessModal({
             <div className="text-xs font-medium uppercase tracking-[0.12em] text-primary/80">
               {dict.creditBalance.title}
             </div>
-            <div className="mt-2 text-4xl font-bold text-slate-900">
+            <div className="mt-2 text-4xl font-bold text-foreground">
               {formatAppNumber(totalCredits, locale)}
             </div>
-            <div className="mt-1 text-sm text-slate-500">
+            <div className="mt-1 text-sm text-muted-foreground">
               {dict.creditBalance.credits}
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="mb-2 flex items-center gap-2 text-slate-500">
+            <div className="rounded-xl border border-border bg-background p-3">
+              <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                 <Wallet className="size-4" aria-hidden="true" />
                 <span className="text-xs font-medium uppercase tracking-wide">
                   {dict.creditBalance.remaining
@@ -93,31 +93,31 @@ export function SubscriptionUpgradeSuccessModal({
                     .trim()}
                 </span>
               </div>
-              <div className="text-lg font-semibold text-slate-900">
+              <div className="text-lg font-semibold text-foreground">
                 {formatAppNumber(carriedOverCredits, locale)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="mb-2 flex items-center gap-2 text-slate-500">
+            <div className="rounded-xl border border-border bg-background p-3">
+              <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                 <Sparkles className="size-4" aria-hidden="true" />
                 <span className="text-xs font-medium uppercase tracking-wide">
                   {dict.creditBalance.new.replace("${credits}", "").trim()}
                 </span>
               </div>
-              <div className="text-lg font-semibold text-slate-900">
+              <div className="text-lg font-semibold text-foreground">
                 {formatAppNumber(grantedCredits, locale)}
               </div>
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-              <div className="mb-2 flex items-center gap-2 text-slate-500">
+            <div className="rounded-xl border border-border bg-background p-3">
+              <div className="mb-2 flex items-center gap-2 text-muted-foreground">
                 <Layers3 className="size-4" aria-hidden="true" />
                 <span className="text-xs font-medium uppercase tracking-wide">
                   {dict.creditBalance.title}
                 </span>
               </div>
-              <div className="text-lg font-semibold text-slate-900">
+              <div className="text-lg font-semibold text-foreground">
                 {formatAppNumber(totalCredits, locale)}
               </div>
             </div>
@@ -126,7 +126,7 @@ export function SubscriptionUpgradeSuccessModal({
           <Button
             type="button"
             onClick={() => onOpenChange(false)}
-            className="h-11 w-full cursor-pointer rounded-xl bg-primary text-white hover:bg-primary/90"
+            className="h-11 w-full cursor-pointer rounded-xl bg-cta text-cta-foreground hover:bg-cta-hover"
           >
             {dict.cta}
           </Button>

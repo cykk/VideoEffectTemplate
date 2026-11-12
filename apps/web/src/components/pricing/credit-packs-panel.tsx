@@ -118,11 +118,11 @@ export function CreditPacksPanel({
   return (
     <div className={cn("space-y-6", className)}>
       <div className="text-center">
-        <p className="text-sm text-slate-500">{pricingDict.description}</p>
+        <p className="text-sm text-muted-foreground">{pricingDict.description}</p>
       </div>
 
       <Button
-        className="w-full cursor-pointer rounded-xl bg-accent-600 py-3 text-base font-bold text-white hover:bg-accent-700 disabled:pointer-events-none disabled:opacity-100"
+        className="w-full cursor-pointer rounded-xl bg-platform-cta py-3 text-base font-bold text-platform-cta-foreground hover:bg-platform-cta-hover disabled:pointer-events-none disabled:opacity-100"
         onClick={handleBuyNow}
         disabled={isLoading || bootstrapLoading || !selectedId}
       >
@@ -138,7 +138,7 @@ export function CreditPacksPanel({
 
       <div>
         <div className="mb-4 flex items-center gap-2">
-          <span className="text-sm font-semibold text-slate-700">{pricingDict.selectPackage}</span>
+          <span className="text-sm font-semibold text-foreground/80">{pricingDict.selectPackage}</span>
         </div>
 
         <div className="space-y-3">
@@ -157,7 +157,7 @@ export function CreditPacksPanel({
                   "relative w-full cursor-pointer rounded-xl border-2 px-5 py-4 text-left transition-all duration-300",
                   isSelected
                     ? "border-primary bg-primary/[0.03] shadow-md ring-1 ring-primary/20"
-                    : "border-slate-200 bg-white hover:border-slate-300 hover:shadow-sm"
+                    : "border-border bg-card hover:border-border hover:shadow-sm"
                 )}
               >
                 {isHot ? (
@@ -171,25 +171,25 @@ export function CreditPacksPanel({
                 <div className="flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-lg font-bold text-slate-900">
+                      <span className="text-lg font-bold text-foreground">
                         {formatAppNumber(pkg.credits, locale)} {pricingDict.creditsLabel}
                       </span>
                       {discount > 0 ? (
-                        <span className="text-sm font-semibold text-brand-600">-{discount}%</span>
+                        <span className="text-sm font-semibold text-primary">-{discount}%</span>
                       ) : null}
                     </div>
-                    <p className="mt-0.5 text-xs text-slate-400">
+                    <p className="mt-0.5 text-xs text-muted-foreground/70">
                       ${unitPrice.toFixed(3)} {pricingDict.perCredit}
                     </p>
                   </div>
 
                   <div className="text-right">
                     {discount > 0 ? (
-                      <p className="text-xs text-slate-400 line-through">
+                      <p className="text-xs text-muted-foreground/70 line-through">
                         {formatAppCurrency(pkg.credits * BASE_UNIT_PRICE, "USD", locale)}
                       </p>
                     ) : null}
-                    <p className="text-xl font-bold text-slate-900">{formatAppCurrency(pkg.adjustedPrice, "USD", locale)}</p>
+                    <p className="text-xl font-bold text-foreground">{formatAppCurrency(pkg.adjustedPrice, "USD", locale)}</p>
                   </div>
                 </div>
               </button>

@@ -176,7 +176,7 @@ export function RedeemPageClient() {
   const submitLabel = isAuthenticated ? dict.form.submit : dict.form.submitGuest;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-background text-foreground">
       <div className="mx-auto flex min-h-screen w-full max-w-[420px] flex-col justify-center px-4 py-12 sm:px-6">
         <div className="mb-6 flex flex-col items-center">
           <Link href={locale === "en" ? "/" : `/${locale}`} className="transition-opacity hover:opacity-80">
@@ -185,7 +185,7 @@ export function RedeemPageClient() {
         </div>
 
         <section className="w-full rounded-2xl border border-border bg-card shadow-2xl">
-          <header className="border-b border-slate-100/80 px-8 pb-5 pt-8 text-center sm:px-9 sm:pt-9">
+          <header className="border-b border-border/80 px-8 pb-5 pt-8 text-center sm:px-9 sm:pt-9">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">{dict.title}</h1>
           </header>
 
@@ -201,7 +201,7 @@ export function RedeemPageClient() {
                       credits: formatAppNumber(success.creditsGranted, locale),
                     })}
                   </h2>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-muted-foreground">
                     {formatRedeemCopy(dict.success.balance, {
                       balance: formatAppNumber(success.totalBalance, locale),
                     })}
@@ -213,7 +213,7 @@ export function RedeemPageClient() {
               </div>
             ) : isAtStackLimit ? (
               <div className="space-y-4 text-center">
-                <p className="text-sm text-slate-600">{dict.stackLimitReached}</p>
+                <p className="text-sm text-muted-foreground">{dict.stackLimitReached}</p>
                 <Button asChild className="min-h-11 w-full">
                   <Link href={dashboardHref}>{dict.success.cta}</Link>
                 </Button>
@@ -252,10 +252,10 @@ export function RedeemPageClient() {
                     {isSubmitting ? dict.form.submitting : submitLabel}
                   </Button>
 
-                  <p className="text-center text-xs text-slate-500">{footnote}</p>
+                  <p className="text-center text-xs text-muted-foreground">{footnote}</p>
 
                   {!isBootstrapLoading && !isAuthenticated ? (
-                    <p className="text-center text-sm text-slate-500">
+                    <p className="text-center text-sm text-muted-foreground">
                       <Link href={signupHref} className="font-medium text-primary hover:underline">
                         {dict.auth.createAccount}
                       </Link>

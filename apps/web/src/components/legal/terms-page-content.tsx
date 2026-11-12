@@ -30,10 +30,10 @@ export function TermsPageContent({ dictionary }: TermsPageContentProps) {
                     lastUpdated={dictionary.lastUpdated}
                     sections={sections}
                     summary={
-                        <Card className={cn("border-slate-200/80 bg-white/80 p-6 shadow-sm", legalCardClassName)}>
+                        <Card className={cn("border-border/80 bg-card/80 p-6 shadow-sm", legalCardClassName)}>
                             <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
                                 <div>
-                                    <h2 className="text-lg font-semibold text-slate-950">
+                                    <h2 className="text-lg font-semibold text-foreground">
                                         {dictionary.legalSummary.title}
                                     </h2>
                                     <div className="mt-4">

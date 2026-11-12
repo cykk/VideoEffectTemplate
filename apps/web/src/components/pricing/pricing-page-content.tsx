@@ -16,14 +16,14 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
     const faqItems = dictionary.faqs.slice(0, 6);
 
     return (
-        <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-brand-50/40 via-background to-background">
+        <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-primary/10 via-background to-background">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="space-y-0">
                     <section className="pb-10 pt-16 text-center">
                         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                             {dictionary.title}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+                        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
                             {dictionary.description}
                         </p>
                     </section>

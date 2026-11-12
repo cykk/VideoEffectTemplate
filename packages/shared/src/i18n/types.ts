@@ -323,7 +323,219 @@ export interface ToolsSidebarDictionary {
         aiVideo: string;
         aiImage: string;
     };
-    items: Record<string, never>;
+    items: {
+        raindance: string;
+        imageToVideo: string;
+    };
+    expand: string;
+    collapse: string;
+}
+
+export interface WorkspaceNavDictionary {
+    home: string;
+    myCreations: string;
+    pricing: string;
+    groups: {
+        aiVideo: string;
+        allTools: string;
+    };
+    children: {
+        raindance: string;
+        imageToVideo: string;
+        danceVideo: string;
+        romanticClips: string;
+        coupleMoments: string;
+        musicClip: string;
+    };
+    badges: {
+        new: string;
+        hot: string;
+    };
+    flyout: {
+        close: string;
+    };
+    comingSoon: string;
+}
+
+export interface WorkspaceChromeHeaderDictionary {
+    links: {
+        featured: string;
+        effects: string;
+        pricing: string;
+        products: string;
+    };
+    productsMenu: {
+        raindance: string;
+        imageToVideo: string;
+        creations: string;
+        pricing: string;
+    };
+    topUp: string;
+    topUpPromo: string;
+    language: string;
+}
+
+export interface WorkspaceHomeDictionary {
+    hero: {
+        title: string;
+        subtitle: string;
+    };
+    tools: {
+        raindance: {
+            title: string;
+            description: string;
+        };
+        imageToVideo: {
+            title: string;
+            description: string;
+        };
+    };
+    explore: {
+        title: string;
+        description: string;
+        empty: string;
+    };
+}
+
+export interface WorkspaceCreationsDictionary {
+    title: string;
+    description: string;
+    empty: string;
+    loadError: string;
+    retry: string;
+    status: {
+        running: string;
+        succeeded: string;
+        failed: string;
+    };
+    filters: {
+        all: string;
+        raindance: string;
+        imageToVideo: string;
+    };
+    featureLabels: {
+        raindance: string;
+        imageToVideo: string;
+    };
+    actions: {
+        download: string;
+        openRaindance: string;
+        openImageToVideo: string;
+    };
+}
+
+export interface ImageToVideoTaskCardDictionary {
+    brandName: string;
+    toolName: string;
+    elapsed: string;
+    generating: string;
+    failed: string;
+    retry: string;
+    reprompt: string;
+    download: string;
+    copyPrompt: string;
+    copied: string;
+    copyFailed: string;
+    showMore: string;
+    showLess: string;
+    noPrompt: string;
+    sourceAlt: string;
+    previewAlt: string;
+    openPlayer: string;
+    modalTitle: string;
+    modalClose: string;
+    modalPrompt: string;
+    modalModel: string;
+    modalDuration: string;
+    modalAspectRatio: string;
+}
+export interface ImageToVideoWorkspaceInterfaceDictionary {
+    title: string;
+    subtitle: string;
+    labels: {
+        model: string;
+        modelVersion: string;
+        prompt: string;
+        image: string;
+        duration: string;
+        aspectRatio: string;
+    };
+    model: {
+        placeholder: string;
+        descriptions: {
+            families: Record<string, string>;
+            versions: Record<string, string>;
+        };
+    };
+    prompt: {
+        placeholder: string;
+    };
+    upload: {
+        clickUpload: string;
+        dragDrop: string;
+        crop: string;
+        zoom: string;
+        remove: string;
+        previewAlt: string;
+        lightboxTitle: string;
+        closeLightbox: string;
+    };
+    aspectRatio: {
+        showAll: string;
+        showLess: string;
+        mismatchWarning: string;
+    };
+    creditInfo: {
+        cost: string;
+        credits: string;
+    };
+    generate: {
+        idle: string;
+        generating: string;
+    };
+    tasksPanel: {
+        title: string;
+        active: string;
+        history: string;
+        demoEmpty: string;
+        emptyHistory: string;
+        signInHint: string;
+        record: string;
+        myCreations: string;
+        viewAll: string;
+        loadingMore: string;
+        card: ImageToVideoTaskCardDictionary;
+    };
+}
+
+export interface RaindanceWorkspaceInterfaceDictionary {
+    title: string;
+    subtitle: string;
+    labels: {
+        photos: string;
+    };
+    upload: {
+        first: string;
+        second: string;
+        dragDrop: string;
+        clickUpload: string;
+    };
+    creditInfo: {
+        cost: string;
+        credits: string;
+    };
+    generate: {
+        idle: string;
+        generating: string;
+    };
+    tasksPanel: {
+        title: string;
+        active: string;
+        history: string;
+        demoEmpty: string;
+        emptyHistory: string;
+        signInHint: string;
+    };
 }
 
 export interface ToolsMenuDictionary {
@@ -349,10 +561,35 @@ export interface ImageCropModalDictionary {
     aspectRatio: string;
     reset: string;
     cancel: string;
+    confirm: string;
+    close: string;
+    preparing: string;
+    loadingRatios: string;
+    original: string;
+    originalSuffix: string;
+    zoomIn: string;
+    zoomOut: string;
+    zoomLevel: string;
+    previewAlt: string;
+    ratioAria: string;
 }
 
 export interface ToolsDictionary {
     sidebar: ToolsSidebarDictionary;
+    workspace: {
+        home: WorkspaceHomeDictionary;
+        creations: WorkspaceCreationsDictionary;
+        nav: WorkspaceNavDictionary;
+        chrome: {
+            header: WorkspaceChromeHeaderDictionary;
+        };
+    };
+    raindance: {
+        interface: RaindanceWorkspaceInterfaceDictionary;
+    };
+    imageToVideo: {
+        interface: ImageToVideoWorkspaceInterfaceDictionary;
+    };
     menu: ToolsMenuDictionary;
     categories: {
         aiVideos: ToolCategory;
@@ -2996,12 +3233,63 @@ export type Mp3ToSrtLandingDictionary = Omit<LandingDictionary, "transcriptExamp
     srtExample: SrtExampleDictionary;
 };
 
+export interface ImageToVideoHomeDictionary {
+    metadata: { title: string; description: string };
+    generator: {
+        slot: {
+            add: string;
+            replace: string;
+            remove: string;
+            preview: string;
+            processing: string;
+            uploading: string;
+        };
+        hint: { needImage: string; needPrompt: string; ready: string };
+        cta: {
+            generate: string;
+            generateWithCredits: string;
+            preparing: string;
+            submitting: string;
+            makeAnother: string;
+            retry: string;
+        };
+        consent: { text: string; link: string };
+        progress: { title: string; description: string; tip: string };
+        result: {
+            title: string;
+            videoLabel: string;
+            save: string;
+            download: string;
+            saving: string;
+            iosHint: string;
+            shareFailed: string;
+        };
+        failed: { title: string; description: string };
+        unavailable: { title: string; description: string };
+        errors: {
+            fileType: string;
+            decode: string;
+            tooLarge: string;
+            rateLimited: string;
+            upload: string;
+            invalid: string;
+            credits: string;
+            unavailable: string;
+            generic: string;
+            status: string;
+            promptRequired: string;
+        };
+    };
+    gates: RaindanceHomeDictionary["gates"];
+}
+
 export interface MarketingDictionary {
     landing: LandingDictionary;
     mp3ToSrt: Mp3ToSrtLandingDictionary;
     m4aToText: LandingDictionary;
     saasHome: SaasHomeDictionary;
     raindanceHome: RaindanceHomeDictionary;
+    imageToVideoHome: ImageToVideoHomeDictionary;
 }
 
 export interface RaindanceHomeDictionary {

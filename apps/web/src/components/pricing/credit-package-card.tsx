@@ -56,8 +56,8 @@ export function CreditPackageCard({
             className={cn(
               "px-4 py-1 text-xs font-bold shadow-lg",
               isPopular && "bg-gradient-to-r from-amber-500 to-orange-500 text-white",
-              isBestValue && "bg-gradient-to-r from-brand-500 to-brand-600 text-white",
-              isProExclusive && "bg-gradient-to-r from-brand-600 to-brand-800 text-white"
+              isBestValue && "bg-gradient-to-r from-primary to-primary text-white",
+              isProExclusive && "bg-gradient-to-r from-primary to-primary/70 text-white"
             )}
           >
             {pkg.badge}
@@ -141,8 +141,8 @@ export function CreditPackageCard({
         className={cn(
           "w-full font-semibold transition-all duration-300 cursor-pointer",
           isPopular && "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600",
-          isBestValue && "bg-gradient-to-r from-brand-500 to-brand-600 hover:from-brand-600 hover:to-brand-700",
-          isProExclusive && "bg-gradient-to-r from-brand-600 to-brand-800 hover:from-brand-700 hover:to-brand-900",
+          isBestValue && "bg-gradient-to-r from-primary to-primary hover:from-primary hover:to-primary/80",
+          isProExclusive && "bg-gradient-to-r from-primary to-primary/70 hover:from-primary hover:to-primary/60",
           !pkg.badge && "bg-neutral-800 hover:bg-neutral-700"
         )}
       >

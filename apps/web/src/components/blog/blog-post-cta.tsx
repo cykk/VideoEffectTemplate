@@ -11,14 +11,14 @@ export function BlogPostCTA({ locale, content }: BlogPostCTAProps) {
   const homeHref = locale === "en" ? "/" : `/${locale}`;
 
   return (
-    <section className="mt-12 rounded-2xl border border-brand-100 bg-gradient-to-br from-brand-50/80 via-white to-white p-8 text-center shadow-sm">
-      <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+    <section className="mt-12 rounded-2xl border border-primary/25 bg-gradient-to-br from-primary/10 via-card to-card p-8 text-center shadow-sm">
+      <h2 className="text-2xl font-semibold tracking-tight text-foreground">
         {content.title}
       </h2>
-      <p className="mx-auto mt-3 max-w-xl text-base text-slate-600">
+      <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
         {content.description}
       </p>
-      <Button asChild size="lg" className="mt-6 bg-primary text-white hover:bg-primary/90">
+      <Button asChild size="lg" className="mt-6 bg-cta text-cta-foreground hover:bg-cta-hover">
         <Link href={homeHref}>{content.button}</Link>
       </Button>
     </section>

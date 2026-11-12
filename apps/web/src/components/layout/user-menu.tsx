@@ -90,7 +90,7 @@ export function UserMenu({
       .slice(0, 2);
 
     return (
-      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-brand-600 to-brand-700">
+      <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary/80">
         <span className="text-sm font-semibold text-white">{initials}</span>
       </div>
     );
@@ -101,7 +101,7 @@ export function UserMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative h-8 w-8 cursor-pointer rounded-full p-0 hover:bg-slate-100"
+          className="relative h-8 w-8 cursor-pointer rounded-full p-0 hover:bg-muted"
         >
           {getUserAvatar()}
         </Button>

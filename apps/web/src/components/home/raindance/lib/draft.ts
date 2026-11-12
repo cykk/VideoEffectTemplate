@@ -87,9 +87,11 @@ export function stripResumeParams(): void {
 }
 
 /** 登录或支付完成后回到首页的地址，带着照片令牌并要求自动继续。 */
-export function buildResumePath(tokens: string[]): string {
+/** 支付或登录回跳路径；生成器在 /raindance 上运行时应传入该路径。 */
+export function buildResumePath(tokens: string[], basePath = "/raindance"): string {
   const params = new URLSearchParams();
   for (const token of tokens) params.append(TOKEN_PARAM, token);
   params.set(GO_PARAM, "1");
-  return `/?${params.toString()}`;
+  const base = basePath === "/" ? "" : basePath;
+  return `${base}?${params.toString()}`;
 }

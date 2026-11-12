@@ -95,7 +95,7 @@ export function SettingsSidebar({ locale }: SettingsSidebarProps) {
             className={`flex min-h-[44px] touch-manipulation items-center gap-3 rounded-lg px-4 py-3 text-base font-medium transition-colors ${
               active
                 ? "bg-blue-50 text-blue-600 dark:bg-blue-900/20 dark:text-blue-400"
-                : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-elevated"
             }`}
           >
             <Icon className="h-5 w-5 shrink-0" />
@@ -108,14 +108,14 @@ export function SettingsSidebar({ locale }: SettingsSidebarProps) {
 
   return (
     <>
-      <div className="fixed left-0 right-0 top-0 z-40 border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950 lg:hidden">
+      <div className="fixed left-0 right-0 top-0 z-40 border-b border-neutral-200 bg-card dark:border-border dark:bg-card lg:hidden">
         <div className="flex items-center justify-between px-4 py-3">
-          <div className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">
+          <div className="text-lg font-semibold text-neutral-900 dark:text-foreground">
             {labels.mobile.title}
           </div>
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
+            className="flex min-h-[44px] min-w-[44px] touch-manipulation items-center justify-center rounded-lg p-2 text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-elevated"
             aria-label={isMobileMenuOpen ? labels.actions.close_menu : labels.actions.open_menu}
           >
             {isMobileMenuOpen ? (
@@ -135,7 +135,7 @@ export function SettingsSidebar({ locale }: SettingsSidebarProps) {
       ) : null}
 
       <aside
-        className={`fixed left-0 top-0 z-50 h-screen w-64 border-r border-neutral-200 bg-white transition-transform duration-300 dark:border-neutral-800 dark:bg-neutral-950 lg:sticky lg:z-0 lg:translate-x-0 ${
+        className={`fixed left-0 top-0 z-50 h-screen w-64 border-r border-neutral-200 bg-card transition-transform duration-300 dark:border-border dark:bg-card lg:sticky lg:z-0 lg:translate-x-0 ${
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >

@@ -187,7 +187,226 @@
         "aiVideo": "AI Video",
         "aiImage": "AI Image"
       },
-      "items": {}
+      "items": {
+        "raindance": "RainDance",
+        "imageToVideo": "Image to Video"
+      },
+      "expand": "Expand sidebar",
+      "collapse": "Collapse sidebar"
+    },
+    "workspace": {
+      "home": {
+        "hero": {
+          "title": "Create videos from photos",
+          "subtitle": "RainDance or Image to Video — pick a tool and start in one click."
+        },
+        "tools": {
+          "raindance": {
+            "title": "RainDance",
+            "description": "Two photos in, TikTok-ready rain dance video out."
+          },
+          "imageToVideo": {
+            "title": "Image to Video",
+            "description": "One image and a prompt, animated with Wan or Kling."
+          }
+        },
+        "explore": {
+          "title": "Examples",
+          "description": "See what you can make with two photos.",
+          "empty": "Example videos will appear here soon."
+        }
+      },
+      "creations": {
+        "title": "My creations",
+        "description": "RainDance and Image to Video generations in one place.",
+        "empty": "No videos yet. Pick a tool to create your first one.",
+        "loadError": "Could not load your videos.",
+        "retry": "Try again",
+        "status": {
+          "running": "In progress",
+          "succeeded": "Ready",
+          "failed": "Failed"
+        },
+        "filters": {
+          "all": "All",
+          "raindance": "RainDance",
+          "imageToVideo": "Image to Video"
+        },
+        "featureLabels": {
+          "raindance": "RainDance",
+          "imageToVideo": "Image to Video"
+        },
+        "actions": {
+          "download": "Download",
+          "openRaindance": "Open RainDance",
+          "openImageToVideo": "Open Image to Video"
+        }
+      },
+      "nav": {
+        "home": "Home",
+        "myCreations": "My Creations",
+        "pricing": "Pricing",
+        "groups": {
+          "aiVideo": "AI Video",
+          "allTools": "All Tools"
+        },
+        "children": {
+          "raindance": "RainDance Video",
+          "imageToVideo": "Image to Video",
+          "danceVideo": "AI Dance Video",
+          "romanticClips": "Romantic Clips",
+          "coupleMoments": "Couple Moments",
+          "musicClip": "Music Video Clip"
+        },
+        "badges": {
+          "new": "NEW",
+          "hot": "HOT"
+        },
+        "flyout": {
+          "close": "Close menu"
+        },
+        "comingSoon": "Coming soon"
+      },
+      "chrome": {
+        "header": {
+          "links": {
+            "featured": "RainDance",
+            "effects": "Video Effects",
+            "pricing": "Pricing",
+            "products": "Products"
+          },
+          "productsMenu": {
+            "raindance": "RainDance",
+            "imageToVideo": "Image to Video",
+            "creations": "My Creations",
+            "pricing": "Pricing"
+          },
+          "topUp": "Top up",
+          "topUpPromo": "40% Off",
+          "language": "Language"
+        }
+      }
+    },
+    "raindance": {
+      "interface": {
+        "title": "RainDance",
+        "subtitle": "Upload two photos to generate your rain dance video.",
+        "labels": {
+          "photos": "Photos"
+        },
+        "upload": {
+          "first": "Person 1",
+          "second": "Person 2",
+          "dragDrop": "Drop image here",
+          "clickUpload": "Click or drag to upload"
+        },
+        "creditInfo": {
+          "cost": "Cost",
+          "credits": "credits"
+        },
+        "generate": {
+          "idle": "Generate",
+          "generating": "Generating…"
+        },
+        "tasksPanel": {
+          "title": "Output",
+          "active": "Current generation",
+          "history": "Recent",
+          "demoEmpty": "Example videos will appear here once configured.",
+          "emptyHistory": "Your finished videos will show up here.",
+          "signInHint": "Sign in to see your generations and downloads."
+        }
+      }
+    },
+    "imageToVideo": {
+      "interface": {
+        "title": "Image to Video AI",
+        "subtitle": "Turn a single image and prompt into an AI video.",
+        "labels": {
+          "model": "Model",
+          "modelVersion": "Model Version",
+          "prompt": "Prompt",
+          "image": "Image",
+          "duration": "Duration",
+          "aspectRatio": "Aspect Ratio"
+        },
+        "model": {
+          "placeholder": "Select model",
+          "descriptions": {
+            "families": {
+              "wan-2.5-i2v": "Professional image-to-video conversion with precise control",
+              "kling-v2.5-turbo-pro": "Lightning-fast generation with enhanced visual quality"
+            },
+            "versions": {
+              "wan-video/wan-2.5-i2v": "Professional image-to-video with precise motion control",
+              "kwaivgi/kling-v2.5-turbo-pro": "Ultra-fast turbo mode with professional-grade quality and motion fluidity"
+            }
+          }
+        },
+        "prompt": {
+          "placeholder": "What do you want to create with this image?"
+        },
+        "upload": {
+          "clickUpload": "Click to upload an image",
+          "dragDrop": "Drag & drop an image here",
+          "crop": "Crop",
+          "zoom": "Zoom",
+          "remove": "Delete",
+          "previewAlt": "Uploaded reference",
+          "lightboxTitle": "Image Preview",
+          "closeLightbox": "Close"
+        },
+        "aspectRatio": {
+          "showAll": "Show all",
+          "showLess": "Show less",
+          "mismatchWarning": "The current image ratio does not match the selected ratio"
+        },
+        "creditInfo": {
+          "cost": "Credits required",
+          "credits": "credits"
+        },
+        "generate": {
+          "idle": "Create",
+          "generating": "Submitting..."
+        },
+        "tasksPanel": {
+          "title": "Output",
+          "active": "Current generation",
+          "history": "Recent",
+          "demoEmpty": "Sign in and generate to see your videos here.",
+          "emptyHistory": "Your finished videos will show up here.",
+          "signInHint": "Sign in to see your generations and downloads.",
+          "record": "Record",
+          "myCreations": "My Creations",
+          "viewAll": "View more in My Creations",
+          "loadingMore": "Loading more...",
+          "card": {
+            "brandName": "SaaS Starter",
+            "toolName": "Image to Video",
+            "elapsed": "({seconds}s)",
+            "generating": "Generating",
+            "failed": "Generation failed",
+            "retry": "Try again",
+            "reprompt": "Reprompt",
+            "download": "Download",
+            "copyPrompt": "Copy prompt",
+            "copied": "Copied",
+            "copyFailed": "Failed to copy",
+            "showMore": "Show more",
+            "showLess": "Show less",
+            "noPrompt": "No prompt provided",
+            "sourceAlt": "Source",
+            "previewAlt": "Video preview",
+            "openPlayer": "Open video",
+            "modalTitle": "Video Details",
+            "modalClose": "Close",
+            "modalPrompt": "Prompt",
+            "modalModel": "Model:",
+            "modalDuration": "Duration:",
+            "modalAspectRatio": "Aspect ratio:"
+          }
+        }
+      }
     },
     "menu": {
       "home": {
@@ -322,7 +541,18 @@
       "title": "Edit uploaded images",
       "aspectRatio": "Aspect Ratio",
       "reset": "Reset",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "confirm": "OK",
+      "close": "Close",
+      "preparing": "Preparing image...",
+      "loadingRatios": "Loading ratios...",
+      "original": "Original",
+      "originalSuffix": "(original)",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomLevel": "Zoom level",
+      "previewAlt": "Crop preview",
+      "ratioAria": "Aspect ratio {ratio}"
     },
     "upgradeModal": {
       "title": "Upgrade to Premium",
@@ -5025,6 +5255,98 @@
           "title": "Start with the foundation. Make the product yours.",
           "description": "Create an account to explore the application, then replace the default brand and content with your product.",
           "cta": "Get started"
+        }
+      }
+    },
+    "imageToVideoHome": {
+      "metadata": {
+        "title": "Image to Video AI Generator",
+        "description": "Upload an image, write a prompt, and generate an AI video with Wan or Kling models in the workspace."
+      },
+      "generator": {
+        "slot": {
+          "add": "Add image",
+          "replace": "Replace image",
+          "remove": "Remove image",
+          "preview": "Selected image",
+          "processing": "Preparing…",
+          "uploading": "Uploading…"
+        },
+        "hint": {
+          "needImage": "Add an image to continue",
+          "needPrompt": "Add a prompt to continue",
+          "ready": "Ready to generate"
+        },
+        "cta": {
+          "generate": "Generate video",
+          "generateWithCredits": "Generate video · {credits} credits",
+          "preparing": "Preparing your image…",
+          "submitting": "Starting…",
+          "makeAnother": "Make another",
+          "retry": "Try again"
+        },
+        "consent": {
+          "text": "By generating, you confirm you have the right to use this image and prompt.",
+          "link": "Terms"
+        },
+        "progress": {
+          "title": "Creating your video",
+          "description": "This usually takes a few minutes. You can keep this tab open or come back later.",
+          "tip": "Clear subjects and a detailed prompt give the best results."
+        },
+        "result": {
+          "title": "Your video is ready",
+          "videoLabel": "Generated image-to-video",
+          "save": "Save video",
+          "download": "Download",
+          "saving": "Preparing…",
+          "iosHint": "On iPhone, choose Save Video in the share sheet. You can also press and hold the video.",
+          "shareFailed": "Sharing was not available, so we started a download instead."
+        },
+        "failed": {
+          "title": "We could not create this video",
+          "description": "Your credits were returned. Try again with a different prompt or image."
+        },
+        "unavailable": {
+          "title": "Image to video is not available right now",
+          "description": "Please try again later."
+        },
+        "errors": {
+          "fileType": "Please choose a photo (JPEG, PNG, WebP, or HEIC).",
+          "decode": "This image could not be opened. Try another one.",
+          "tooLarge": "This image is too large. Try a smaller one.",
+          "rateLimited": "Too many uploads. Please wait a bit and try again.",
+          "upload": "Upload failed. Check your connection and try again.",
+          "invalid": "Your image expired. Please add it again.",
+          "credits": "You do not have enough credits yet.",
+          "unavailable": "Image to video is not available right now.",
+          "generic": "Something went wrong. Please try again.",
+          "status": "We could not check your video. Please refresh the page.",
+          "promptRequired": "Please enter a prompt before generating."
+        }
+      },
+      "gates": {
+        "auth": {
+          "title": "Sign in to create your video",
+          "description": "Your image and prompt are saved. Sign in and we will continue where you left off."
+        },
+        "inApp": {
+          "title": "Sign in with email in this browser",
+          "description": "Google sign-in is blocked inside this app. Use email, or open this page in your phone browser.",
+          "copyLink": "Copy page link",
+          "copied": "Link copied"
+        },
+        "credits": {
+          "title": "Add credits to create your video",
+          "description": "Each video uses {credits} credits. Your draft is saved and we will start right after payment.",
+          "balance": "Your balance: {credits} credits",
+          "pack": "{credits} credits",
+          "packVideos": "About {videos} videos",
+          "popular": "Most popular",
+          "pay": "Pay {price}",
+          "redirecting": "Opening checkout…",
+          "confirming": "Confirming your payment…",
+          "pending": "Your payment is still processing. Your credits will appear shortly."
         }
       }
     },

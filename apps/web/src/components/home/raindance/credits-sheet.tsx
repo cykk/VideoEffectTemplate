@@ -88,7 +88,7 @@ export function CreditsSheet({ open, onOpenChange, dictionary, packs, cost, bala
           type="button"
           disabled={!active || isLoading}
           onClick={() => void handlePay()}
-          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary text-base font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-cta text-base font-semibold text-cta-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isLoading ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : null}
           {isLoading

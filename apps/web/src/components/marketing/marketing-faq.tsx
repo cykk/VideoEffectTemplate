@@ -27,7 +27,7 @@ export function MarketingFAQ({
         <section
             id={id}
             className={cn(
-                "scroll-mt-24 border-t border-slate-200/60 px-4 py-20 sm:px-6 lg:px-8 lg:py-24",
+                "scroll-mt-24 border-t border-border/60 px-4 py-20 sm:px-6 lg:px-8 lg:py-24",
                 className
             )}
         >
@@ -35,11 +35,11 @@ export function MarketingFAQ({
             <div className="max-w-4xl mx-auto">
                 {/* Section Header */}
                 <div className="text-center mb-16 space-y-4">
-                    <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                    <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
                         {title}
                     </h2>
                     {subtitle && (
-                        <p className="text-lg text-slate-500 max-w-2xl mx-auto">
+                        <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
                             {subtitle}
                         </p>
                     )}
@@ -53,8 +53,8 @@ export function MarketingFAQ({
                             <div
                                 key={index}
                                 className={cn(
-                                    "group rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:border-slate-300",
-                                    isOpen && "border-slate-300"
+                                    "group rounded-2xl border border-border bg-card shadow-sm transition-all duration-300 hover:border-border",
+                                    isOpen && "border-border"
                                 )}
                             >
                                 <button
@@ -62,16 +62,16 @@ export function MarketingFAQ({
                                     onClick={() => setOpenIndex(isOpen ? null : index)}
                                     aria-expanded={isOpen}
                                 >
-                                    <h3 className={`text-xl font-medium pr-8 transition-colors duration-300 ${isOpen ? 'text-slate-900' : 'text-slate-700 group-hover:text-slate-900'
+                                    <h3 className={`text-xl font-medium pr-8 transition-colors duration-300 ${isOpen ? 'text-foreground' : 'text-foreground/80 group-hover:text-foreground'
                                         }`}>
                                         {faq.question}
                                     </h3>
                                     <div className={`p-1 rounded-full border transition-all duration-300 flex-shrink-0 ${isOpen
-                                        ? 'border-slate-200 bg-slate-500/5 rotate-45'
-                                        : 'border-slate-200 group-hover:border-slate-300 rotate-0'
+                                        ? 'border-border bg-foreground/5 rotate-45'
+                                        : 'border-border group-hover:border-border rotate-0'
                                         }`}>
                                         <Plus
-                                            className={`w-5 h-5 transition-colors duration-300 ${isOpen ? "text-slate-900" : "text-slate-500 group-hover:text-slate-600"
+                                            className={`w-5 h-5 transition-colors duration-300 ${isOpen ? "text-foreground" : "text-muted-foreground group-hover:text-muted-foreground"
                                                 }`}
                                             aria-hidden="true"
                                         />
@@ -85,7 +85,7 @@ export function MarketingFAQ({
                                         <MarketingHtmlText
                                             as="div"
                                             html={faq.answer}
-                                            className="space-y-4 border-t border-slate-200/60 pt-4 text-base leading-7 text-slate-600 [&_p+p]:mt-4"
+                                            className="space-y-4 border-t border-border/60 pt-4 text-base leading-7 text-muted-foreground [&_p+p]:mt-4"
                                         />
                                     </div>
                                 </div>

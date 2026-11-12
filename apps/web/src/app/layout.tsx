@@ -45,7 +45,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang={defaultLocale} className={inter.variable} suppressHydrationWarning>
-      <body className="antialiased" suppressHydrationWarning>
+      <body className="antialiased workspace-theme" suppressHydrationWarning>
         <ClientProviders>
           <PublicBrandProvider supportEmail={BRAND_CONFIG.supportEmail} siteDomain={BRAND_CONFIG.siteDomain}>
             <AppShell>{children}</AppShell>

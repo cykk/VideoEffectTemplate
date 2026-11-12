@@ -61,7 +61,7 @@ export function Header({
   const pricingHref = locale === "en" ? "/pricing" : `/${locale}/pricing`;
   const blogHref = locale === "en" ? "/blog" : `/${locale}/blog`;
   const marketingNavLinkClassName =
-    "cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-primary/5 hover:text-primary";
+    "cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:bg-primary/5 hover:text-primary";
   const signUpText = dictionary.header.signup;
   const loginHref = buildAuthPath(locale, "login", dashboardUrl);
   const signupHref = buildAuthPath(locale, "signup", dashboardUrl);
@@ -79,7 +79,7 @@ export function Header({
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full border-b border-slate-200/50 bg-white px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12"
+        "sticky top-0 z-50 w-full border-b border-border/50 bg-card px-4 sm:px-6 lg:px-8 xl:px-10 2xl:px-12"
       )}
     >
       <div className="relative mx-auto flex h-16 max-w-[1440px] items-center">
@@ -112,7 +112,7 @@ export function Header({
             <div className="h-9 w-36 animate-pulse rounded-full bg-muted" />
           ) : authenticated ? (
             isMarketing ? (
-              <Button asChild className="bg-primary text-white hover:bg-primary/90">
+              <Button asChild className="bg-cta text-cta-foreground hover:bg-cta-hover">
                 <Link href={dashboardUrl}>{dictionary.header.userMenu.dashboard}</Link>
               </Button>
             ) : (
@@ -137,13 +137,13 @@ export function Header({
             <div className="flex items-center gap-3">
               <Link
                 href={loginHref}
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-primary/5 hover:text-primary"
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:bg-primary/5 hover:text-primary"
               >
                 {dictionary.header.login}
               </Link>
               <Link
                 href={signupHref}
-                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
+                className="inline-flex cursor-pointer items-center justify-center rounded-lg bg-cta px-5 py-2.5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
               >
                 {signUpText}
               </Link>
@@ -191,7 +191,7 @@ export function Header({
                 <div className="h-10 rounded-lg bg-muted animate-pulse" />
               ) : authenticated ? (
                 isMarketing ? (
-                  <Button asChild className="w-full bg-primary text-white hover:bg-primary/90">
+                  <Button asChild className="w-full bg-cta text-cta-foreground hover:bg-cta-hover">
                     <Link href={dashboardUrl} onClick={() => setIsMenuOpen(false)}>
                       {dictionary.header.userMenu.dashboard}
                     </Link>
@@ -230,14 +230,14 @@ export function Header({
                   <Link
                     href={loginHref}
                     onClick={() => setIsMenuOpen(false)}
-                    className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-slate-700 transition-all duration-200 hover:bg-primary/5 hover:text-primary"
+                    className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg px-4 py-2 text-sm font-medium text-foreground/80 transition-all duration-200 hover:bg-primary/5 hover:text-primary"
                   >
                     {dictionary.header.login}
                   </Link>
                   <Link
                     href={signupHref}
                     onClick={() => setIsMenuOpen(false)}
-                    className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:bg-primary/90 hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
+                    className="inline-flex w-full cursor-pointer items-center justify-center rounded-lg bg-cta px-5 py-2.5 text-sm font-semibold text-cta-foreground shadow-sm transition-all duration-200 hover:bg-cta-hover hover:shadow-md hover:scale-[1.02] active:scale-[0.98]"
                   >
                     {signUpText}
                   </Link>

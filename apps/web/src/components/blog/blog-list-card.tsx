@@ -30,14 +30,14 @@ export function BlogListCard({ post, locale }: BlogListCardProps) {
   const coverSrc = resolveCoverImage(post.coverImage);
 
   return (
-    <article className="group h-full overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-200 hover:shadow-md">
+    <article className="group h-full overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/25 hover:shadow-md">
       <Link
         href={href}
-        className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2"
+        className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <div
           className={cn(
-            "relative w-full overflow-hidden bg-slate-100",
+            "relative w-full overflow-hidden bg-muted",
             BLOG_LIST_COVER_ASPECT_CLASS
           )}
         >
@@ -51,17 +51,17 @@ export function BlogListCard({ post, locale }: BlogListCardProps) {
         </div>
 
         <div className="flex flex-1 flex-col p-5">
-          <h2 className="text-lg font-semibold leading-snug tracking-tight text-slate-900 transition-colors group-hover:text-brand-700">
+          <h2 className="text-lg font-semibold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary">
             {post.title}
           </h2>
 
-          <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-slate-600">
+          <p className="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-muted-foreground">
             {post.description}
           </p>
 
           <time
             dateTime={post.publishedAt}
-            className="mt-5 block text-right text-sm text-slate-500"
+            className="mt-5 block text-right text-sm text-muted-foreground"
           >
             {formatBlogIsoDate(post.publishedAt)}
           </time>

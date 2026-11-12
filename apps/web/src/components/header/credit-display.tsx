@@ -43,14 +43,14 @@ export function CreditDisplay({
       >
         <Zap
           className={cn(
-            "h-4 w-4 fill-brand-500/10 text-brand-500 transition-all dark:fill-brand-400/10 dark:text-brand-400",
+            "h-4 w-4 fill-primary/10 text-primary transition-all dark:fill-indigo-400/10 dark:text-indigo-400",
             mode === "app" && "group-hover:scale-110"
           )}
         />
         <span
           className={cn(
-            "text-sm font-semibold tabular-nums text-brand-600 transition-colors dark:text-brand-400",
-            mode === "app" && "group-hover:text-brand-500 dark:group-hover:text-brand-300"
+            "text-sm font-semibold tabular-nums text-primary transition-colors dark:text-indigo-400",
+            mode === "app" && "group-hover:text-primary dark:group-hover:text-indigo-300"
           )}
         >
           {formatAppNumber(resolvedCredits, locale)}

@@ -71,36 +71,36 @@ export function AiJobsPage() {
 
   return <div className="space-y-8">
     <header>
-      <h1 className="text-2xl font-semibold text-slate-900">{copy.page.title}</h1>
-      <p className="mt-2 text-sm text-slate-600">{copy.page.description}</p>
+      <h1 className="text-2xl font-semibold text-foreground">{copy.page.title}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{copy.page.description}</p>
     </header>
-    {loading ? <p className="text-sm text-slate-600">{copy.page.loading}</p> :
+    {loading ? <p className="text-sm text-muted-foreground">{copy.page.loading}</p> :
     loadError ? <button type="button" className="text-sm font-medium text-emerald-700 hover:underline"
       onClick={() => void refresh()}>{copy.page.loadError} {copy.action.retry}</button> :
-    features.length === 0 ? <p className="text-sm text-slate-600">{copy.page.disabled}</p> :
+    features.length === 0 ? <p className="text-sm text-muted-foreground">{copy.page.disabled}</p> :
       <div className="max-w-2xl space-y-4">
         <select aria-label={copy.page.title} value={selected} onChange={event => { setSelected(event.target.value); requestKeyRef.current = null }}
-          className="w-full rounded border border-slate-300 bg-white px-3 py-2">
+          className="w-full rounded border border-border bg-card px-3 py-2">
           {features.map(feature => <option key={feature.key} value={feature.key}>{feature.key} · {feature.credits} {copy.page.credits}</option>)}
         </select>
-        <label className="block text-sm font-medium text-slate-800" htmlFor="ai-prompt">{copy.page.prompt}</label>
-        <textarea id="ai-prompt" className="min-h-32 w-full rounded border border-slate-300 p-3" maxLength={2000}
+        <label className="block text-sm font-medium text-foreground" htmlFor="ai-prompt">{copy.page.prompt}</label>
+        <textarea id="ai-prompt" className="min-h-32 w-full rounded border border-border p-3" maxLength={2000}
           value={prompt} onChange={event => { setPrompt(event.target.value); requestKeyRef.current = null }} />
         <Button disabled={!selected || !prompt.trim() || busy} onClick={() => void submit()}>
           {busy ? <LoaderCircle className="size-4 animate-spin" /> : <Play className="size-4" />}{copy.action.submit}
         </Button>
       </div>}
     <section>
-      {jobs.length === 0 ? <p className="text-sm text-slate-500">{copy.page.empty}</p> :
-        <div className="divide-y border-y border-slate-200">
+      {jobs.length === 0 ? <p className="text-sm text-muted-foreground">{copy.page.empty}</p> :
+        <div className="divide-y border-y border-border">
           {jobs.map(job => <div key={job.id} className="flex items-center justify-between gap-4 py-3 text-sm">
-            <div className="min-w-0"><p className="font-medium text-slate-900">{job.featureKey}</p>
-              <p className="text-slate-500">{new Date(job.createdAt).toLocaleString()} · {statusLabel(job.status)}</p></div>
+            <div className="min-w-0"><p className="font-medium text-foreground">{job.featureKey}</p>
+              <p className="text-muted-foreground">{new Date(job.createdAt).toLocaleString()} · {statusLabel(job.status)}</p></div>
             {job.status === 'succeeded' && job.output?.kind === 'asset' ?
-              <a href={`/api/ai/jobs/${job.id}/asset`} className="inline-flex items-center gap-2 text-brand-700">
+              <a href={`/api/ai/jobs/${job.id}/asset`} className="inline-flex items-center gap-2 text-primary">
                 <Download className="size-4" />{copy.action.download}</a> : null}
             {job.status === 'succeeded' && (job.output?.kind === 'text' || job.output?.kind === 'json') ?
-              <pre className="max-h-32 max-w-md overflow-auto whitespace-pre-wrap break-all text-xs text-slate-700">
+              <pre className="max-h-32 max-w-md overflow-auto whitespace-pre-wrap break-all text-xs text-foreground/80">
                 {job.output.kind === 'text' ? String(job.output.value) : JSON.stringify(job.output.value, null, 2)}
               </pre> : null}
           </div>)}

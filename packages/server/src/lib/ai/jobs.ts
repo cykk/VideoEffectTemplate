@@ -11,16 +11,26 @@ import { buildWebhookUrl } from '@markless/shared/src/lib/config/urls'
 import { requestReplicatePrediction, type ReplicateRequestError } from '@markless/server/src/lib/replicate/request'
 import { getReplicatePrediction } from '@markless/server/src/lib/replicate/request'
 import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
-import { getAiFeature } from './features'
+import { getAiFeature, resolveAiFeatureRun } from './features'
 import { persistAiOutput } from './output'
 import { RAINDANCE_DEFAULT_PROMPT } from './raindance'
 import { resolveAiUploadKey } from './uploads'
 
 type Prediction = { id: string; status: string; output?: unknown; error?: string | null }
-/** prompt 用于文字类任务；imageKeys 为已校验的 R2 对象键，仅用于双图类任务。 */
-type ReserveInput = { prompt?: string; imageKeys?: string[] }
+/** prompt 用于文字类任务；imageKeys 为已校验的 R2 对象键。 */
+type ReserveInput = {
+  prompt?: string
+  imageKeys?: string[]
+  variantSlug?: string
+  options?: Record<string, string | number | boolean>
+}
 /** 提交入口接收的是用户可见的上传令牌，而不是对象键。 */
-export type SubmitAiJobInput = { prompt?: string; images?: unknown }
+export type SubmitAiJobInput = {
+  prompt?: string
+  images?: unknown
+  variantSlug?: string
+  options?: Record<string, string | number | boolean>
+}
 const IMAGE_URL_TTL_SECONDS = 6 * 3600
 const terminal = ['succeeded', 'failed', 'canceled']
 
@@ -54,39 +64,66 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   const feature = getAiFeature(featureKey)
   if (!feature || !/^[a-z0-9_-]{1,40}$/.test(featureKey)) throw new Error('app.ai.jobs.error.unavailable')
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(requestKey)) throw new Error('app.ai.jobs.error.invalid')
+  const run = resolveAiFeatureRun(feature, input.variantSlug)
+  if (input.variantSlug && feature.variants && !feature.variants[input.variantSlug]) {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
   let storedInput: Record<string, unknown>
   if (feature.kind === 'image_pair') {
     const keys = input.imageKeys
-    if (!Array.isArray(keys) || keys.length !== 2 || new Set(keys).size !== 2
-      || !keys.every(key => typeof key === 'string' && key.startsWith('private/ai-uploads/')))
+    if (
+      !Array.isArray(keys) ||
+      keys.length !== 2 ||
+      new Set(keys).size !== 2 ||
+      !keys.every((key) => typeof key === 'string' && key.startsWith('private/ai-uploads/'))
+    ) {
       throw new Error('app.ai.jobs.error.invalid')
-    storedInput = { prompt: feature.prompt || RAINDANCE_DEFAULT_PROMPT, imageKeys: keys }
+    }
+    storedInput = { prompt: feature.prompt || RAINDANCE_DEFAULT_PROMPT, imageKeys: keys, variantSlug: input.variantSlug }
+  } else if (feature.kind === 'image_single') {
+    const keys = input.imageKeys
+    if (
+      !Array.isArray(keys) ||
+      keys.length !== 1 ||
+      typeof keys[0] !== 'string' ||
+      !keys[0].startsWith('private/ai-uploads/')
+    ) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    if (!input.prompt?.trim() || input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
+    storedInput = {
+      prompt: input.prompt.trim(),
+      imageKeys: keys,
+      variantSlug: input.variantSlug,
+      options: input.options ?? {},
+    }
   } else {
     if (!input.prompt?.trim() || input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
-    storedInput = { prompt: input.prompt.trim() }
+    storedInput = { prompt: input.prompt.trim(), variantSlug: input.variantSlug, options: input.options ?? {} }
   }
+  const chargeCredits = run.credits
   return db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
     if (existing) return { job: existing, created: false }
     await CreditService.getOrCreateUserCredits(userId, tx)
     const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, userId)).for('update')
-    if (!account || account.totalBalance < feature.credits) throw new Error('app.ai.jobs.error.credits')
-    let remaining = feature.credits
+    if (!account || account.totalBalance < chargeCredits) throw new Error('app.ai.jobs.error.credits')
+    let remaining = chargeCredits
     const subscription = Math.min(account.subscriptionCredits, remaining); remaining -= subscription
     const bonus = Math.min(account.bonusCredits, remaining); remaining -= bonus
     const purchased = Math.min(account.purchasedCredits, remaining); remaining -= purchased
     if (remaining !== 0) throw new Error('app.ai.jobs.error.credits')
     const id = nanoid()
     const [job] = await tx.insert(aiJobs).values({ id, userId, requestKey, featureKey,
-      modelVersion: feature.version, credits: feature.credits, input: storedInput,
+      modelVersion: run.version, credits: chargeCredits, input: storedInput,
       creditBreakdown: { subscription, bonus, purchased } }).returning()
     await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
       bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
-      totalBalance: account.totalBalance - feature.credits, totalSpent: account.totalSpent + feature.credits,
+      totalBalance: account.totalBalance - chargeCredits, totalSpent: account.totalSpent + chargeCredits,
       updatedAt: new Date() }).where(eq(userCredits.userId, userId))
-    await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -feature.credits,
-      source: 'usage', balanceAfter: account.totalBalance - feature.credits,
+    await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
+      source: 'usage', balanceAfter: account.totalBalance - chargeCredits,
       idempotencyKey: `ai:reserve:${id}`, metadata: { jobId: id, featureKey, breakdown: job.creditBreakdown } })
     return { job, created: true }
   })
@@ -144,29 +181,68 @@ export async function releaseAiJob(id: string, reason: string,
 /** 把已落库的任务输入转换成模型输入；双图任务需要为私有对象生成临时可读链接。 */
 async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<Record<string, unknown>> {
   const feature = getAiFeature(job.featureKey)
-  const imageKeys = (job.input as { imageKeys?: unknown }).imageKeys
-  if (feature?.kind !== 'image_pair' || !Array.isArray(imageKeys) || imageKeys.length !== 2) return job.input
-  const [first, second] = await Promise.all(imageKeys.map(key => getPresignedUrl(String(key), IMAGE_URL_TTL_SECONDS)))
-  return { ...feature.params, [feature.promptField]: (job.input as { prompt?: string }).prompt,
-    [feature.imageFields[0]]: first, [feature.imageFields[1]]: second }
+  if (!feature) return job.input as Record<string, unknown>
+  const stored = job.input as {
+    prompt?: string
+    imageKeys?: unknown
+    variantSlug?: string
+    options?: Record<string, string | number | boolean>
+  }
+  const run = resolveAiFeatureRun(feature, stored.variantSlug)
+  const imageKeys = stored.imageKeys
+  if (feature.kind === 'image_pair' && Array.isArray(imageKeys) && imageKeys.length === 2) {
+    const [first, second] = await Promise.all(imageKeys.map((key) => getPresignedUrl(String(key), IMAGE_URL_TTL_SECONDS)))
+    return {
+      ...run.params,
+      ...(stored.options ?? {}),
+      [feature.promptField]: stored.prompt,
+      [feature.imageFields[0]]: first,
+      [feature.imageFields[1]]: second,
+    }
+  }
+  if (feature.kind === 'image_single' && Array.isArray(imageKeys) && imageKeys.length === 1) {
+    const [url] = await Promise.all(imageKeys.map((key) => getPresignedUrl(String(key), IMAGE_URL_TTL_SECONDS)))
+    return {
+      ...run.params,
+      ...(stored.options ?? {}),
+      [feature.promptField]: stored.prompt,
+      [feature.imageFields[0]]: url,
+    }
+  }
+  return { ...run.params, ...(stored.options ?? {}), prompt: stored.prompt }
 }
 
 export async function submitAiJob(userId: string, requestKey: string, featureKey: string, input: string | SubmitAiJobInput) {
   const submitted: SubmitAiJobInput = typeof input === 'string' ? { prompt: input } : input
   const feature = getAiFeature(featureKey)
   let imageKeys: string[] | undefined
-  if (feature?.kind === 'image_pair') {
+  if (feature?.kind === 'image_pair' || feature?.kind === 'image_single') {
     const existing = await getAiJobByRequestKey(userId, requestKey)
     if (existing) return existing
     const tokens = Array.isArray(submitted.images) ? submitted.images : []
     const keys = tokens.map(resolveAiUploadKey)
-    if (tokens.length !== 2 || keys.some(key => !key) || new Set(keys).size !== 2) throw new Error('app.ai.jobs.error.invalid')
+    const expected = feature.kind === 'image_pair' ? 2 : 1
+    if (tokens.length !== expected || keys.some((key) => !key) || new Set(keys).size !== expected) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
     imageKeys = keys as string[]
-    // 先确认两张图片都还在，避免扣了积分才发现图片已被清理。
-    try { await Promise.all(imageKeys.map(key => headR2Object(key))) }
-    catch { throw new Error('app.ai.jobs.error.invalid') }
+    try {
+      await Promise.all(imageKeys.map((key) => headR2Object(key)))
+    } catch {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
   }
-  const { job, created } = await reserveAiJob(userId, requestKey, featureKey, { prompt: submitted.prompt, imageKeys })
+  const options =
+    submitted.options && typeof submitted.options === 'object' && !Array.isArray(submitted.options)
+      ? submitted.options
+      : undefined
+  const variantSlug = typeof submitted.variantSlug === 'string' ? submitted.variantSlug : undefined
+  const { job, created } = await reserveAiJob(userId, requestKey, featureKey, {
+    prompt: submitted.prompt,
+    imageKeys,
+    variantSlug,
+    options,
+  })
   if (!created) return job
   let webhook: string
   try { webhook = buildWebhookUrl(`/api/webhooks/replicate/jobs/${job.id}?token=${aiWebhookToken(job.id)}`) }

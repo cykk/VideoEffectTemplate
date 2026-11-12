@@ -18,7 +18,7 @@ export function CreditsRechargeButton({ locale }: CreditsRechargeButtonProps) {
       <Button 
         size="sm" 
         onClick={() => setIsUpgradeModalOpen(true)}
-        className="bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 border-0 shadow-sm cursor-pointer"
+        className="bg-cta text-cta-foreground hover:bg-cta-hover border-0 shadow-sm cursor-pointer"
       >
         {getDictionary(locale).app.settings.billing.actions.recharge}
       </Button>

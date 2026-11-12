@@ -1,5 +1,6 @@
 "use client";
 
+import { isWorkspaceRoute } from "@/config/workspace-menu";
 import { Footer } from "./footer";
 import { useLocale } from "@/hooks";
 import { usePathname } from "next/navigation";
@@ -20,7 +21,7 @@ export function FooterWrapper() {
         cleanPath.startsWith("/profile") ||
         cleanPath.startsWith("/admin");
 
-    if (isAuthPage || isAppPage) {
+    if (isAuthPage || isAppPage || isWorkspaceRoute(pathname)) {
         return null;
     }
 

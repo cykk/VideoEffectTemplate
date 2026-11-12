@@ -12,7 +12,7 @@ export function AuthOfferDescription({
   return (
     <p
       className={cn(
-        "leading-relaxed text-slate-500 [&_strong]:font-semibold [&_strong]:text-primary",
+        "leading-relaxed text-muted-foreground [&_strong]:font-semibold [&_strong]:text-primary",
         className
       )}
     >

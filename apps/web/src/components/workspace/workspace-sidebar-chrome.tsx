@@ -1,0 +1,507 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { toast } from "sonner";
+import type { Locale, ToolsSidebarDictionary, WorkspaceNavDictionary } from "@markless/shared/src/i18n/types";
+import { cn } from "@markless/shared/src/lib/utils";
+import { LogoMark } from "@/components/ui/logo";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  WORKSPACE_NAV,
+  type WorkspaceNavBadge,
+  type WorkspaceNavConfig,
+  type WorkspaceNavGroupConfig,
+} from "@/config/workspace-nav";
+import { buildWorkspacePath, normalizeWorkspacePath } from "@/lib/workspace/paths";
+import { WorkspaceSidebarFlyout } from "./workspace-sidebar-flyout";
+
+const HOVER_DELAY_MS = 150;
+const COLLAPSED_STORAGE_KEY = "workspace-sidebar-collapsed";
+
+interface WorkspaceSidebarChromeProps {
+  locale: Locale;
+  dictionary: WorkspaceNavDictionary;
+  sidebarDictionary?: ToolsSidebarDictionary;
+  brandName: string;
+  homeAriaLabel: string;
+  onNavigate?: () => void;
+  mode?: "desktop" | "mobile";
+  className?: string;
+}
+
+export function WorkspaceSidebarChrome({
+  locale,
+  dictionary,
+  sidebarDictionary,
+  brandName,
+  homeAriaLabel,
+  onNavigate,
+  mode = "desktop",
+  className,
+}: WorkspaceSidebarChromeProps) {
+  const pathname = usePathname();
+  const current = normalizeWorkspacePath(pathname, locale);
+  const [collapsed, setCollapsed] = useState(false);
+  const [flyoutGroupId, setFlyoutGroupId] = useState<string | null>(null);
+  const [flyoutAnchor, setFlyoutAnchor] = useState<{ top: number; left: number } | null>(null);
+  const [flyoutPinnedClosed, setFlyoutPinnedClosed] = useState(false);
+  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({});
+  const pointerInFlyoutRef = useRef(false);
+
+  const labelForLink = (key: "home" | "myCreations" | "pricing") => dictionary[key];
+  const labelForGroup = (key: WorkspaceNavGroupConfig["labelKey"]) => dictionary.groups[key];
+  const labelForChild = (key: WorkspaceNavGroupConfig["children"][number]["labelKey"]) => dictionary.children[key];
+
+  const isPathActive = (path: string) => {
+    if (path === "/") return current === "/";
+    return current === path || current.startsWith(`${path}/`);
+  };
+
+  const groupActive = (group: WorkspaceNavGroupConfig) =>
+    group.children.some((child) => child.path && isPathActive(child.path)) ||
+    (group.defaultPath ? isPathActive(group.defaultPath) : false);
+
+  const scheduleFlyout = (groupId: string, element: HTMLElement) => {
+    if (mode === "mobile") return;
+    if (flyoutPinnedClosed) setFlyoutPinnedClosed(false);
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    clearCloseTimer();
+    hoverTimerRef.current = setTimeout(() => {
+      const rect = element.getBoundingClientRect();
+      setFlyoutGroupId(groupId);
+      setFlyoutAnchor({ top: Math.max(8, rect.top - 4), left: rect.right + 4 });
+    }, HOVER_DELAY_MS);
+  };
+
+  const clearFlyoutTimer = () => {
+    if (hoverTimerRef.current) {
+      clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+  };
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  };
+
+  const dismissFlyout = useCallback(() => {
+    clearFlyoutTimer();
+    clearCloseTimer();
+    setFlyoutGroupId(null);
+    setFlyoutAnchor(null);
+  }, []);
+
+  const closeFlyout = useCallback(() => {
+    dismissFlyout();
+    setFlyoutPinnedClosed(true);
+  }, [dismissFlyout]);
+
+  const scheduleFlyoutClose = () => {
+    if (flyoutPinnedClosed) return;
+    clearCloseTimer();
+    closeTimerRef.current = setTimeout(() => {
+      dismissFlyout();
+    }, 220);
+  };
+
+  const keepFlyoutOpen = () => {
+    pointerInFlyoutRef.current = true;
+    clearCloseTimer();
+    setFlyoutPinnedClosed(false);
+  };
+
+  const leaveFlyout = () => {
+    pointerInFlyoutRef.current = false;
+    scheduleFlyoutClose();
+  };
+
+  const handlePlaceholder = () => {
+    toast.message(dictionary.comingSoon);
+    onNavigate?.();
+  };
+
+  useEffect(() => {
+    return () => clearFlyoutTimer();
+  }, []);
+
+  // 桌面端折叠状态持久化：挂载后读取，避免 SSR 水合不一致
+  useEffect(() => {
+    if (mode !== "desktop") return;
+    try {
+      if (window.localStorage.getItem(COLLAPSED_STORAGE_KEY) === "true") setCollapsed(true);
+    } catch {
+      // 隐私模式等场景下忽略存储异常
+    }
+  }, [mode]);
+
+  const toggleCollapsed = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    dismissFlyout();
+    try {
+      window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(next));
+    } catch {
+      // 忽略存储异常
+    }
+  };
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeFlyout();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [closeFlyout]);
+
+  const activeFlyoutGroup = WORKSPACE_NAV.find(
+    (item): item is WorkspaceNavGroupConfig => item.type === "group" && item.id === flyoutGroupId,
+  );
+
+  const homeHref = buildWorkspacePath("/", locale);
+
+  return (
+    <>
+      <aside
+        className={cn(
+          "flex h-full shrink-0 flex-col bg-sidebar transition-[width] duration-300",
+          collapsed ? "w-[72px]" : "w-[248px]",
+          className,
+        )}
+        onMouseLeave={() => {
+          clearFlyoutTimer();
+          if (!pointerInFlyoutRef.current) scheduleFlyoutClose();
+        }}
+      >
+        <div
+          className={cn(
+            "flex shrink-0 items-center gap-1 border-b border-studio-border/50 px-2 py-3",
+            collapsed ? "flex-col py-3" : "h-16 px-3",
+          )}
+        >
+          <Link
+            href={homeHref}
+            onClick={onNavigate}
+            className={cn(
+              "flex min-w-0 items-center gap-2",
+              collapsed ? "justify-center" : "flex-1",
+            )}
+            aria-label={homeAriaLabel}
+          >
+            <LogoMark className="size-8 shrink-0 text-indigo-400" />
+            {!collapsed ? (
+              <span className="truncate text-lg font-bold text-neutral-50" translate="no">
+                {brandName}
+              </span>
+            ) : null}
+          </Link>
+          {mode === "desktop" ? (
+            <button
+              type="button"
+              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-indigo-500/10 hover:text-indigo-400"
+              onClick={toggleCollapsed}
+              aria-label={
+                collapsed ? (sidebarDictionary?.expand ?? "Expand sidebar") : (sidebarDictionary?.collapse ?? "Collapse sidebar")
+              }
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4" aria-hidden="true" />
+              ) : (
+                <PanelLeftClose className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          ) : null}
+        </div>
+
+        {mode === "mobile" ? (
+          <MobileNav
+            locale={locale}
+            dictionary={dictionary}
+            current={current}
+            onNavigate={onNavigate}
+            labelForLink={labelForLink}
+            labelForGroup={labelForGroup}
+            labelForChild={labelForChild}
+            onPlaceholder={handlePlaceholder}
+          />
+        ) : (
+          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 py-3">
+            {WORKSPACE_NAV.map((item) => (
+              <NavRow
+                key={item.id}
+                item={item}
+                locale={locale}
+                collapsed={collapsed}
+                dictionary={dictionary}
+                labelForLink={labelForLink}
+                labelForGroup={labelForGroup}
+                isPathActive={isPathActive}
+                groupActive={groupActive}
+                rowRefs={rowRefs}
+                onNavigate={onNavigate}
+                onPlaceholder={handlePlaceholder}
+                onGroupHover={(groupId, el) => {
+                  scheduleFlyout(groupId, el);
+                }}
+              />
+            ))}
+          </nav>
+        )}
+      </aside>
+
+      {mode === "desktop" && activeFlyoutGroup && flyoutAnchor ? (
+        <WorkspaceSidebarFlyout
+          open={Boolean(flyoutGroupId && flyoutAnchor)}
+          anchor={flyoutAnchor}
+          group={activeFlyoutGroup}
+          groupLabel={labelForGroup(activeFlyoutGroup.labelKey)}
+          locale={locale}
+          dictionary={dictionary}
+          onClose={closeFlyout}
+          onPlaceholder={handlePlaceholder}
+          childLabel={labelForChild}
+          onPointerEnter={keepFlyoutOpen}
+          onPointerLeave={leaveFlyout}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function NavBadge({ badge, dictionary }: { badge: WorkspaceNavBadge; dictionary: WorkspaceNavDictionary }) {
+  if (badge === "dot") {
+    return <span className="size-1.5 shrink-0 rounded-full bg-neutral-600" aria-hidden="true" />;
+  }
+  if (badge === "new") {
+    return (
+      <span className="bg-brand-warm rounded-md px-1.5 py-0.5 text-[10px] font-bold text-white">
+        {dictionary.badges.new}
+      </span>
+    );
+  }
+  return (
+    <span className="rounded-md bg-chrome-badge-hot/15 px-1.5 py-0.5 text-[10px] font-bold text-chrome-badge-hot">
+      {dictionary.badges.hot}
+    </span>
+  );
+}
+
+function NavRow({
+  item,
+  locale,
+  collapsed,
+  dictionary,
+  labelForLink,
+  labelForGroup,
+  isPathActive,
+  groupActive,
+  rowRefs,
+  onNavigate,
+  onPlaceholder,
+  onGroupHover,
+}: {
+  item: WorkspaceNavConfig;
+  locale: Locale;
+  collapsed: boolean;
+  dictionary: WorkspaceNavDictionary;
+  labelForLink: (key: "home" | "myCreations" | "pricing") => string;
+  labelForGroup: (key: WorkspaceNavGroupConfig["labelKey"]) => string;
+  isPathActive: (path: string) => boolean;
+  groupActive: (group: WorkspaceNavGroupConfig) => boolean;
+  rowRefs: React.MutableRefObject<Record<string, HTMLDivElement | null>>;
+  onNavigate?: () => void;
+  onPlaceholder: () => void;
+  onGroupHover: (groupId: string, el: HTMLElement) => void;
+}) {
+  if (item.type === "link") {
+    const Icon = item.icon;
+    const active = isPathActive(item.path);
+    const label = labelForLink(item.labelKey);
+    return (
+      <Link
+        href={buildWorkspacePath(item.path, locale)}
+        onClick={onNavigate}
+        title={collapsed ? label : undefined}
+        className={cn(
+          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+          active
+            ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']"
+            : "text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400",
+          collapsed && "justify-center px-2",
+        )}
+      >
+        <Icon className="size-5 shrink-0" aria-hidden="true" />
+        {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
+        {!collapsed && item.badge ? <NavBadge badge={item.badge} dictionary={dictionary} /> : null}
+      </Link>
+    );
+  }
+
+  const Icon = item.icon;
+  const active = groupActive(item);
+  const label = labelForGroup(item.labelKey);
+  const defaultHref = item.defaultPath ? buildWorkspacePath(item.defaultPath, locale) : null;
+
+  return (
+    <div
+      ref={(el) => {
+        rowRefs.current[item.id] = el;
+      }}
+      onMouseEnter={() => {
+        const el = rowRefs.current[item.id];
+        if (el) onGroupHover(item.id, el);
+      }}
+      className={cn(
+        "group/row flex items-center gap-1 rounded-xl transition-colors",
+        active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "hover:bg-indigo-500/10",
+      )}
+    >
+      {defaultHref ? (
+        <Link
+          href={defaultHref}
+          onClick={onNavigate}
+          title={collapsed ? label : undefined}
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+            active ? "text-indigo-300" : "text-neutral-400 transition-colors group-hover/row:text-indigo-400",
+            collapsed && "justify-center px-2",
+          )}
+        >
+          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          {!collapsed ? <span className="flex-1 truncate text-left">{label}</span> : null}
+        </Link>
+      ) : (
+        <span
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm font-medium",
+            active ? "text-indigo-300" : "text-neutral-400",
+            collapsed && "justify-center px-2",
+          )}
+        >
+          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
+        </span>
+      )}
+      {!collapsed ? (
+        <>
+          {item.badge ? (
+            <span className="pr-1">
+              <NavBadge badge={item.badge} dictionary={dictionary} />
+            </span>
+          ) : null}
+          <span className="flex pr-2 text-neutral-400 transition-colors group-hover/row:text-indigo-400">
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </span>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function MobileNav({
+  locale,
+  dictionary,
+  current,
+  onNavigate,
+  labelForLink,
+  labelForGroup,
+  labelForChild,
+  onPlaceholder,
+}: {
+  locale: Locale;
+  dictionary: WorkspaceNavDictionary;
+  current: string;
+  onNavigate?: () => void;
+  labelForLink: (key: "home" | "myCreations" | "pricing") => string;
+  labelForGroup: (key: WorkspaceNavGroupConfig["labelKey"]) => string;
+  labelForChild: (key: WorkspaceNavGroupConfig["children"][number]["labelKey"]) => string;
+  onPlaceholder: () => void;
+}) {
+  const isPathActive = (path: string) => {
+    if (path === "/") return current === "/";
+    return current === path || current.startsWith(`${path}/`);
+  };
+
+  const linkItems = WORKSPACE_NAV.filter((item) => item.type === "link");
+  const groupItems = WORKSPACE_NAV.filter((item) => item.type === "group");
+
+  return (
+    <div className="flex-1 overflow-y-auto px-2 py-3">
+      <div className="space-y-1">
+        {linkItems.map((item) => {
+          if (item.type !== "link") return null;
+          const Icon = item.icon;
+          const label = labelForLink(item.labelKey);
+          const active = isPathActive(item.path);
+          return (
+            <Link
+              key={item.id}
+              href={buildWorkspacePath(item.path, locale)}
+              onClick={onNavigate}
+              className={cn(
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
+                active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "text-neutral-400",
+              )}
+            >
+              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              {label}
+            </Link>
+          );
+        })}
+      </div>
+      <Accordion type="multiple" className="mt-2">
+        {groupItems.map((group) => {
+          if (group.type !== "group") return null;
+          const Icon = group.icon;
+          return (
+            <AccordionItem key={group.id} value={group.id} className="border-studio-border/50">
+              <AccordionTrigger className="rounded-xl px-3 py-2 text-sm font-medium text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400 hover:no-underline">
+                <span className="flex items-center gap-3">
+                  <Icon className="size-5 text-neutral-400" aria-hidden="true" />
+                  {labelForGroup(group.labelKey)}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="space-y-0.5 pb-2 pl-2">
+                {group.children.map((child) => {
+                  const ChildIcon = child.icon;
+                  const label = labelForChild(child.labelKey);
+                  if (child.placeholder || !child.path) {
+                    return (
+                      <button
+                        key={child.id}
+                        type="button"
+                        className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400"
+                        onClick={onPlaceholder}
+                      >
+                        <ChildIcon className="size-4 text-neutral-400" aria-hidden="true" />
+                        {label}
+                      </button>
+                    );
+                  }
+                  return (
+                    <Link
+                      key={child.id}
+                      href={buildWorkspacePath(child.path, locale)}
+                      onClick={onNavigate}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neutral-200 hover:bg-indigo-500/10 hover:text-indigo-400"
+                    >
+                      <ChildIcon className="size-4 text-neutral-400" aria-hidden="true" />
+                      {label}
+                    </Link>
+                  );
+                })}
+              </AccordionContent>
+            </AccordionItem>
+          );
+        })}
+      </Accordion>
+    </div>
+  );
+}

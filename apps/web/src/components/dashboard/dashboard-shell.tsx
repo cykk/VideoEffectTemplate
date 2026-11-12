@@ -26,11 +26,11 @@ export function DashboardShell({ children, locale }: DashboardShellProps) {
   }, [bootstrap, isFetched, loading, locale, router]);
 
   if (loading || !isFetched || !bootstrap?.authenticated) {
-    return <div className="min-h-screen bg-background dark:bg-neutral-950" />;
+    return <div className="min-h-screen bg-background dark:bg-card" />;
   }
 
   return (
-    <div className="min-h-screen bg-background dark:bg-neutral-950">
+    <div className="min-h-screen bg-background dark:bg-card">
       <div className="flex">
         <DashboardSidebar locale={locale} />
         <main className="flex-1 lg:ml-0">

@@ -17,7 +17,7 @@ export function SubscriptionUpgradeButton({ locale }: SubscriptionUpgradeButtonP
     <>
       <Button 
         onClick={() => setIsUpgradeModalOpen(true)}
-        className="w-full sm:w-auto bg-neutral-900 hover:bg-neutral-800 text-white dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 cursor-pointer"
+        className="w-full sm:w-auto bg-cta text-cta-foreground hover:bg-cta-hover cursor-pointer"
       >
         {getDictionary(locale).app.settings.billing.actions.upgradePlan}
       </Button>
