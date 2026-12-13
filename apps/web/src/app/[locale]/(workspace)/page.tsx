@@ -9,13 +9,10 @@ export default async function WorkspaceHomePage({ params }: { params: Promise<{ 
   if (!normalizedLocale) notFound();
 
   const dictionary = getDictionary(normalizedLocale);
-  const showcaseAlts = dictionary.marketing.raindanceHome.showcase.items.map((item) => item.alt);
-
   return (
     <WorkspaceHomeClient
       locale={normalizedLocale as Locale}
-      dictionary={dictionary.tools.workspace.home}
-      showcaseAlts={showcaseAlts}
+      dictionary={dictionary.marketing.videoExtendHome}
     />
   );
 }
@@ -24,7 +21,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const normalizedLocale = locales.find((item) => item === locale) ?? locales[0];
   const dictionary = getDictionary(normalizedLocale);
-  const meta = dictionary.marketing.raindanceHome.metadata;
+  const meta = dictionary.marketing.videoExtendHome.metadata;
 
   return {
     title: meta.title,

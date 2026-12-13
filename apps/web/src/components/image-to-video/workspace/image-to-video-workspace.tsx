@@ -5,19 +5,16 @@ import type {
   ImageCropModalDictionary,
   ImageToVideoHomeDictionary,
   ImageToVideoWorkspaceInterfaceDictionary,
-  Locale,
 } from "@markless/shared/src/i18n/types";
 import type { CreditPackInfo } from "@/components/home/raindance/lib/format";
 import { AuthSheet } from "@/components/home/raindance/auth-sheet";
 import { CreditsSheet } from "@/components/home/raindance/credits-sheet";
 import { ImageToVideoToolPanel } from "./image-to-video-tool-panel";
-import { ImageToVideoTasksPanel } from "./image-to-video-tasks-panel";
 import { useImageToVideoGenerator } from "./use-image-to-video-generator";
 
 interface ImageToVideoWorkspaceProps {
   marketingDictionary: ImageToVideoHomeDictionary;
   interfaceDictionary: ImageToVideoWorkspaceInterfaceDictionary;
-  locale: Locale;
   authDictionary: AuthModalDictionary;
   cropDictionary: ImageCropModalDictionary;
   packs: CreditPackInfo[];
@@ -27,7 +24,6 @@ interface ImageToVideoWorkspaceProps {
 export function ImageToVideoWorkspace({
   marketingDictionary,
   interfaceDictionary,
-  locale,
   authDictionary,
   cropDictionary,
   packs,
@@ -41,18 +37,13 @@ export function ImageToVideoWorkspace({
   const { gate, setGate, dictionary, cost, credits, resumePath, paymentWait } = controller;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[2fr_3fr]">
-        <div className="flex h-full min-h-[420px] flex-col overflow-hidden lg:min-h-0">
-          <ImageToVideoToolPanel iface={interfaceDictionary} cropDictionary={cropDictionary} termsHref={termsHref} controller={controller} />
-        </div>
-        <aside className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-xl bg-panel pb-4 pl-4 pr-0 pt-4 shadow-md lg:min-h-0">
-          <ImageToVideoTasksPanel iface={interfaceDictionary} locale={locale} controller={controller} />
-        </aside>
+    <div className="flex h-full min-h-[600px] flex-col overflow-hidden lg:min-h-0">
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <ImageToVideoToolPanel iface={interfaceDictionary} cropDictionary={cropDictionary} termsHref={termsHref} controller={controller} />
       </div>
 
       {paymentWait === "pending" ? (
-        <p role="status" className="px-4 pb-4 text-center text-sm text-muted-foreground">
+        <p role="status" className="px-4 pb-3 text-center text-sm text-muted-foreground">
           {dictionary.gates.credits.pending}
         </p>
       ) : null}

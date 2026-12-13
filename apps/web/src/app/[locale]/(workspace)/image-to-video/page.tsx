@@ -22,7 +22,6 @@ export default async function WorkspaceImageToVideoPage({ params }: { params: Pr
     <ImageToVideoWorkspace
       marketingDictionary={dictionary.marketing.imageToVideoHome}
       interfaceDictionary={dictionary.tools.imageToVideo.interface}
-      locale={normalizedLocale}
       authDictionary={dictionary.tools.authModal}
       cropDictionary={dictionary.tools.imageCropModal}
       packs={packs}

@@ -7,6 +7,7 @@ import {
     S3Client,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+import { Upload } from "@aws-sdk/lib-storage";
 import { Readable } from "stream";
 import { getEnv } from "@markless/shared/src/lib/config/env";
 import {
@@ -154,6 +155,39 @@ export async function uploadToR2(
             throw error;
         }
         throw new R2OperationError("Failed to upload file to R2", error);
+    }
+}
+
+export async function uploadStreamToR2(
+    stream: Readable | ReadableStream<Uint8Array>,
+    key: string,
+    contentType: string,
+    options: { partSize?: number; queueSize?: number } = {}
+): Promise<string> {
+    const config = resolveR2Config();
+    const client = getR2Client(config);
+    const body = stream instanceof Readable ? stream : Readable.fromWeb(stream as import("node:stream/web").ReadableStream);
+    const uploader = new Upload({
+        client,
+        params: {
+            Bucket: config.bucketName,
+            Key: key,
+            Body: body,
+            ContentType: contentType,
+            CacheControl: getR2CacheControl(key),
+            Metadata: { "uploaded-at": new Date().toISOString(), ...(config.metadataSource ? { source: config.metadataSource } : {}) },
+        },
+        partSize: options.partSize ?? 10 * 1024 * 1024,
+        queueSize: options.queueSize ?? 2,
+        leavePartsOnError: false,
+    });
+    try {
+        await uploader.done();
+        if (isPublicR2Key(key) && config.publicDomain) return buildR2PublicUrl(config.publicDomain, key);
+        return getPresignedUrl(key, 604800);
+    } catch (error) {
+        console.error("R2 stream upload error:", error);
+        throw new R2OperationError("Failed to stream upload file to R2", error);
     }
 }
 

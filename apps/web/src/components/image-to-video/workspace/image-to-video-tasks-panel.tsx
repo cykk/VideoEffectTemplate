@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, Grid2X2, LoaderCircle, User } from "lucide-react";
 import { apiFetch } from "@markless/shared/src/lib/http/client";
 import type { ImageToVideoWorkspaceInterfaceDictionary, Locale } from "@markless/shared/src/i18n/types";
-import { findModelVersion } from "@/config/ai-models";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { IMAGE_TO_VIDEO_FEATURE_KEY, jobInputImageUrl } from "@/components/image-to-video/lib/image-to-video-api";
 import { WorkspaceDemoVideoPlayer } from "@/components/workspace/workspace-demo-video-player";
@@ -24,11 +23,11 @@ interface ImageToVideoTasksPanelProps {
   controller: ImageToVideoGeneratorController;
 }
 
-function modelLabelFor(slug: string | undefined): string | null {
+function modelLabelFor(slug: string | undefined, models: ImageToVideoGeneratorController["modelFamilies"]): string | null {
   if (!slug) return null;
-  const found = findModelVersion(slug);
-  if (!found) return null;
-  const { family, version } = found;
+  const family = models.find((item) => item.versions.some((version) => version.slug === slug));
+  const version = family?.versions.find((item) => item.slug === slug);
+  if (!family || !version) return null;
   return version.name.includes(family.name) ? version.name : `${family.name} ${version.name}`;
 }
 
@@ -37,7 +36,7 @@ function modelLabelFor(slug: string | undefined): string | null {
  * 未登录展示演示视频；已登录为「Record + My Creations」导航 + 任务卡列表（5 条一批、最多 15 条）。
  */
 export function ImageToVideoTasksPanel({ iface, locale, controller }: ImageToVideoTasksPanelProps) {
-  const { authenticated, isFetched, phase, job, activeVersion, prompt, durationLabel, aspectRatio, prefillFromJob } =
+  const { authenticated, isFetched, phase, job, activeVersion, modelFamilies, prompt, durationLabel, aspectRatio, prefillFromJob } =
     controller;
   const card = iface.tasksPanel.card;
   const creationsHref = buildWorkspacePath("/creations", locale);
@@ -171,7 +170,7 @@ export function ImageToVideoTasksPanel({ iface, locale, controller }: ImageToVid
                 key={row.id}
                 job={row}
                 copy={card}
-                modelLabel={modelLabelFor(row.input?.variantSlug)}
+                modelLabel={modelLabelFor(row.input?.variantSlug, modelFamilies)}
                 inputImageUrl={row.input?.imageKeys?.length ? jobInputImageUrl(row.id) : null}
                 onReprompt={(target) => void prefillFromJob(target)}
                 onOpen={setModalJob}
@@ -211,7 +210,7 @@ export function ImageToVideoTasksPanel({ iface, locale, controller }: ImageToVid
           if (!open) setModalJob(null);
         }}
         copy={card}
-        modelLabel={modelLabelFor(modalJob?.input?.variantSlug)}
+        modelLabel={modelLabelFor(modalJob?.input?.variantSlug, modelFamilies)}
       />
       <WorkspaceImageLightbox
         isOpen={sourceUrl !== null}

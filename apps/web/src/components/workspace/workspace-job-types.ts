@@ -13,7 +13,7 @@ export type WorkspaceJobRow = {
   } | null;
 };
 
-export const WORKSPACE_VIDEO_FEATURE_KEYS = ["raindance", "image-to-video"] as const;
+export const WORKSPACE_VIDEO_FEATURE_KEYS = ["raindance", "image-to-video", "music-video", "video-extend"] as const;
 
 export type WorkspaceVideoFeatureKey = (typeof WORKSPACE_VIDEO_FEATURE_KEYS)[number];
 

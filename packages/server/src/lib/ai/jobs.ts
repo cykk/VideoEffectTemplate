@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from 'node:crypto'
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, notInArray, sql } from 'drizzle-orm'
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, notInArray, or, sql } from 'drizzle-orm'
 import { nanoid } from 'nanoid'
 import { db } from '@markless/server/src/lib/db/client'
 import { aiJobs } from '@markless/server/src/lib/db/schema/ai-jobs'
@@ -11,16 +11,22 @@ import { buildWebhookUrl } from '@markless/shared/src/lib/config/urls'
 import { requestReplicatePrediction, type ReplicateRequestError } from '@markless/server/src/lib/replicate/request'
 import { getReplicatePrediction } from '@markless/server/src/lib/replicate/request'
 import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
-import { getAiFeature, resolveAiFeatureRun } from './features'
+import { calculateAiFeatureCredits, getAiFeature, resolveAiFeatureRun, validateAiFeatureOptions } from './features'
 import { persistAiOutput } from './output'
 import { RAINDANCE_DEFAULT_PROMPT } from './raindance'
 import { resolveAiUploadKey } from './uploads'
+import { MUSIC_VIDEO_UPLOAD_PREFIX, resolveMusicVideoAudioKey } from './music-video-uploads'
+import { tasks } from '@trigger.dev/sdk/v3'
+import { validateVideoExtensionUpload } from './video-extension-uploads'
+import { VIDEO_EXTENSION_FEATURE_KEY } from './video-extension'
 
 type Prediction = { id: string; status: string; output?: unknown; error?: string | null }
 /** prompt 用于文字类任务；imageKeys 为已校验的 R2 对象键。 */
 type ReserveInput = {
   prompt?: string
   imageKeys?: string[]
+  audioKey?: string
+  videoKey?: string
   variantSlug?: string
   options?: Record<string, string | number | boolean>
 }
@@ -28,6 +34,8 @@ type ReserveInput = {
 export type SubmitAiJobInput = {
   prompt?: string
   images?: unknown
+  audio?: unknown
+  video?: unknown
   variantSlug?: string
   options?: Record<string, string | number | boolean>
 }
@@ -48,6 +56,24 @@ export function verifyAiWebhookToken(jobId: string, token: string | null): boole
 
 export async function getAiJobs(userId: string) {
   return db.select().from(aiJobs).where(eq(aiJobs.userId, userId)).orderBy(desc(aiJobs.createdAt)).limit(50)
+}
+
+export async function getAiJobsPage(
+  userId: string,
+  limit: number,
+  cursor?: { createdAt: Date; id: string },
+) {
+  const conditions = cursor
+    ? and(
+        eq(aiJobs.userId, userId),
+        or(
+          lt(aiJobs.createdAt, cursor.createdAt),
+          and(eq(aiJobs.createdAt, cursor.createdAt), lt(aiJobs.id, cursor.id)),
+        ),
+      )
+    : eq(aiJobs.userId, userId)
+  return db.select().from(aiJobs).where(conditions)
+    .orderBy(desc(aiJobs.createdAt), desc(aiJobs.id)).limit(limit + 1)
 }
 
 export async function getAiJob(userId: string, id: string) {
@@ -97,11 +123,69 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
       variantSlug: input.variantSlug,
       options: input.options ?? {},
     }
+  } else if (feature.kind === 'audio_single') {
+    if (!input.audioKey || !input.audioKey.startsWith(MUSIC_VIDEO_UPLOAD_PREFIX)) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    if (input.prompt && input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
+    const options = input.options ?? {}
+    for (const [option, value] of Object.entries(options)) {
+      if (!feature.optionFields?.[option] || !['string', 'number', 'boolean'].includes(typeof value)) {
+        throw new Error('app.ai.jobs.error.invalid')
+      }
+      if (option === 'aspectRatio' && !['9:16', '16:9', '1:1'].includes(String(value))) {
+        throw new Error('app.ai.jobs.error.invalid')
+      }
+    }
+    storedInput = {
+      prompt: input.prompt?.trim() ?? '',
+      audioKey: input.audioKey,
+      variantSlug: input.variantSlug,
+      options,
+    }
+  } else if (feature.kind === 'video_single') {
+    if (!input.videoKey || !input.videoKey.startsWith('private/ai-video-extension-uploads/')) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    if (input.prompt && input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
+    const extension = run.extension
+    if (!extension) throw new Error('app.ai.jobs.error.unavailable')
+    const options = input.options ?? {}
+    const seconds = options.extensionSeconds
+    const resolution = options.resolution
+    const aspectRatio = options.aspectRatio
+    if (typeof seconds !== 'number' || typeof resolution !== 'string' || typeof aspectRatio !== 'string') {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    const durationOption = extension.options.find((option) => option.seconds === seconds)
+    if (!durationOption || !durationOption.resolutions.includes(resolution) || !durationOption.aspectRatios.includes(aspectRatio)) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    const storedOptions: Record<string, string | number | boolean> = { extensionSeconds: seconds, resolution, aspectRatio }
+    for (const [name, value] of Object.entries(options)) {
+      if (name === 'extensionSeconds' || name === 'resolution' || name === 'aspectRatio') continue
+      const variant = input.variantSlug ? feature.variants?.[input.variantSlug] : undefined
+      const allowedValues = variant?.optionValues?.[name] ?? feature.optionValues?.[name]
+      if (!feature.optionFields?.[name] || !allowedValues?.includes(value)) {
+        throw new Error('app.ai.jobs.error.invalid')
+      }
+      storedOptions[name] = value
+    }
+    storedInput = {
+      prompt: input.prompt?.trim() ?? '',
+      videoKey: input.videoKey,
+      variantSlug: input.variantSlug,
+      options: storedOptions,
+    }
   } else {
     if (!input.prompt?.trim() || input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
     storedInput = { prompt: input.prompt.trim(), variantSlug: input.variantSlug, options: input.options ?? {} }
   }
-  const chargeCredits = run.credits
+  const pricingOptions = input.options ?? {}
+  if (!validateAiFeatureOptions(feature, input.variantSlug, pricingOptions)) {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
+  const chargeCredits = calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
   return db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
@@ -117,7 +201,8 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
     const id = nanoid()
     const [job] = await tx.insert(aiJobs).values({ id, userId, requestKey, featureKey,
       modelVersion: run.version, credits: chargeCredits, input: storedInput,
-      creditBreakdown: { subscription, bonus, purchased } }).returning()
+      creditBreakdown: { subscription, bonus, purchased },
+      status: feature.kind === 'video_single' ? 'validating' : 'reserved' }).returning()
     await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
       bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
       totalBalance: account.totalBalance - chargeCredits, totalSpent: account.totalSpent + chargeCredits,
@@ -179,12 +264,14 @@ export async function releaseAiJob(id: string, reason: string,
 }
 
 /** 把已落库的任务输入转换成模型输入；双图任务需要为私有对象生成临时可读链接。 */
-async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<Record<string, unknown>> {
+export async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<Record<string, unknown>> {
   const feature = getAiFeature(job.featureKey)
   if (!feature) return job.input as Record<string, unknown>
   const stored = job.input as {
     prompt?: string
     imageKeys?: unknown
+    audioKey?: unknown
+    videoKey?: unknown
     variantSlug?: string
     options?: Record<string, string | number | boolean>
   }
@@ -209,13 +296,43 @@ async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<Record<
       [feature.imageFields[0]]: url,
     }
   }
+  if (feature.kind === 'audio_single' && typeof stored.audioKey === 'string' && feature.audioField) {
+    const audioUrl = await getPresignedUrl(stored.audioKey, IMAGE_URL_TTL_SECONDS)
+    const mappedOptions = Object.fromEntries(Object.entries(stored.options ?? {}).flatMap(([option, value]) => {
+      const field = feature.optionFields?.[option]
+      return field ? [[field, value]] : []
+    }))
+    return {
+      ...run.params,
+      ...mappedOptions,
+      [feature.promptField]: stored.prompt,
+      [feature.audioField]: audioUrl,
+    }
+  }
+  if (feature.kind === 'video_single' && typeof stored.videoKey === 'string' && feature.videoField) {
+    const videoUrl = await getPresignedUrl(stored.videoKey, IMAGE_URL_TTL_SECONDS)
+    const mappedOptions = Object.fromEntries(Object.entries(stored.options ?? {}).flatMap(([option, value]) => {
+      const field = feature.optionFields?.[option]
+      return field ? [[field, value]] : []
+    }))
+    return {
+      ...run.params,
+      ...mappedOptions,
+      [feature.promptField]: stored.prompt,
+      [feature.videoField]: feature.videoInputFormat === 'url_array' ? [videoUrl] : videoUrl,
+    }
+  }
   return { ...run.params, ...(stored.options ?? {}), prompt: stored.prompt }
 }
 
 export async function submitAiJob(userId: string, requestKey: string, featureKey: string, input: string | SubmitAiJobInput) {
   const submitted: SubmitAiJobInput = typeof input === 'string' ? { prompt: input } : input
+  const existing = await getAiJobByRequestKey(userId, requestKey)
+  if (existing) return existing
   const feature = getAiFeature(featureKey)
   let imageKeys: string[] | undefined
+  let audioKey: string | undefined
+  let videoKey: string | undefined
   if (feature?.kind === 'image_pair' || feature?.kind === 'image_single') {
     const existing = await getAiJobByRequestKey(userId, requestKey)
     if (existing) return existing
@@ -232,6 +349,18 @@ export async function submitAiJob(userId: string, requestKey: string, featureKey
       throw new Error('app.ai.jobs.error.invalid')
     }
   }
+  if (feature?.kind === 'audio_single') {
+    const key = resolveMusicVideoAudioKey(submitted.audio)
+    if (!key) throw new Error('app.ai.jobs.error.invalid')
+    try { await headR2Object(key) }
+    catch { throw new Error('app.ai.jobs.error.invalid') }
+    audioKey = key
+  }
+  if (feature?.kind === 'video_single') {
+    const variantSlug = typeof submitted.variantSlug === 'string' ? submitted.variantSlug : ''
+    const { upload } = await validateVideoExtensionUpload(submitted.video, variantSlug)
+    videoKey = upload.key
+  }
   const options =
     submitted.options && typeof submitted.options === 'object' && !Array.isArray(submitted.options)
       ? submitted.options
@@ -240,10 +369,21 @@ export async function submitAiJob(userId: string, requestKey: string, featureKey
   const { job, created } = await reserveAiJob(userId, requestKey, featureKey, {
     prompt: submitted.prompt,
     imageKeys,
+    audioKey,
+    videoKey,
     variantSlug,
     options,
   })
   if (!created) return job
+  if (feature?.kind === 'video_single') {
+    try {
+      await tasks.trigger('video-extension-prepare', { jobId: job.id }, { idempotencyKey: `video-extension-prepare:${job.id}` })
+    } catch (error) {
+      console.error('[Video extension] Preparation dispatch failed', { jobId: job.id, error })
+      throw new Error('app.ai.jobs.error.pending')
+    }
+    return (await getAiJob(userId, job.id))!
+  }
   let webhook: string
   try { webhook = buildWebhookUrl(`/api/webhooks/replicate/jobs/${job.id}?token=${aiWebhookToken(job.id)}`) }
   catch { await releaseAiJob(job.id, 'webhook_unavailable'); throw new Error('app.ai.jobs.error.unavailable') }
@@ -283,8 +423,23 @@ export async function completeAiJob(id: string, prediction: Prediction) {
   const [candidate] = await db.select().from(aiJobs).where(eq(aiJobs.id, id))
   if (!candidate || terminal.includes(candidate.status) || !prediction.id || !terminal.includes(prediction.status)) return candidate || null
   if (candidate.predictionId && candidate.predictionId !== prediction.id) throw new Error('Prediction identity mismatch')
+  if (candidate.featureKey === VIDEO_EXTENSION_FEATURE_KEY && candidate.status === 'assembling') {
+    await tasks.trigger('video-extension-assemble', { jobId: id }, { idempotencyKey: `video-extension-assemble:${id}` })
+    return candidate
+  }
   if (prediction.status !== 'succeeded') return releaseAiJob(id, prediction.status)
-  const output = await persistAiOutput(candidate.userId, id, prediction.output)
+  const feature = getAiFeature(candidate.featureKey)
+  const output = await persistAiOutput(candidate.userId, id, prediction.output,
+    feature?.kind === 'audio_single' || feature?.kind === 'video_single' ? 'video' : undefined)
+  if (output.kind === 'invalid') return releaseAiJob(id, 'unsupported_video_output')
+  if (feature?.kind === 'video_single') {
+    const [job] = await db.update(aiJobs).set({ predictionId: prediction.id, status: 'assembling',
+      output, updatedAt: new Date() }).where(and(eq(aiJobs.id, id), notInArray(aiJobs.status, terminal))).returning()
+    if (job) {
+      await tasks.trigger('video-extension-assemble', { jobId: id }, { idempotencyKey: `video-extension-assemble:${id}` })
+    }
+    return job ?? null
+  }
   return db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${candidate.userId}))`)
     const [job] = await tx.select().from(aiJobs).where(eq(aiJobs.id, id)).for('update')
@@ -317,11 +472,22 @@ export async function reconcileAiJobs(limit = 20) {
     }
   }
   const staleAt = new Date(Date.now() - 10 * 60000)
-  const unresolved = await db.select({ id: aiJobs.id, status: aiJobs.status }).from(aiJobs).where(and(
-    isNull(aiJobs.predictionId), inArray(aiJobs.status, ['reserved', 'submitting', 'unknown']),
+  const unresolved = await db.select({ id: aiJobs.id, featureKey: aiJobs.featureKey, status: aiJobs.status,
+    updatedAt: aiJobs.updatedAt }).from(aiJobs).where(and(
+    isNull(aiJobs.predictionId), inArray(aiJobs.status, ['reserved', 'submitting', 'unknown', 'validating']),
     lt(aiJobs.updatedAt, staleAt))).limit(limit)
   for (const job of unresolved) {
-    if (job.status !== 'unknown') await db.update(aiJobs).set({ status: 'unknown',
+    if (job.status === 'validating' && job.featureKey === VIDEO_EXTENSION_FEATURE_KEY) {
+      try {
+        await tasks.trigger('video-extension-prepare', { jobId: job.id }, {
+          idempotencyKey: `video-extension-prepare:${job.id}:${Math.floor(job.updatedAt.getTime() / 600000)}`,
+        })
+        await db.update(aiJobs).set({ updatedAt: new Date() }).where(and(eq(aiJobs.id, job.id), eq(aiJobs.status, 'validating')))
+      } catch (error) {
+        failed++
+        console.error('[Video extension] Could not redispatch validation', { jobId: job.id, error })
+      }
+    } else if (job.status !== 'unknown') await db.update(aiJobs).set({ status: 'unknown',
       errorCode: 'remote_submission_unverified', updatedAt: new Date() })
       .where(and(eq(aiJobs.id, job.id), eq(aiJobs.status, job.status), isNull(aiJobs.predictionId)))
   }

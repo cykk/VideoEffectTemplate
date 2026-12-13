@@ -104,7 +104,7 @@
 
 `pnpm test:payments` 使用临时内存 PostgreSQL 兼容数据库 PGlite、真实事务和唯一约束；远程 Waffo/Creem API 为模拟，不访问生产数据库。包括 Creem 回归、RSA 签名、事务回滚、幂等、乱序、退款、年度积分、套餐替换、对账和鉴权。
 
-类型检查命令：`pnpm exec tsc --noEmit --incremental false -p apps/api/tsconfig.json` 与 Web 同路径配置。UTF-8 检查通过。全仓 i18n fallback 检查仍有九处既有问题，位于 marketing、settings-sidebar、sse、transcriptions，未为本次支付工作改写基线。
+类型检查命令：`pnpm exec tsc --noEmit --incremental false -p apps/api/tsconfig.json` 与 Web 同路径配置。UTF-8 检查通过。全仓 i18n fallback 检查仍有既有问题，位于 marketing、settings-sidebar 和 SSE 字典，未为本次支付工作改写基线。
 
 最终本地验证结果：27 项支付测试全部通过；测试先还原上一版数据库结构，再实际执行本次新增迁移，并核对迁移快照与当前 schema 无差异。API/Web 类型检查与核心改动定向 ESLint 通过。`pnpm run build:api` 和 `pnpm exec next build ./apps/web --webpack` 均成功。
 

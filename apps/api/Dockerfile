@@ -48,9 +48,6 @@ RUN apt-get update \
 
 COPY --from=builder /app /app
 
-RUN chmod +x /app/tools/yt-dlp/linux/yt-dlp \
-  && /app/tools/yt-dlp/linux/yt-dlp --version
-
 EXPOSE 3001
 
 CMD ["pnpm", "exec", "next", "start", "./apps/api", "--hostname", "0.0.0.0", "--port", "3001"]

@@ -30,6 +30,8 @@ function normalizePath(pathname: string, locale: Locale): string {
 function itemLabel(dictionary: ToolsSidebarDictionary, key: (typeof WORKSPACE_MENU)[number]["i18nKey"]): string {
   if (key === "home") return dictionary.home;
   if (key === "myCreations") return dictionary.myCreations;
+  if (key === "musicVideo") return dictionary.items.musicVideo;
+  if (key === "videoExtend") return dictionary.items.videoExtend;
   return dictionary.items.raindance;
 }
 

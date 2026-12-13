@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import type { Locale, ToolsSidebarDictionary, WorkspaceNavDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
@@ -17,9 +17,18 @@ import {
 } from "@/config/workspace-nav";
 import { buildWorkspacePath, normalizeWorkspacePath } from "@/lib/workspace/paths";
 import { WorkspaceSidebarFlyout } from "./workspace-sidebar-flyout";
+import { WorkspaceSidebarToggleIcon } from "./workspace-sidebar-toggle-icon";
 
 const HOVER_DELAY_MS = 150;
 const COLLAPSED_STORAGE_KEY = "workspace-sidebar-collapsed";
+
+/** 与 Home 等侧栏菜单项相同的尺寸与排版（无默认/hover 背景） */
+function sidebarNavItemLayoutClass(collapsed: boolean) {
+  return cn(
+    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+    collapsed && "justify-center px-2",
+  );
+}
 
 interface WorkspaceSidebarChromeProps {
   locale: Locale;
@@ -62,9 +71,13 @@ export function WorkspaceSidebarChrome({
     return current === path || current.startsWith(`${path}/`);
   };
 
-  const groupActive = (group: WorkspaceNavGroupConfig) =>
-    group.children.some((child) => child.path && isPathActive(child.path)) ||
-    (group.defaultPath ? isPathActive(group.defaultPath) : false);
+  const activeGroup = WORKSPACE_NAV.find((item) =>
+    item.type === "group" && (
+      item.children.some((child) => child.path && isPathActive(child.path)) ||
+      (item.defaultPath ? isPathActive(item.defaultPath) : false)
+    ),
+  );
+  const groupActive = (group: WorkspaceNavGroupConfig) => activeGroup?.id === group.id;
 
   const scheduleFlyout = (groupId: string, element: HTMLElement) => {
     if (mode === "mobile") return;
@@ -171,7 +184,7 @@ export function WorkspaceSidebarChrome({
     <>
       <aside
         className={cn(
-          "flex h-full shrink-0 flex-col bg-sidebar transition-[width] duration-300",
+          "flex h-full shrink-0 flex-col bg-sidebar pt-2 transition-[width] duration-300",
           collapsed ? "w-[72px]" : "w-[248px]",
           className,
         )}
@@ -180,45 +193,59 @@ export function WorkspaceSidebarChrome({
           if (!pointerInFlyoutRef.current) scheduleFlyoutClose();
         }}
       >
-        <div
-          className={cn(
-            "flex shrink-0 items-center gap-1 border-b border-studio-border/50 px-2 py-3",
-            collapsed ? "flex-col py-3" : "h-16 px-3",
-          )}
-        >
-          <Link
-            href={homeHref}
-            onClick={onNavigate}
+        {mode === "desktop" ? (
+          <div
             className={cn(
-              "flex min-w-0 items-center gap-2",
-              collapsed ? "justify-center" : "flex-1",
+              "flex shrink-0 items-center gap-1",
+              collapsed ? "justify-center px-2 pb-1" : "h-16 px-3",
             )}
-            aria-label={homeAriaLabel}
           >
-            <LogoMark className="size-8 shrink-0 text-indigo-400" />
             {!collapsed ? (
-              <span className="truncate text-lg font-bold text-neutral-50" translate="no">
-                {brandName}
-              </span>
+              <Link
+                href={homeHref}
+                onClick={onNavigate}
+                className="flex min-w-0 flex-1 items-center gap-2"
+                aria-label={homeAriaLabel}
+              >
+                <LogoMark className="size-8 shrink-0 text-indigo-400" />
+                <span className="truncate text-lg font-bold text-neutral-50" translate="no">
+                  {brandName}
+                </span>
+              </Link>
             ) : null}
-          </Link>
-          {mode === "desktop" ? (
             <button
               type="button"
-              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-400 transition-colors hover:bg-indigo-500/10 hover:text-indigo-400"
+              className={cn(
+                "flex shrink-0 cursor-pointer items-center justify-center rounded-xl text-sm font-medium transition-colors",
+                "px-3 py-2.5 text-neutral-400 hover:text-indigo-400",
+                collapsed && "px-2",
+              )}
               onClick={toggleCollapsed}
+              title={
+                collapsed ? (sidebarDictionary?.expand ?? "Expand sidebar") : (sidebarDictionary?.collapse ?? "Collapse sidebar")
+              }
               aria-label={
                 collapsed ? (sidebarDictionary?.expand ?? "Expand sidebar") : (sidebarDictionary?.collapse ?? "Collapse sidebar")
               }
             >
-              {collapsed ? (
-                <PanelLeftOpen className="size-4" aria-hidden="true" />
-              ) : (
-                <PanelLeftClose className="size-4" aria-hidden="true" />
-              )}
+              <WorkspaceSidebarToggleIcon collapsed={collapsed} />
             </button>
-          ) : null}
-        </div>
+          </div>
+        ) : (
+          <div className="flex h-16 shrink-0 items-center px-3 py-3">
+            <Link
+              href={homeHref}
+              onClick={onNavigate}
+              className="flex min-w-0 flex-1 items-center gap-2"
+              aria-label={homeAriaLabel}
+            >
+              <LogoMark className="size-8 shrink-0 text-indigo-400" />
+              <span className="truncate text-lg font-bold text-neutral-50" translate="no">
+                {brandName}
+              </span>
+            </Link>
+          </div>
+        )}
 
         {mode === "mobile" ? (
           <MobileNav
@@ -232,7 +259,7 @@ export function WorkspaceSidebarChrome({
             onPlaceholder={handlePlaceholder}
           />
         ) : (
-          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 py-3">
+          <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-3">
             {WORKSPACE_NAV.map((item) => (
               <NavRow
                 key={item.id}
@@ -330,11 +357,10 @@ function NavRow({
         onClick={onNavigate}
         title={collapsed ? label : undefined}
         className={cn(
-          "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+          sidebarNavItemLayoutClass(collapsed),
           active
             ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']"
             : "text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400",
-          collapsed && "justify-center px-2",
         )}
       >
         <Icon className="size-5 shrink-0" aria-hidden="true" />
@@ -359,7 +385,7 @@ function NavRow({
         if (el) onGroupHover(item.id, el);
       }}
       className={cn(
-        "group/row flex items-center gap-1 rounded-xl transition-colors",
+        "group/row flex cursor-pointer items-center gap-1 rounded-xl transition-colors",
         active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "hover:bg-indigo-500/10",
       )}
     >
@@ -433,7 +459,7 @@ function MobileNav({
   const groupItems = WORKSPACE_NAV.filter((item) => item.type === "group");
 
   return (
-    <div className="flex-1 overflow-y-auto px-2 py-3">
+    <div className="flex-1 overflow-y-auto px-2 pb-3 pt-3">
       <div className="space-y-1">
         {linkItems.map((item) => {
           if (item.type !== "link") return null;

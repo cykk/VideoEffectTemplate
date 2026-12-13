@@ -13,7 +13,7 @@ Prerequisites: Node 22+, pnpm 10, a Cloudflare account, and Wrangler authenticat
 1. Copy the checked-in `.env.web.cloudflare.example` to the ignored local `.env.web.cloudflare` and set `NEXT_PUBLIC_WEB_URL` to the actual preview origin, preferably the isolated preview Worker `workers.dev` URL. Do not put database, auth, storage, Stripe or other secrets in this file.
 2. Set `BETTER_AUTH_TRUSTED_ORIGINS` on the VPS API to include the exact preview origin. The API's SSE CORS helper derives allowed origins from this list. Restart/redeploy the API as required.
 3. Run `pnpm run cf:env:check`, `pnpm run cf:build`, then `pnpm run cf:dry-run`.
-4. Run `pnpm run cf:preview` and, in a second terminal, `pnpm run cf:smoke`. Manually exercise login/signup, OAuth or magic links if enabled, dashboard bootstrap, upload, transcription polling, live SSE events, signed file URLs, checkout return, locale redirects, and admin access.
+4. Run `pnpm run cf:preview` and, in a second terminal, `pnpm run cf:smoke`. Manually exercise login/signup, OAuth or magic links if enabled, dashboard bootstrap, AI job creation and polling, live SSE events, signed file URLs, checkout return, locale redirects, and admin access.
 5. After deploying the isolated preview Worker, verify its routes, CORS preflight, auth cookies and SSE in an actual browser before promoting.
 
 `NEXT_PUBLIC_*` values are compiled into browser assets at build time. Changing Worker `vars` alone does not change client URLs; rebuild for a different web/API origin. The Worker `API_UPSTREAM_URL` is runtime-only for the server-side compatibility proxy.
@@ -28,7 +28,7 @@ Before production promotion:
 - Verify custom auth cookie domain behavior (`mp3totext.io`) on the preview. Do not weaken cookie settings to make a preview pass; workers.dev is cross-site relative to `api.mp3totext.io`, so use a preview subdomain under `mp3totext.io` if cross-site cookie policy prevents authentication.
 - Keep the existing Vercel deployment and DNS/proxy route unchanged during the observation window.
 - Run `pnpm run cf:build:prod`, `pnpm run cf:deploy:prod` after preview acceptance. Configure the production custom domain/route for the production Worker through Cloudflare. Do not attach the existing production hostname to the preview Worker.
-- Use Cloudflare Worker versions/traffic controls for promotion where available. Observe login, transcription completion, SSE reconnect, billing callbacks, 5xx rate, CPU duration and asset errors.
+- Use Cloudflare Worker versions/traffic controls for promotion where available. Observe login, AI job completion, SSE reconnect, billing callbacks, 5xx rate, CPU duration and asset errors.
 
 ## Rollback
 

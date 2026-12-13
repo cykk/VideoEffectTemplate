@@ -1,11 +1,11 @@
-import { CloudRain, Home, LayoutGrid, type LucideIcon } from "lucide-react";
+import { CloudRain, Film, Home, LayoutGrid, Music2, type LucideIcon } from "lucide-react";
 import { locales } from "@markless/shared/src/i18n/types";
 
 export type WorkspaceMenuItem = {
   id: string;
   path: string;
   icon: LucideIcon;
-  i18nKey: "home" | "raindance" | "myCreations";
+  i18nKey: "home" | "raindance" | "musicVideo" | "videoExtend" | "myCreations";
   /** 工具点缀色 slug，见 config/tool-accents.ts */
   accentSlug?: string;
 };
@@ -13,13 +13,18 @@ export type WorkspaceMenuItem = {
 export const WORKSPACE_MENU: WorkspaceMenuItem[] = [
   { id: "home", path: "/", icon: Home, i18nKey: "home" },
   { id: "raindance", path: "/raindance", icon: CloudRain, i18nKey: "raindance", accentSlug: "raindance" },
+  { id: "music-video", path: "/music-video", icon: Music2, i18nKey: "musicVideo", accentSlug: "music-video" },
+  { id: "video-extend", path: "/video-extend", icon: Film, i18nKey: "videoExtend", accentSlug: "video-extend" },
   { id: "my-creations", path: "/creations", icon: LayoutGrid, i18nKey: "myCreations" },
 ];
 
 const WORKSPACE_PATH_PATTERNS = [
   /^\/$/,
+  /^\/video-extend\/?$/,
   /^\/raindance\/?$/,
   /^\/image-to-video\/?$/,
+  /^\/music-video\/?$/,
+  /^\/video-extend\/?$/,
   /^\/creations\/?$/,
 ];
 

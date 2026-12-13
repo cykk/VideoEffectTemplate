@@ -28,6 +28,10 @@ export function isWorkspaceDarkToolRoute(pathname: string, locale: Locale): bool
     current === "/raindance" ||
     current.startsWith("/raindance/") ||
     current === "/image-to-video" ||
-    current.startsWith("/image-to-video/")
+    current.startsWith("/image-to-video/") ||
+    current === "/music-video" ||
+    current.startsWith("/music-video/") ||
+    current === "/video-extend" ||
+    current.startsWith("/video-extend/")
   );
 }

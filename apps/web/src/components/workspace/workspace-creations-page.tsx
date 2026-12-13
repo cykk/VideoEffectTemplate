@@ -31,6 +31,8 @@ export function WorkspaceCreationsPage({ locale, dictionary }: WorkspaceCreation
 
   const raindanceHref = buildWorkspacePath("/raindance", locale);
   const imageToVideoHref = buildWorkspacePath("/image-to-video", locale);
+  const musicVideoHref = buildWorkspacePath("/music-video", locale);
+  const videoExtendHref = buildWorkspacePath("/video-extend", locale);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -65,6 +67,8 @@ export function WorkspaceCreationsPage({ locale, dictionary }: WorkspaceCreation
 
   const featureLabel = (featureKey: string) => {
     if (featureKey === "image-to-video") return dictionary.featureLabels.imageToVideo;
+    if (featureKey === "music-video") return dictionary.featureLabels.musicVideo;
+    if (featureKey === "video-extend") return dictionary.featureLabels.videoExtend;
     return dictionary.featureLabels.raindance;
   };
 
@@ -77,6 +81,8 @@ export function WorkspaceCreationsPage({ locale, dictionary }: WorkspaceCreation
     { id: "all", label: dictionary.filters.all },
     { id: "raindance", label: dictionary.filters.raindance },
     { id: "image-to-video", label: dictionary.filters.imageToVideo },
+    { id: "music-video", label: dictionary.filters.musicVideo },
+    { id: "video-extend", label: dictionary.filters.videoExtend },
   ];
 
   return (
@@ -124,6 +130,12 @@ export function WorkspaceCreationsPage({ locale, dictionary }: WorkspaceCreation
             className="font-medium text-platform-link underline-offset-2 hover:underline"
           >
             {dictionary.actions.openImageToVideo}
+          </Link>
+          <Link href={musicVideoHref} className="font-medium text-platform-link underline-offset-2 hover:underline">
+            {dictionary.actions.openMusicVideo}
+          </Link>
+          <Link href={videoExtendHref} className="font-medium text-platform-link underline-offset-2 hover:underline">
+            {dictionary.actions.openVideoExtend}
           </Link>
         </p>
       ) : error ? (

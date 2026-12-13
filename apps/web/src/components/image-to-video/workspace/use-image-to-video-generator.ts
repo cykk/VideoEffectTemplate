@@ -5,6 +5,7 @@ import type { AuthModalDictionary, ImageToVideoHomeDictionary } from "@markless/
 import { getActiveImageToVideoModels, findModelVersion } from "@/config/ai-models";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
+import { resolveDisplayedCredits } from "@/lib/ai-pricing";
 import { createRequestKey, readResumeParams, stripResumeParams } from "@/components/home/raindance/lib/draft";
 import { fillTemplate, type CreditPackInfo } from "@/components/home/raindance/lib/format";
 import { PhotoError, preparePhoto } from "@/components/home/raindance/lib/image-prepare";
@@ -96,25 +97,31 @@ export function useImageToVideoGenerator({ dictionary, resumeBase }: UseImageToV
 
   const availableVariantSlugs = useMemo(() => {
     const fromServer = new Set((config?.variants ?? []).map((item) => item.slug));
-    return getActiveImageToVideoModels()
+    return getActiveImageToVideoModels(config?.models ?? [])
       .flatMap((family) => family.versions.map((version) => version.slug))
       .filter((slug) => fromServer.size === 0 || fromServer.has(slug));
-  }, [config?.variants]);
+  }, [config?.models, config?.variants]);
 
   const activeVersion = useMemo(() => {
     const slug = variantSlug ?? config?.defaultVariant ?? availableVariantSlugs[0] ?? null;
     if (!slug) return null;
-    return findModelVersion(slug);
-  }, [variantSlug, config?.defaultVariant, availableVariantSlugs]);
+    return findModelVersion(slug, config?.models ?? []);
+  }, [variantSlug, config?.defaultVariant, availableVariantSlugs, config?.models]);
 
   const cost = useMemo(() => {
     const slug = variantSlug ?? config?.defaultVariant;
     if (slug && config?.variants) {
       const match = config.variants.find((item) => item.slug === slug);
-      if (match) return match.credits;
+      if (match) return resolveDisplayedCredits(match.credits, match.pricingRules, {
+        ...(durationLabel ? { duration: durationToSeconds(durationLabel) } : {}),
+        ...(aspectRatio ? { aspect_ratio: aspectRatio } : {}),
+      });
     }
-    return config?.baseCredits ?? null;
-  }, [variantSlug, config]);
+    return resolveDisplayedCredits(config?.baseCredits, config?.pricingRules, {
+      ...(durationLabel ? { duration: durationToSeconds(durationLabel) } : {}),
+      ...(aspectRatio ? { aspect_ratio: aspectRatio } : {}),
+    });
+  }, [variantSlug, config, durationLabel, aspectRatio]);
 
   const resumePath = buildImageToVideoResumePath(imageToken, resumeBase);
 
@@ -366,7 +373,7 @@ export function useImageToVideoGenerator({ dictionary, resumeBase }: UseImageToV
       const stored = row.input;
       resetForAnother();
       setPrompt((stored?.prompt ?? "").slice(0, PROMPT_MAX));
-      if (stored?.variantSlug && findModelVersion(stored.variantSlug)) setVariantSlug(stored.variantSlug);
+      if (stored?.variantSlug && findModelVersion(stored.variantSlug, config?.models ?? [])) setVariantSlug(stored.variantSlug);
       const seconds = stored?.options?.duration;
       if (typeof seconds === "number" || typeof seconds === "string") setDurationLabel(`${seconds}s`.replace(/ss$/, "s"));
       const ratio = stored?.options?.aspect_ratio;
@@ -490,7 +497,8 @@ export function useImageToVideoGenerator({ dictionary, resumeBase }: UseImageToV
 
   const isIos = typeof navigator !== "undefined" && /iPad|iPhone|iPod/.test(navigator.userAgent);
   const editable = phase === "edit" || phase === "failed";
-  const unavailable = config !== null && !config.available;
+  const unavailable = config !== null && (!config.available
+    || Boolean(activeVersion && durationLabel && aspectRatio && cost === null));
   const showCta = phase === "edit" || phase === "submitting" || phase === "failed" || phase === "done";
   const ctaBusy = phase === "submitting" || paymentWait === "confirming";
 
@@ -508,18 +516,18 @@ export function useImageToVideoGenerator({ dictionary, resumeBase }: UseImageToV
       ? copy.hint.needImage
       : copy.hint.needPrompt;
 
-  const isGenerateDisabled = ctaBusy || busyUploading || unavailable || !imageToken || !promptReady;
+  const isGenerateDisabled = ctaBusy || busyUploading || unavailable || cost === null || !imageToken || !promptReady;
   const ratioMismatch = Boolean(croppedRatio && aspectRatio && croppedRatio !== aspectRatio);
 
   const modelFamilies = useMemo(() => {
     const allowed = new Set(availableVariantSlugs);
-    return getActiveImageToVideoModels()
+    return getActiveImageToVideoModels(config?.models ?? [])
       .map((family) => ({
         ...family,
         versions: family.versions.filter((version) => allowed.has(version.slug)),
       }))
       .filter((family) => family.versions.length > 0);
-  }, [availableVariantSlugs]);
+  }, [availableVariantSlugs, config?.models]);
 
   return {
     rootRef,

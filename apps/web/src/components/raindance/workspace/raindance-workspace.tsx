@@ -4,19 +4,16 @@ import type {
   AuthModalDictionary,
   RaindanceHomeDictionary,
   RaindanceWorkspaceInterfaceDictionary,
-  WorkspaceCreationsDictionary,
 } from "@markless/shared/src/i18n/types";
 import type { CreditPackInfo } from "@/components/home/raindance/lib/format";
 import { AuthSheet } from "@/components/home/raindance/auth-sheet";
 import { CreditsSheet } from "@/components/home/raindance/credits-sheet";
 import { RaindanceToolPanel } from "./raindance-tool-panel";
-import { RaindanceTasksPanel } from "./raindance-tasks-panel";
 import { useRaindanceGenerator } from "./use-raindance-generator";
 
 interface RaindanceWorkspaceProps {
   marketingDictionary: RaindanceHomeDictionary;
   interfaceDictionary: RaindanceWorkspaceInterfaceDictionary;
-  creationsDictionary: WorkspaceCreationsDictionary;
   authDictionary: AuthModalDictionary;
   packs: CreditPackInfo[];
   termsHref: string;
@@ -25,7 +22,6 @@ interface RaindanceWorkspaceProps {
 export function RaindanceWorkspace({
   marketingDictionary,
   interfaceDictionary,
-  creationsDictionary,
   authDictionary,
   packs,
   termsHref,
@@ -38,19 +34,9 @@ export function RaindanceWorkspace({
   const { gate, setGate, dictionary, cost, credits, resumePath, paymentWait } = controller;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="grid min-h-0 flex-1 gap-4 p-4 lg:grid-cols-[2fr_3fr]">
-        <div className="flex h-full min-h-[420px] flex-col overflow-hidden lg:min-h-0">
-          <RaindanceToolPanel iface={interfaceDictionary} termsHref={termsHref} controller={controller} />
-        </div>
-        <aside className="flex h-full min-h-[320px] flex-col overflow-hidden rounded-xl bg-panel pb-4 pl-4 pr-0 pt-4 shadow-md lg:min-h-0">
-          <RaindanceTasksPanel
-            iface={interfaceDictionary}
-            creationsDictionary={creationsDictionary}
-            generatorCopy={marketingDictionary.generator}
-            controller={controller}
-          />
-        </aside>
+    <div className="flex h-full min-h-[600px] flex-col overflow-hidden lg:min-h-0">
+      <div className="min-h-0 flex-1 overflow-hidden">
+        <RaindanceToolPanel iface={interfaceDictionary} termsHref={termsHref} controller={controller} />
       </div>
 
       {paymentWait === "pending" ? (

@@ -1,12 +1,18 @@
 import { apiFetch, buildClientApiUrl } from "@markless/shared/src/lib/http/client";
+import { notifyStudioJobCreated } from "@/components/workspace/studio/studio-events";
+import type { AiPricingRule, AiPricingValue } from "@/lib/ai-pricing";
+import type { ModelFamily } from "@/config/ai-models";
 
 export const IMAGE_TO_VIDEO_FEATURE_KEY = "image-to-video";
 
 export type ImageToVideoConfig = {
   available: boolean;
+  models: ModelFamily[];
   defaultVariant: string | null;
-  variants: Array<{ slug: string; credits: number }>;
+  variants: Array<{ slug: string; credits: number; pricingRules?: AiPricingRule[] | null; optionValues?: Record<string, AiPricingValue[]> }>;
   baseCredits: number | null;
+  pricingRules?: AiPricingRule[] | null;
+  optionValues?: Record<string, AiPricingValue[]>;
 };
 
 export type ImageToVideoJob = {
@@ -33,12 +39,13 @@ export async function fetchImageToVideoConfig(): Promise<ImageToVideoConfig> {
     const payload = await response.json();
     return {
       available: Boolean(payload?.available),
+      models: (payload?.models as ModelFamily[]) ?? [],
       defaultVariant: typeof payload?.defaultVariant === "string" ? payload.defaultVariant : null,
       variants: (payload?.variants as ImageToVideoConfig["variants"]) ?? [],
       baseCredits: typeof payload?.baseCredits === "number" ? payload.baseCredits : null,
     };
   } catch {
-    return { available: false, defaultVariant: null, variants: [], baseCredits: null };
+    return { available: false, models: [], defaultVariant: null, variants: [], baseCredits: null };
   }
 }
 
@@ -71,7 +78,11 @@ export async function submitImageToVideoJob(
       }),
     });
     const payload = await response.json().catch(() => null);
-    if (payload?.job) return { ok: true, job: payload.job as ImageToVideoJob };
+    if (payload?.job) {
+      const job = payload.job as ImageToVideoJob;
+      notifyStudioJobCreated(job.id);
+      return { ok: true, job };
+    }
     if (response.status === 401) return { ok: false, reason: "auth" };
     if (response.status === 402) return { ok: false, reason: "credits" };
     if (response.status === 400) return { ok: false, reason: "invalid" };

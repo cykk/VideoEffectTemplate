@@ -24,6 +24,12 @@ type SitemapPageConfig = {
 // Update these when page content changes significantly.
 const PUBLIC_PAGES: readonly SitemapPageConfig[] = [
   {
+    path: "",
+    priority: 0.9,
+    changeFrequency: "weekly",
+    lastModified: new Date("2026-12-12"),
+  },
+  {
     path: "pricing",
     priority: 0.6,
     changeFrequency: "weekly",

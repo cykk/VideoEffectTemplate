@@ -22,7 +22,6 @@ export default async function WorkspaceRaindancePage({ params }: { params: Promi
     <RaindanceWorkspace
       marketingDictionary={dictionary.marketing.raindanceHome}
       interfaceDictionary={dictionary.tools.raindance.interface}
-      creationsDictionary={dictionary.tools.workspace.creations}
       authDictionary={dictionary.tools.authModal}
       packs={packs}
       termsHref={termsHref}

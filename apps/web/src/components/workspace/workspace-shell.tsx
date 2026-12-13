@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type {
   HeaderDictionary,
   Locale,
@@ -13,6 +14,9 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useLocale } from "@/hooks";
 import { WorkspaceChromeHeader } from "./workspace-chrome-header";
 import { WorkspaceSidebarChrome } from "./workspace-sidebar-chrome";
+import { WorkspaceStudioPanel } from "./studio/workspace-studio-panel";
+import { SHOWCASE_ITEMS } from "@/components/home/raindance/showcase-config";
+import { buildWorkspacePath } from "@/lib/workspace/paths";
 
 interface WorkspaceShellProps {
   children: React.ReactNode;
@@ -32,8 +36,11 @@ export function WorkspaceShell({
   sidebarDictionary,
 }: WorkspaceShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const pathname = usePathname();
   const { dictionary: fullDictionary } = useLocale();
   const brand = fullDictionary.component.layout.header.brand.identity;
+  const isStudioRoute = pathname === buildWorkspacePath("/", locale)
+    || /\/(raindance|image-to-video|music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
 
   return (
     <div className="workspace-theme flex h-[100dvh] flex-row overflow-hidden bg-workspace text-neutral-50">
@@ -55,7 +62,23 @@ export function WorkspaceShell({
           chromeDictionary={chromeHeaderDictionary}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
-        <main className="min-h-0 flex-1 overflow-hidden bg-workspace">{children}</main>
+        <main className="min-h-0 flex-1 overflow-hidden bg-workspace">
+          {isStudioRoute ? (
+            <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[2fr_3fr] lg:overflow-hidden">
+              <div className="flex min-h-[600px] flex-col overflow-hidden lg:min-h-0">{children}</div>
+              <WorkspaceStudioPanel
+                locale={locale}
+                dictionary={fullDictionary.tools.workspace.studio}
+                creationsDictionary={fullDictionary.tools.workspace.creations}
+                templateVideos={SHOWCASE_ITEMS.map((item, index) => ({
+                  ...item,
+                  label: fullDictionary.marketing.raindanceHome.showcase.items[index]?.alt
+                    ?? fullDictionary.tools.workspace.studio.templates.videoAlt,
+                }))}
+              />
+            </div>
+          ) : children}
+        </main>
       </div>
 
       <Sheet open={mobileNavOpen} onOpenChange={setMobileNavOpen}>

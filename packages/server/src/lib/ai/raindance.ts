@@ -2,7 +2,7 @@
 export const RAINDANCE_FEATURE_KEY = 'raindance'
 
 /**
- * 默认 Prompt。可在 AI_FEATURES 中为 raindance 功能配置 `prompt` 覆盖，
+ * 默认 Prompt。可在服务端模型目录中为 raindance 功能配置 `prompt` 覆盖，
  * 这样调优 Prompt 不需要重新部署代码。
  */
 export const RAINDANCE_DEFAULT_PROMPT = [

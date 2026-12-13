@@ -1,4 +1,5 @@
 import { apiFetch, buildClientApiUrl } from "@markless/shared/src/lib/http/client";
+import { notifyStudioJobCreated } from "@/components/workspace/studio/studio-events";
 
 export const RAINDANCE_FEATURE_KEY = "raindance";
 
@@ -77,7 +78,11 @@ export async function submitRaindanceJob(requestKey: string, tokens: [string, st
       body: JSON.stringify({ requestKey, featureKey: RAINDANCE_FEATURE_KEY, images: tokens }),
     });
     const payload = await response.json().catch(() => null);
-    if (payload?.job) return { ok: true, job: payload.job as RaindanceJob };
+    if (payload?.job) {
+      const job = payload.job as RaindanceJob;
+      notifyStudioJobCreated(job.id);
+      return { ok: true, job };
+    }
     if (response.status === 401) return { ok: false, reason: "auth" };
     if (response.status === 402) return { ok: false, reason: "credits" };
     if (response.status === 400) return { ok: false, reason: "invalid" };

@@ -36,7 +36,6 @@ export function UserActionBar({
           entitlements={entitlements}
           loading={entitlementsLoading}
           locale={locale}
-          dictionary={dictionary.planUsage}
         />
       ) : null}
 

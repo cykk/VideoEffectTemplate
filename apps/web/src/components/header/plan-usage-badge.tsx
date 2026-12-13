@@ -6,14 +6,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { USER_BOOTSTRAP_QUERY_KEY } from "@/hooks/use-user-bootstrap";
 import { getDictionary } from "@markless/shared/src/i18n";
-import type { HeaderDictionary, Locale } from "@markless/shared/src/i18n/types";
+import type { Locale } from "@markless/shared/src/i18n/types";
 import type { UserEntitlements } from "@markless/shared/src/types/user-entitlements";
 
 type PlanUsageBadgeProps = {
   entitlements: UserEntitlements | null;
   loading?: boolean;
   locale: Locale;
-  dictionary: HeaderDictionary["planUsage"];
 };
 
 export function PlanUsageBadge({ entitlements, loading = false, locale }: PlanUsageBadgeProps) {

@@ -66,7 +66,7 @@ an ambiguous remote submission cannot be retried as a fresh paid prediction.
 Copy the non-secret settings from `.env.replicate.example` into the API and
 Trigger.dev environment. Keep `REPLICATE_ENABLED=false` until the Replicate
 token, webhook signing secret, public HTTPS API URL, R2 credentials and
-`AI_FEATURES` are configured. Each feature maps a public key to a pinned
+the server-side AI model catalog is configured. Each feature maps a public key to a pinned
 64-character model version and a positive integer credit cost. The current
 starter UI submits a `prompt` field; choose a model version that accepts that
 input. The server, not the browser, selects the model and price.
@@ -114,8 +114,8 @@ Production web builds run `scripts/starter/check-launch.mjs`, which also require
 valid public HTTPS web/API origins and `SUPPORT_EMAIL`. The check must pass before
 publishing; an unpublished notice is not a substitute for approved legal text.
 
-The local `env/manifest.json` may still contain legacy transcription keys and
-project-specific origins. Remove those keys and add `REPLICATE_ENABLED`,
-`AI_FEATURES`, `SUPPORT_EMAIL`, and `LEGAL_CONTENT_READY` in each project's own
-environment configuration. Do not copy another project's domains, secrets, or
-Redis namespace. Set `REDIS_KEY_PREFIX` uniquely for every deployment.
+The local `env/manifest.json` contains deployment keys and project-specific
+origins. Add `REPLICATE_ENABLED`, the server-side AI model catalog,
+`SUPPORT_EMAIL`, and `LEGAL_CONTENT_READY` in each project's own environment
+configuration. Do not copy another project's domains, secrets, or Redis
+namespace. Set `REDIS_KEY_PREFIX` uniquely for every deployment.

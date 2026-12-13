@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@markless/server/src/lib/auth/server'
-import { getAiJobByRequestKey, getAiJobs, submitAiJob } from '@markless/server/src/lib/ai/jobs'
+import { getAiJobByRequestKey, getAiJobs, getAiJobsPage, submitAiJob } from '@markless/server/src/lib/ai/jobs'
 import { listAiFeatures } from '@markless/server/src/lib/ai/features'
 
 export const runtime = 'nodejs'
@@ -8,6 +8,35 @@ export const runtime = 'nodejs'
 export async function GET(request: NextRequest) {
   const session = await auth.api.getSession({ headers: request.headers })
   if (!session?.user?.id) return NextResponse.json({ ok: false }, { status: 401 })
+  const limitParam = request.nextUrl.searchParams.get('limit')
+  const cursorParam = request.nextUrl.searchParams.get('cursor')
+  if (limitParam !== null || cursorParam !== null) {
+    const requestedLimit = Number(limitParam ?? 20)
+    if (!Number.isInteger(requestedLimit) || requestedLimit < 1 || requestedLimit > 50) {
+      return NextResponse.json({ ok: false }, { status: 400 })
+    }
+    let cursor: { createdAt: Date; id: string } | undefined
+    if (cursorParam) {
+      try {
+        const decoded = JSON.parse(Buffer.from(cursorParam, 'base64url').toString('utf8')) as { createdAt?: unknown; id?: unknown }
+        const createdAt = typeof decoded.createdAt === 'string' ? new Date(decoded.createdAt) : null
+        if (!createdAt || !Number.isFinite(createdAt.getTime()) || typeof decoded.id !== 'string' || !decoded.id) {
+          return NextResponse.json({ ok: false }, { status: 400 })
+        }
+        cursor = { createdAt, id: decoded.id }
+      } catch {
+        return NextResponse.json({ ok: false }, { status: 400 })
+      }
+    }
+    const page = await getAiJobsPage(session.user.id, requestedLimit, cursor)
+    const hasMore = page.length > requestedLimit
+    const jobs = hasMore ? page.slice(0, requestedLimit) : page
+    const lastJob = jobs.at(-1)
+    const nextCursor = hasMore && lastJob
+      ? Buffer.from(JSON.stringify({ createdAt: lastJob.createdAt.toISOString(), id: lastJob.id })).toString('base64url')
+      : null
+    return NextResponse.json({ ok: true, jobs, nextCursor })
+  }
   return NextResponse.json({ ok: true, jobs: await getAiJobs(session.user.id), features: listAiFeatures() })
 }
 
@@ -20,21 +49,27 @@ export async function POST(request: NextRequest) {
       featureKey?: unknown
       prompt?: unknown
       images?: unknown
+      audio?: unknown
+      video?: unknown
       variantSlug?: unknown
       options?: unknown
     } | null
   if (!body || typeof body.requestKey !== 'string' || typeof body.featureKey !== 'string'
     || (body.prompt !== undefined && typeof body.prompt !== 'string')
     || (body.images !== undefined && !Array.isArray(body.images))
+    || (body.audio !== undefined && typeof body.audio !== 'string')
+    || (body.video !== undefined && typeof body.video !== 'string')
     || (body.variantSlug !== undefined && typeof body.variantSlug !== 'string')
     || (body.options !== undefined && (typeof body.options !== 'object' || body.options === null || Array.isArray(body.options)))
-    || (body.prompt === undefined && body.images === undefined))
+    || (body.prompt === undefined && body.images === undefined && body.audio === undefined && body.video === undefined))
     return NextResponse.json({ ok: false, error: 'app.ai.jobs.error.invalid' }, { status: 400 })
   try {
     const job = await submitAiJob(session.user.id, body.requestKey, body.featureKey,
       {
         prompt: body.prompt as string | undefined,
         images: body.images,
+        audio: body.audio,
+        video: body.video,
         variantSlug: body.variantSlug as string | undefined,
         options: body.options as Record<string, string | number | boolean> | undefined,
       })

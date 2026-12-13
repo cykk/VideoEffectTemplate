@@ -146,7 +146,6 @@
     "sonner": "^2.0.7",
     "stripe": "^20.0.0",
     "tailwind-merge": "^3.3.1",
-    "youtube-dl-exec": "^3.1.7",
     "zod": "^4.3.5",
     "zustand": "^5.0.9"
   },
@@ -154,6 +153,7 @@
     "@electric-sql/pglite": "0.5.10",
     "@eslint/eslintrc": "^3.3.1",
     "@tailwindcss/postcss": "^4.1.14",
+    "@trigger.dev/build": "4.6.2",
     "@types/d3-hierarchy": "^3.1.7",
     "@types/d3-shape": "^3.1.8",
     "@types/jszip": "^3.4.1",

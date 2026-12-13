@@ -25,40 +25,6 @@ export interface FeatureItem {
     supportingText?: string;
 }
 
-export interface UseCaseShowcaseItem {
-    title: string;
-    subtitle?: string;
-    lead: string;
-    paragraphs: string[];
-    bulletsIntro: string;
-    bullets: string[];
-    illustrationAlt: string;
-    illustrationSrc?: string;
-}
-
-export interface TranscriptExampleLine {
-    timestamp: string;
-    speaker: string;
-    text: string;
-}
-
-export interface SrtExampleCue {
-    index: string;
-    timecode: string;
-    text: string;
-}
-
-export interface SrtExampleDictionary {
-    title: string;
-    intro: string[];
-    audioExampleLabel: string;
-    audioQuote: string;
-    srtPreviewLabel: string;
-    cues: SrtExampleCue[];
-    afterSrtParagraphs: string[];
-    ctaText?: string;
-}
-
 export interface FAQItem {
     question: string;
     answer: string;
@@ -126,13 +92,6 @@ export interface HeaderDictionary {
     blog: string;
     docs: string;
     tools: string;
-    toolsMenu: {
-        triggerAria: string;
-        items: {
-            mp3ToSrt: string;
-            m4aToText: string;
-        };
-    };
     login: string;
     signup: string;
     languageSwitch: string;
@@ -162,48 +121,6 @@ export interface HeaderDictionary {
         freeLabel: string;
         compactLabel: string;
         ariaLabel: string;
-    };
-    planUsage: {
-        badgeAria: string;
-        free: {
-            badgeLabel: string;
-            currentPlanLabel: string;
-            metrics: {
-                daily: string;
-                perFile: string;
-            };
-            perFileValue: string;
-            upgrade: string;
-        };
-        subscription: {
-            badgeLabel: string;
-            planTitle: string;
-            minutesAvailable: string;
-            minutesAvailableRemaining: string;
-            minutesUsed: string;
-            planResetsOn: string;
-            planResetsHintAria: string;
-            changePlan: string;
-            minutePackMinutesLeft: string;
-            minutePackNeverExpires: string;
-            minutePackNeverExpiresHintAria: string;
-            tierNames: {
-                basic: string;
-                standard: string;
-                pro: string;
-            };
-        };
-        credits: {
-            badgeLabel: string;
-            title: string;
-            minutesAvailable: string;
-            neverExpires: string;
-            buyMinutes: string;
-        };
-        interval: {
-            monthly: string;
-            yearly: string;
-        };
     };
 }
 
@@ -246,15 +163,6 @@ export interface AuthModalDictionary extends AuthFormDictionary {
         signUp: string;
         hasAccount: string;
         logIn: string;
-    };
-    guestLimit: {
-        title: string;
-        comparison: {
-            guestLabel: string;
-            freeAccountLabel: string;
-            dailyLimitLine: string;
-            durationLimitLine: string;
-        };
     };
     benefits: {
         title: string;
@@ -326,6 +234,8 @@ export interface ToolsSidebarDictionary {
     items: {
         raindance: string;
         imageToVideo: string;
+        musicVideo: string;
+        videoExtend: string;
     };
     expand: string;
     collapse: string;
@@ -337,15 +247,10 @@ export interface WorkspaceNavDictionary {
     pricing: string;
     groups: {
         aiVideo: string;
-        allTools: string;
     };
     children: {
-        raindance: string;
-        imageToVideo: string;
-        danceVideo: string;
-        romanticClips: string;
-        coupleMoments: string;
-        musicClip: string;
+        aiHeadSwap: string;
+        aiBodySwap: string;
     };
     badges: {
         new: string;
@@ -412,15 +317,21 @@ export interface WorkspaceCreationsDictionary {
         all: string;
         raindance: string;
         imageToVideo: string;
+        musicVideo: string;
+        videoExtend: string;
     };
     featureLabels: {
         raindance: string;
         imageToVideo: string;
+        musicVideo: string;
+        videoExtend: string;
     };
     actions: {
         download: string;
         openRaindance: string;
         openImageToVideo: string;
+        openMusicVideo: string;
+        openVideoExtend: string;
     };
 }
 
@@ -579,6 +490,7 @@ export interface ToolsDictionary {
     workspace: {
         home: WorkspaceHomeDictionary;
         creations: WorkspaceCreationsDictionary;
+        studio: WorkspaceStudioDictionary;
         nav: WorkspaceNavDictionary;
         chrome: {
             header: WorkspaceChromeHeaderDictionary;
@@ -614,6 +526,47 @@ export interface ToolsDictionary {
     imageCropModal: ImageCropModalDictionary;
     taskCard: TaskCardDictionary;
     upgradeModal: UpgradeModalDictionary;
+}
+
+export interface WorkspaceStudioDictionary {
+    tabs: { templates: string; myTasks: string };
+    templates: { empty: string; videoAlt: string };
+    tasks: {
+        title: string;
+        empty: string;
+        signIn: string;
+        loadError: string;
+        retry: string;
+        loading: string;
+        loadingMore: string;
+        loadMore: string;
+        download: string;
+        featureFilter: string;
+        statusFilter: string;
+        allFeatures: string;
+        allStatuses: string;
+        processing: string;
+        completed: string;
+        failed: string;
+        otherFeature: string;
+    };
+    features: {
+        raindance: string;
+        imageToVideo: string;
+        musicVideo: string;
+        videoExtend: string;
+    };
+    statuses: {
+        validating: string;
+        submitting: string;
+        processing: string;
+        processingOutput: string;
+        assembling: string;
+        succeeded: string;
+        failed: string;
+        canceled: string;
+        unknown: string;
+    };
 }
 
 export interface FooterDictionary {
@@ -682,7 +635,6 @@ export interface ComponentMembershipSidebarDictionary {
     };
     nav: {
         overview: string;
-        transcriptions: string;
         credits: string;
         subscription: string;
         orders: string;
@@ -755,24 +707,6 @@ export interface ComponentDictionary {
     pricing: ComponentPricingDictionary;
 }
 
-export interface PageMarketingLandingDictionary {
-    metadata: {
-        title: string;
-        description: string;
-        og_image_alt: string;
-    };
-}
-
-export interface PageMarketingDictionary {
-    landing: PageMarketingLandingDictionary;
-    mp3ToSrt: PageMarketingLandingDictionary;
-    m4aToText: PageMarketingLandingDictionary;
-}
-
-export interface PageI18nDictionary {
-    marketing: PageMarketingDictionary;
-}
-
 export interface PageDictionary {
     title: string;
     subtitle: string;
@@ -781,467 +715,6 @@ export interface PageDictionary {
         inActiveDevelopment: string;
         comingSoon: string;
         underDevelopment: string;
-    };
-}
-
-export interface TranscriptionsPageDictionary extends PageDictionary {
-    status: {
-        queued: string;
-        preprocessing: string;
-        transcribing: string;
-        preparingFile: string;
-        preparingAudio: string;
-        startingTranscription: string;
-        transcribingRecording: string;
-        stillTranscribing: string;
-        succeeded: string;
-        failed: string;
-    };
-    sourceTypes: {
-        audio: string;
-        video: string;
-    };
-    summary: {
-        heading: string;
-        fileName: string;
-        sourceType: string;
-        duration: string;
-        language: string;
-        speakers: string;
-        createdAt: string;
-        progress: string;
-        statusMessage: string;
-        connection: string;
-    };
-    states: {
-        loading: string;
-        connecting: string;
-        connected: string;
-        reconnecting: string;
-        disconnected: string;
-    };
-    skeleton: {
-        loadingTranscript: string;
-    };
-    content: {
-        fullText: string;
-        segments: string;
-        segmentFallbackSpeaker: string;
-        unidentifiedSpeaker: string;
-        unknownValue: string;
-    };
-    empty: {
-        pendingTitle: string;
-        pendingDescription: string;
-        failedTitle: string;
-        failedDescription: string;
-        noSegments: string;
-    };
-    resultRecovery: {
-        description: string;
-        checkButton: string;
-        checkAgainButton: string;
-        checkingButton: string;
-        stillProcessing: string;
-    };
-    errors: {
-        loadFailed: string;
-        notFound: string;
-    };
-    actions: {
-        backHome: string;
-        retry: string;
-        copyText: string;
-    };
-    toolbar: {
-        rating: {
-            label: string;
-            dismissAria: string;
-            starAria: string;
-        };
-        actions: {
-            searchAria: string;
-            searchTooltip: string;
-            replaceAria: string;
-            replaceTooltip: string;
-            copyAria: string;
-            copyTooltip: string;
-            translateAria: string;
-            translateTooltip: string;
-            speakersAria: string;
-            speakersTooltip: string;
-            shareAria: string;
-            moreAria: string;
-            rename: string;
-            resizeSummaryAria: string;
-        };
-    };
-    translation: {
-        popoverAria: string;
-        title: string;
-        closeAria: string;
-        targetLanguageLabel: string;
-        languageSearchPlaceholder: string;
-        languageNoResults: string;
-        languageListAria: string;
-        startButton: string;
-        startButtonLoading: string;
-        retranslateButton: string;
-        retryButton: string;
-        outdatedLabel: string;
-        inProgressTitle: string;
-        progressBanner: {
-            titlePrefix: string;
-            description: string;
-            ariaLabel: string;
-        };
-        displayModeLabel: string;
-        displayModeAria: string;
-        displayModeOriginal: string;
-        displayModeTranslation: string;
-        toasts: {
-            startError: string;
-            loadError: string;
-            failed: string;
-        };
-    };
-    searchReplace: {
-        popoverAria: string;
-        closeAria: string;
-        tabs: {
-            search: string;
-            replace: string;
-        };
-        searchLabel: string;
-        searchPlaceholder: string;
-        replaceLabel: string;
-        replacePlaceholder: string;
-        matchCounter: string;
-        noResults: string;
-        prevMatchAria: string;
-        nextMatchAria: string;
-        replaceOne: string;
-        replaceAll: string;
-        toast: {
-            replaceOneSuccess: string;
-            replaceAllSuccess: string;
-            replaceFailed: string;
-            noMatches: string;
-        };
-    };
-    ratingFeedback: {
-        title: string;
-        improvePrompt: string;
-        placeholder: string;
-        charCount: string;
-        feedbackRequired: string;
-        submitError: string;
-        cancel: string;
-        send: string;
-        closeAria: string;
-        starDisplayAria: string;
-        submitSuccess: string;
-        thankYou: string;
-    };
-    exportDialog: {
-        triggerLabel: string;
-        title: string;
-        description: string;
-        formatSectionTitle: string;
-        optionsSectionTitle: string;
-        formats: {
-            txt: string;
-            docx: string;
-            pdf: string;
-            csv: string;
-            srt: string;
-            vtt: string;
-        };
-        subtitleLayout: {
-            sectionTitle: string;
-            sectionDescription: string;
-            maxCharsPerCueLabel: string;
-            maxDurationSecondsLabel: string;
-            maxCharsPerCueInvalid: string;
-            maxDurationSecondsInvalid: string;
-            editedTimingNotice: {
-                message: string;
-            };
-        };
-        showSpeakerNames: string;
-        showTimestamps: string;
-        exportButton: string;
-        closeAria: string;
-        formatAria: string;
-        exportPending: string;
-        exportingAria: string;
-        exportSuccess: string;
-        exportError: string;
-    };
-    toast: {
-        copySuccess: string;
-        copyError: string;
-    };
-    segmentEdit: {
-        actions: {
-            playAria: string;
-            playTooltip: string;
-            copyAria: string;
-            copyTooltip: string;
-            editAria: string;
-            editTooltip: string;
-            saveAria: string;
-            cancelAria: string;
-        };
-        toast: {
-            blockedWhileEditing: string;
-            switchAutoSave: string;
-            saveSuccess: string;
-            saveError: string;
-            copySuccess: string;
-            copyError: string;
-        };
-        speakerEdit: {
-            editAria: string;
-            editTooltip: string;
-        };
-    };
-    speakerEditDialog: {
-        title: string;
-        inputAria: string;
-        cancelButton: string;
-        applyButton: string;
-        applyToAllButton: string;
-        applyPending: string;
-        applyToAllPending: string;
-        savePending: string;
-        closeAria: string;
-        validationEmpty: string;
-        validationTooLong: string;
-        saveSuccessSingle: string;
-        saveSuccessAll: string;
-        saveSuccess: string;
-        saveError: string;
-    };
-    summaryPanel: {
-        tabs: {
-            summary: string;
-            mindmap: string;
-        };
-        template: {
-            off: string;
-            general: string;
-        };
-        actions: {
-            refreshAria: string;
-            copyAria: string;
-            regenerateTooltip: string;
-            copyTooltip: string;
-            refreshQueued: string;
-            copySuccess: string;
-            copyError: string;
-            updateError: string;
-        };
-        empty: {
-            title: string;
-            overview: string;
-            keyPoints: string;
-            takeaways: string;
-            generateCta: string;
-            generateDisabledTooltip: string;
-        };
-        content: {
-            overview: string;
-            keyPoints: string;
-            takeaways: string;
-        };
-        states: {
-            generating: string;
-            waitingForTranscript: string;
-            refreshing: string;
-            failedNotice: string;
-            failedTitle: string;
-            failedBody: string;
-            retryCta: string;
-        };
-        mock: {
-            overview: string;
-            keyPoint1Title: string;
-            keyPoint1Body: string;
-            keyPoint2Title: string;
-            keyPoint2Body: string;
-        };
-        mindmap: {
-            generating: string;
-            waitingForTranscript: string;
-            generateCta: string;
-            generateDisabledTooltip: string;
-            failedTitle: string;
-            failedBody: string;
-            retryCta: string;
-            diagramLabel: string;
-            viewportAria: string;
-            downloadError: string;
-            downloadPngSuccess: string;
-            downloadMarkdownSuccess: string;
-            downloadXmindSuccess: string;
-            fullscreenError: string;
-            toolbar: {
-                refreshAria: string;
-                downloadAria: string;
-                downloadPng: string;
-                downloadMarkdown: string;
-                downloadXmind: string;
-                zoomInAria: string;
-                zoomOutAria: string;
-                fitAria: string;
-                fullscreenAria: string;
-                exitFullscreenAria: string;
-            };
-        };
-    };
-    playback: {
-        playAria: string;
-        pauseAria: string;
-        skipBackAria: string;
-        skipForwardAria: string;
-        scrubAria: string;
-        volumeAria: string;
-        muteAria: string;
-        volumeSliderAria: string;
-        volumePopoverLabel: string;
-        speedAria: string;
-        truncationBanner: string;
-        truncationPreviewTitle: string;
-        truncationUnlockDescription: string;
-        truncationRemaining: string;
-        upgradeCta: string;
-    };
-    truncation: {
-        previewLine: string;
-        unlockLine: string;
-        remainingLine: string;
-    };
-    upgradePlanCard: {
-        limitReached: {
-            title: string;
-            description: string;
-            previewLine: string;
-            unlockLine: string;
-        };
-        upgrade: {
-            title: string;
-            description: string;
-        };
-        dialog: {
-            closeAria: string;
-        };
-        plan: {
-            badge: string;
-            title: string;
-            features: string[];
-        };
-        billing: {
-            groupAria: string;
-            yearlyLabel: string;
-            monthlyLabel: string;
-            cancelAnytime: string;
-        };
-        cta: {
-            processing: string;
-            viewAllPlans: string;
-            subscriptionReassurance: string;
-        };
-    };
-    mobileWorkspace: {
-        tabBarAria: string;
-        summaryProcessingAria: string;
-        mindMapProcessingAria: string;
-    };
-    shareGate: {
-        title: string;
-        description: string;
-        signUpButton: string;
-        cancelButton: string;
-        closeAria: string;
-    };
-    renameDialog: {
-        title: string;
-        inputAria: string;
-        cancelButton: string;
-        saveButton: string;
-        savePending: string;
-        closeAria: string;
-        validationEmpty: string;
-        validationTooLong: string;
-        saveSuccess: string;
-        saveError: string;
-    };
-    shareDialog: {
-        title: string;
-        description: string;
-        descriptionSecondary: string;
-        statusEnabled: string;
-        statusDisabled: string;
-        statusDisabledHint: string;
-        linkLabel: string;
-        linkPlaceholder: string;
-        enableButton: string;
-        enablePending: string;
-        disableButton: string;
-        copyButton: string;
-        copyCopiedButton: string;
-        revokePending: string;
-        closeAria: string;
-        toasts: {
-            loadError: string;
-            enableError: string;
-            revokeError: string;
-            copySuccess: string;
-            copyError: string;
-        };
-    };
-    sharedPage: {
-        metadataTitle: string;
-        metadataDescription: string;
-        badge: string;
-        unavailableTitle: string;
-        unavailableDescription: string;
-        titleFallback: string;
-        summaryTitle: string;
-        transcriptTitle: string;
-        audioTitle: string;
-        languageLabel: string;
-        languageOriginal: string;
-        languageLoading: string;
-        copyTranscript: string;
-        copySuccess: string;
-        copyError: string;
-        openAppCta: string;
-        backAria: string;
-        loadingTitle: string;
-        loadingDescription: string;
-    };
-    scrollJump: {
-        toTop: string;
-        toBottom: string;
-        toTopAria: string;
-        toBottomAria: string;
-    };
-    sidebar: {
-        plan: {
-            title: string;
-            guestBadge: string;
-            dailyLabel: string;
-            dailyValue: string;
-            upgradeCta: string;
-            signupCta: string;
-        };
-        actions: {
-            upload: string;
-            pasteLink: string;
-            saveTranscript: string;
-        };
     };
 }
 
@@ -2456,102 +1929,6 @@ export interface MembershipPageDictionary extends PageDictionary {
     plans: MembershipPlan[];
 }
 
-export interface DashboardPageDictionary extends PageDictionary {
-    uploadLoading: string;
-    transcriptionStarted: string;
-    upload: {
-        idle: {
-            dropzoneTitle: string;
-            browseButton: string;
-            formatsHint: string;
-        };
-        link: {
-            description: string;
-        };
-        actions: {
-            startTranscription: string;
-        };
-    };
-    list: {
-        title: string;
-        description: string;
-        viewAll: string;
-        loading: string;
-        error: string;
-        openCta: string;
-        columns: {
-            name: string;
-            duration: string;
-            created: string;
-            status: string;
-        };
-        actions: {
-            menuAria: string;
-            share: string;
-            export: string;
-            rename: string;
-            delete: string;
-        };
-        deleteDialog: {
-            title: string;
-            description: string;
-            confirmButton: string;
-            deleting: string;
-            cancelButton: string;
-            toasts: {
-                success: string;
-                error: string;
-            };
-        };
-        empty: {
-            title: string;
-            description: string;
-        };
-        status: {
-            processing: string;
-            queued: string;
-            preprocessing: string;
-            transcribing: string;
-            succeeded: string;
-            failed: string;
-        };
-        items: {
-            durationUnknown: string;
-            languageUnknown: string;
-            trimmed: string;
-            startedAt: string;
-            completedAt: string;
-            failedAt: string;
-        };
-    };
-    transcriptions: {
-        title: string;
-        description: string;
-        loading: string;
-        error: string;
-        search: {
-            placeholder: string;
-            submit: string;
-            clear: string;
-        };
-        empty: {
-            title: string;
-            description: string;
-            backToDashboard: string;
-        };
-        searchEmpty: {
-            title: string;
-            description: string;
-        };
-        pagination: {
-            previous: string;
-            next: string;
-            pageAria: string;
-            showing: string;
-        };
-    };
-}
-
 export interface OrderDetailsDictionary {
     title: string;
     subtitle: string;
@@ -2762,11 +2139,6 @@ export interface BlogsPageDictionary extends PageDictionary {
         description: string;
         button: string;
     };
-    mp3TranscriptionCta: {
-        title: string;
-        description: string;
-        button: string;
-    };
     podcastContentCta: {
         title: string;
         description: string;
@@ -2894,27 +2266,20 @@ export interface LinksPageDictionary extends PageDictionary {
 }
 
 export interface PagesDictionary {
-    features: FeaturesPageDictionary;
     pricing: PricingPageDictionary;
-    docs: DocsPageDictionary;
-    integrations: IntegrationsPageDictionary;
-    help: HelpPageDictionary;
     contact: ContactPageDictionary;
     status: StatusPageDictionary;
     privacy: PrivacyPageDictionary;
-    audioRecorderPrivacy: PrivacyPageDictionary;
     terms: TermsPageDictionary;
     cookies: CookiesPageDictionary;
     login: PageDictionary;
     signup: PageDictionary;
     redeem: RedeemPageDictionary;
-    dashboard: DashboardPageDictionary;
     profile: ProfilePageDictionary;
     membership: MembershipPageDictionary;
     orders: OrdersPageDictionary;
     payment: PaymentPageDictionary;
     checkoutResume: CheckoutResumePageDictionary;
-    transcriptions: TranscriptionsPageDictionary;
     blogs: BlogsPageDictionary;
     links: LinksPageDictionary;
     adminBlogs: AdminBlogsDictionary;
@@ -3057,181 +2422,6 @@ export interface TasksDictionary {
     };
 }
 
-export interface LandingDictionary {
-    hero: {
-        title: string;
-        descriptionHtml: string;
-        upload: {
-            idleTitle: string;
-            idleDescription: string;
-            selectedTitle: string;
-            selectedDescription: string;
-            supportHint: string;
-            tabs: {
-                upload: string;
-                link: string;
-            };
-            idle: {
-                dropzoneTitle: string;
-                or: string;
-                uploadButton: string;
-                formatsAudio: string;
-                formatsVideo: string;
-            };
-            selected: {
-                removeFileAria: string;
-                fileMetaSeparator: string;
-            };
-            settings: {
-                audioLanguage: {
-                    label: string;
-                    hint: string;
-                    searchPlaceholder: string;
-                    noResults: string;
-                    languages: Array<{
-                        id: string;
-                        label: string;
-                        nativeLabel: string;
-                    }>;
-                };
-                generateSubtitle: {
-                    label: string;
-                    tooltip: string;
-                };
-                speakerIdentification: {
-                    label: string;
-                    badge: string;
-                    tooltip: string;
-                };
-                aiSummary: {
-                    label: string;
-                    tooltip: string;
-                    options: {
-                        off: string;
-                        general: string;
-                    };
-                };
-                aiMindMap: {
-                    label: string;
-                    tooltip: string;
-                    options: {
-                        off: string;
-                        general: string;
-                    };
-                };
-            };
-            status: {
-                ready: string;
-                reading: string;
-            };
-            labels: {
-                fileName: string;
-                duration: string;
-                sourceType: string;
-            };
-            sourceTypes: {
-                audio: string;
-                video: string;
-            };
-                    actions: {
-                        selectFile: string;
-                        replaceFile: string;
-                        changeFile: string;
-                        start: string;
-                        starting: string;
-                        uploadingProgress: string;
-                        startingTranscription: string;
-                        transcribeForFree: string;
-                    };
-            link: {
-                description: string;
-                platformsLabel: string;
-                placeholder: string;
-                searchButton: string;
-                searchingButton: string;
-                previewThumbnailAlt: string;
-                errors: {
-                    resolveFailed: string;
-                };
-                platforms: {
-                    youtube: string;
-                    tiktok: string;
-                    instagram: string;
-                    facebook: string;
-                    x: string;
-                    manyOther: string;
-                };
-            };
-            footer: {
-                termsPrefix: string;
-                termsLink: string;
-                termsAnd: string;
-                privacyLink: string;
-            };
-            errors: {
-                unsupportedType: string;
-                audioTooLarge: string;
-                videoTooLarge: string;
-                fileTooLarge: string;
-                prepareFailed: string;
-                uploadFailed: string;
-                createFailed: string;
-            };
-        };
-    };
-    whyChooseUs: {
-        title: string;
-        subtitle: string;
-        items: FeatureItem[];
-    };
-    transcriptExample: {
-        title: string;
-        previewLabel: string;
-        ctaText: string;
-        intro: string[];
-        lines: TranscriptExampleLine[];
-        closing: string;
-    };
-    faq: {
-        title: string;
-        items: FAQItem[];
-    };
-    howToUse: {
-        title: string;
-        subtitle?: string;
-        ctaText?: string;
-        steps: Array<{
-            title: string;
-            description: string;
-        }>;
-    };
-    useCases: {
-        title: string;
-        descriptionHtml: string;
-        ctaText: string;
-        items: UseCaseShowcaseItem[];
-    };
-    finalCta: {
-        title: string;
-        subtitle: string;
-        button: string;
-    };
-    productCards: {
-        title: string;
-        items: {
-            mp3ToSrt: {
-                label: string;
-            };
-            m4aToText: {
-                label: string;
-            };
-        };
-    };
-}
-
-export type Mp3ToSrtLandingDictionary = Omit<LandingDictionary, "transcriptExample"> & {
-    srtExample: SrtExampleDictionary;
-};
 
 export interface ImageToVideoHomeDictionary {
     metadata: { title: string; description: string };
@@ -3284,12 +2474,47 @@ export interface ImageToVideoHomeDictionary {
 }
 
 export interface MarketingDictionary {
-    landing: LandingDictionary;
-    mp3ToSrt: Mp3ToSrtLandingDictionary;
-    m4aToText: LandingDictionary;
     saasHome: SaasHomeDictionary;
     raindanceHome: RaindanceHomeDictionary;
     imageToVideoHome: ImageToVideoHomeDictionary;
+    musicVideoHome: MusicVideoHomeDictionary;
+    videoExtendHome: VideoExtendHomeDictionary;
+}
+
+export interface VideoExtendHomeDictionary {
+    metadata: { title: string; description: string };
+    title: string;
+    description: string;
+    upload: { label: string; hint: string; remove: string; previewAlt: string; invalid: string; tooLarge: string; tooLong: string; unavailable: string };
+    model: { label: string; auto: string; bestFit: string };
+    duration: { label: string; option: string };
+    resolution: { label: string };
+    aspectRatio: { label: string };
+    prompt: { label: string; placeholder: string; hint: string };
+    advanced: {
+        title: string;
+        empty: string;
+        generateAudio: { label: string; description: string };
+        watermark: { label: string; description: string };
+    };
+    cta: { extend: string; uploading: string; submitting: string; credits: string; cost: string; creditsLabel: string };
+    status: { validating: string; generating: string; assembling: string; ready: string; failed: string };
+    result: { title: string; download: string; again: string; videoAlt: string };
+    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string };
+}
+
+export interface MusicVideoHomeDictionary {
+    metadata: { title: string; description: string };
+    title: string;
+    description: string;
+    upload: { label: string; hint: string; size: string; remove: string; fileTypes: string; tooLarge: string; tooLong: string; invalid: string; unavailable: string };
+    prompt: { label: string; placeholder: string; hint: string };
+    style: { label: string; options: { cinematic: string; abstract: string; performance: string; animated: string } };
+    aspectRatio: { label: string; options: { portrait: string; landscape: string; square: string } };
+    cta: { generate: string; credits: string; uploading: string; submitting: string; starting: string };
+    status: { analyzing: string; generating: string; preparing: string; succeeded: string; failed: string };
+    result: { title: string; download: string; regenerate: string; videoAlt: string };
+    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string };
 }
 
 export interface RaindanceHomeDictionary {
@@ -3553,9 +2778,6 @@ export interface AdminDictionary {
             users: {
                 label: string;
             };
-            transcriptions: {
-                label: string;
-            };
             orders: {
                 label: string;
             };
@@ -3738,7 +2960,6 @@ export interface AppDictionary {
     header: HeaderDictionary;
     footer: FooterDictionary;
     component: ComponentDictionary;
-    page: PageI18nDictionary;
     tools: ToolsDictionary;
     pages: PagesDictionary;
     tasks: TasksDictionary;
