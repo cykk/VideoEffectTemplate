@@ -1,10 +1,3 @@
-export type ModelPricing = {
-  durationSeconds: number
-  durationLabel: string
-  resolution?: string
-  baseCost: number
-}
-
 export type ModelVersion = {
   name: string
   slug: string
@@ -12,7 +5,6 @@ export type ModelVersion = {
   durations: string[]
   aspectRatios: string[]
   resolutions?: string[]
-  pricing: ModelPricing[]
 }
 
 export type ModelFamily = {

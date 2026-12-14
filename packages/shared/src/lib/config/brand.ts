@@ -8,7 +8,6 @@ const name = enDictionary.component.layout.header.brand.identity.primary_name;
 export const BRAND_CONFIG = {
     primaryName: name,
     wordmarkSuffix: enDictionary.component.layout.header.brand.identity.support_label,
-    legacyName: name,
     siteDomain: new URL(siteUrl).hostname,
     siteUrl,
     siteName: name,

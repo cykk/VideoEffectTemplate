@@ -38,16 +38,10 @@ export class CreemProvider implements IPaymentProvider {
     const products = this.getProductMapping(params.productType)
 
     // 对于充值包，根据用户等级选择对应的产品ID
-    let mappingKey = params.productId
-    let providerProductId = products[mappingKey]
-
-    if (!providerProductId && params.productType === 'one_time' && params.userPricingTier) {
-      const tierKey = `${params.productId}:${params.userPricingTier}`
-      providerProductId = products[tierKey]
-      if (providerProductId) {
-        mappingKey = tierKey
-      }
-    }
+    const mappingKey = params.productType === 'one_time' && params.userPricingTier
+      ? `${params.productId}:${params.userPricingTier}`
+      : params.productId
+    const providerProductId = products[mappingKey]
 
     if (!providerProductId) {
       throw new Error(`Creem product mapping not found for: ${mappingKey}`)

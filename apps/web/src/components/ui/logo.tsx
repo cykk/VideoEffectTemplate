@@ -16,7 +16,7 @@ interface BrandWordmarkProps {
   hideOnMobile?: boolean;
 }
 
-/** 进化版 Mark：左侧节奏音轨 → 右侧文本线，象征音频转文本（用于 favicon 等场景） */
+/** Reeloop mark built from two linked loops. */
 export function LogoMark(props: React.SVGProps<SVGSVGElement>) {
   return (
     <svg
@@ -28,10 +28,19 @@ export function LogoMark(props: React.SVGProps<SVGSVGElement>) {
       aria-hidden="true"
       {...props}
     >
-      <rect x="3" y="3" width="9" height="9" rx="2" fill="currentColor" />
-      <rect x="16" y="3" width="9" height="9" rx="2" fill="currentColor" opacity="0.6" />
-      <rect x="3" y="16" width="9" height="9" rx="2" fill="currentColor" opacity="0.6" />
-      <rect x="16" y="16" width="9" height="9" rx="2" fill="currentColor" />
+      <path
+        d="M17.9 9.2A7.1 7.1 0 0 0 5.5 8.1M5.5 8.1V4.8M5.5 8.1h3.4M10.1 18.8a7.1 7.1 0 0 0 12.4 1.1m0 0v3.3m0-3.3h-3.4"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M9.2 10.1h6.2a3.7 3.7 0 0 1 0 7.4H12a3.7 3.7 0 0 1 0-7.4"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

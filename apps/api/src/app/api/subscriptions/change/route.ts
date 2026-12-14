@@ -18,7 +18,7 @@ function respData<T>(data: T, status = 200) {
  *
  * 请求体：
  * {
- *   "new_plan_id": "tier2:monthly",
+ *   "new_plan_id": "tier5:monthly",
  *   "change_type": "upgrade" | "downgrade" // 可选，自动判断
  * }
  *

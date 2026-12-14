@@ -88,7 +88,7 @@ export function PricingSubscriptionGrid({
   const [selectedPeriod, setSelectedPeriod] = useState<PricingPeriod>(
     initialPeriod ?? "yearly"
   );
-  const [selectedPlanId, setSelectedPlanId] = useState<DisplayPlanId>("standard");
+  const [selectedPlanId, setSelectedPlanId] = useState<DisplayPlanId>("pro");
   const [loadingPlanId, setLoadingPlanId] = useState<DisplayPlanId | null>(null);
   const [pendingUpgradeProduct, setPendingUpgradeProduct] =
     useState<SubscriptionProduct | null>(null);
@@ -170,7 +170,7 @@ export function PricingSubscriptionGrid({
       return;
     }
 
-    if (selectedPlanId !== "basic" && selectedPlanId !== "standard") {
+    if (selectedPlanId !== "basic" && selectedPlanId !== "pro") {
       setSelectedPlanId("basic");
     }
   }, [isOneTimePeriod, selectedPlanId]);
@@ -338,7 +338,7 @@ export function PricingSubscriptionGrid({
         {visiblePlans.map((plan) => {
           const subscriptionCopy = dictionary.plans[plan.id];
           const oneTimeCopy =
-            plan.id === "basic" || plan.id === "standard"
+            plan.id === "basic" || plan.id === "pro"
               ? dictionary.oneTimePlans?.[plan.id]
               : null;
           const planCopy = isOneTimePeriod && oneTimeCopy ? oneTimeCopy : subscriptionCopy;

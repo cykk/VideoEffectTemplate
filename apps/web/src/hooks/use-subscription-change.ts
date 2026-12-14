@@ -53,7 +53,7 @@ function resolveSubscriptionChangeMessage(message?: string | null): string {
  * const { changePlan, cancelScheduledChange, isLoading, error } = useSubscriptionChange()
  *
  * // Change plan
- * const result = await changePlan('tier2:monthly')
+ * const result = await changePlan('tier5:monthly')
  * if (result.status === 'success') {
  *   if (result.change_type === 'upgrade') {
  *     // Upgrade successful, effective immediately

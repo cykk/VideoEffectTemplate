@@ -85,11 +85,9 @@ export interface PricingConfig {
 
 // 积分档位配置（与 config.ts 中活跃订阅计划一致）
 const TIER_CONFIGS = [
-  { tierId: 'tier1', credits: 800, badge: undefined },
-  { tierId: 'tier2', credits: 2000, badge: 'POPULAR' },
-  { tierId: 'tier3', credits: 6000, badge: undefined },
-  { tierId: 'tier7', credits: 10000, badge: 'PRO' },
-  { tierId: 'tier8', credits: 20000, badge: 'ULTIMATE' },
+  { tierId: 'tier4', credits: 300, badge: undefined },
+  { tierId: 'tier5', credits: 800, badge: 'POPULAR' },
+  { tierId: 'tier6', credits: 2000, badge: undefined },
 ] as const;
 
 /**
@@ -194,10 +192,38 @@ function generatePricingConfig(locale: Locale): PricingConfig {
   const currency = LOCALE_TO_CURRENCY[locale];
   const billingCycles = getLocalizedBillingCycles(locale);
   const tiers = generateCreditTiers();
-
-  // 为了兼容性，返回 tier2 和 tier3 作为两个计划
-  const tier2 = tiers.find((t) => t.id === 'tier2')!;
-  const tier3 = tiers.find((t) => t.id === 'tier3')!;
+  const planCopy = [
+    { tierId: 'tier4', id: 'basic', name: 'Basic', description: 'A simple plan for getting started with AI video creation.', popular: false },
+    { tierId: 'tier5', id: 'pro', name: 'Pro', description: 'More credits for regular AI video creation.', popular: true },
+    { tierId: 'tier6', id: 'ultra', name: 'Ultra', description: 'The largest credit allowance for frequent AI video creation.', popular: false },
+  ] as const;
+  const plans = planCopy.flatMap(({ tierId, id, name, description, popular }) => {
+    const tier = tiers.find((item) => item.id === tierId);
+    if (!tier) return [];
+    return [{
+      id,
+      name,
+      description,
+      features: tier.features,
+      limitations: [],
+      popular,
+      pricing: {
+        'one-time': { price: 0, currency, period: 'N/A' },
+        monthly: {
+          price: convertPrice(tier.monthlyPrice, currency),
+          currency,
+          period: '/month',
+        },
+        yearly: {
+          price: convertPrice(tier.yearlyMonthlyEquivalent, currency),
+          currency,
+          period: '/month',
+          originalPrice: convertPrice(tier.monthlyPrice, currency),
+          discount: tier.discount,
+        },
+      },
+    }];
+  });
 
   return {
     currency,
@@ -206,64 +232,7 @@ function generatePricingConfig(locale: Locale): PricingConfig {
       'monthly': billingCycles.monthly,
       'yearly': billingCycles.yearly,
     },
-    plans: [
-      // Pro Plan (6000 credits)
-      {
-        id: 'pro',
-        name: 'Pro',
-        description: 'Premium plan for power users',
-        features: tier3.features,
-        limitations: [],
-        popular: true,
-        pricing: {
-          'one-time': {
-            price: 0,
-            currency,
-            period: 'N/A'
-          },
-          'monthly': {
-            price: convertPrice(tier3.monthlyPrice, currency),
-            currency,
-            period: '/month'
-          },
-          'yearly': {
-            price: convertPrice(tier3.yearlyMonthlyEquivalent, currency),
-            currency,
-            period: '/month',
-            originalPrice: convertPrice(tier3.monthlyPrice, currency),
-            discount: tier3.discount
-          }
-        }
-      },
-      // Starter Plan (1000 credits)
-      {
-        id: 'starter',
-        name: 'Starter',
-        description: 'Perfect for individuals getting started',
-        features: tier2.features,
-        limitations: [],
-        popular: false,
-        pricing: {
-          'one-time': {
-            price: 0,
-            currency,
-            period: 'N/A'
-          },
-          'monthly': {
-            price: convertPrice(tier2.monthlyPrice, currency),
-            currency,
-            period: '/month'
-          },
-          'yearly': {
-            price: convertPrice(tier2.yearlyMonthlyEquivalent, currency),
-            currency,
-            period: '/month',
-            originalPrice: convertPrice(tier2.monthlyPrice, currency),
-            discount: tier2.discount
-          }
-        }
-      }
-    ]
+    plans,
   };
 }
 
@@ -402,11 +371,11 @@ export function getAllCreditTiers(locale: Locale = 'en'): CreditTier[] {
 }
 
 /**
- * 获取推荐的档位（第2档：2000积分）
+ * 获取推荐的档位（第2档：800积分）
  */
 export function getRecommendedTier(locale: Locale = 'en'): CreditTier {
   const config = getSliderPricingConfig(locale);
-  return config.tiers.find(t => t.credits === 2000) || config.tiers[1];
+  return config.tiers.find(t => t.credits === 800) || config.tiers[1];
 }
 
 /**

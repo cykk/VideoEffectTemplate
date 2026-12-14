@@ -7,13 +7,6 @@ import type { AiFeature } from './features'
  */
 type ConfiguredAiFeature = AiFeature & { enabled?: boolean }
 
-export type ImageToVideoModelPricing = {
-  durationSeconds: number
-  durationLabel: string
-  resolution?: string
-  baseCost: number
-}
-
 export type ImageToVideoModelVersion = {
   name: string
   slug: string
@@ -21,7 +14,6 @@ export type ImageToVideoModelVersion = {
   durations: string[]
   aspectRatios: string[]
   resolutions?: string[]
-  pricing: ImageToVideoModelPricing[]
 }
 
 export type ImageToVideoModelFamily = {
@@ -49,7 +41,6 @@ export const IMAGE_TO_VIDEO_MODELS: ImageToVideoModelFamily[] = [
       isActive: true,
       durations: ['5s'],
       aspectRatios: ['16:9', '9:16', '1:1'],
-      pricing: [{ durationSeconds: 5, durationLabel: '5s', baseCost: 50 }],
     }],
   },
   {
@@ -65,10 +56,6 @@ export const IMAGE_TO_VIDEO_MODELS: ImageToVideoModelFamily[] = [
       isActive: true,
       durations: ['5s', '10s'],
       aspectRatios: ['16:9', '9:16', '1:1'],
-      pricing: [
-        { durationSeconds: 5, durationLabel: '5s', baseCost: 67 },
-        { durationSeconds: 10, durationLabel: '10s', baseCost: 134 },
-      ],
     }],
   },
 ]

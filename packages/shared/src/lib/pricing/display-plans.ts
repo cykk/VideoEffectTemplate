@@ -9,40 +9,40 @@ import {
 import type { PricingPeriod } from "@markless/shared/src/lib/pricing/i18n-config";
 import enDictionary from "@markless/shared/src/i18n/locales/en.json";
 
-export type DisplayPlanId = "free" | "basic" | "standard" | "pro";
+export type DisplayPlanId = "free" | "basic" | "pro" | "ultra";
 
 export interface DisplayPlanTierMapping {
   id: DisplayPlanId;
-  tierId?: "tier1" | "tier2" | "tier3";
+  tierId?: "tier1" | "tier2" | "tier3" | "tier4" | "tier5" | "tier6";
   popular?: boolean;
 }
 
 export const DISPLAY_PLAN_TIERS: DisplayPlanTierMapping[] = [
   { id: "free" },
-  { id: "basic", tierId: "tier1" },
-  { id: "standard", tierId: "tier2", popular: true },
-  { id: "pro", tierId: "tier3" },
+  { id: "basic", tierId: "tier4" },
+  { id: "pro", tierId: "tier5", popular: true },
+  { id: "ultra", tierId: "tier6" },
 ];
 
 export const ONE_TIME_DISPLAY_TIERS: DisplayPlanTierMapping[] = [
-  { id: "basic", tierId: "tier1" },
-  { id: "standard", tierId: "tier2" },
+  { id: "basic", tierId: "tier4" },
+  { id: "pro", tierId: "tier5" },
 ];
 
 const DISPLAY_PLAN_RANK: Record<DisplayPlanId, number> = {
   free: 0,
   basic: 1,
-  standard: 2,
-  pro: 3,
+  pro: 2,
+  ultra: 3,
 };
 
 export function getDisplayPlanIdFromSubscriptionPlanId(
   planId: string | null | undefined
 ): DisplayPlanId {
   if (!planId) return "free";
-  if (planId.startsWith("tier1:")) return "basic";
-  if (planId.startsWith("tier2:")) return "standard";
-  if (planId.startsWith("tier3:")) return "pro";
+  if (planId.startsWith("tier4:")) return "basic";
+  if (planId.startsWith("tier5:")) return "pro";
+  if (planId.startsWith("tier6:")) return "ultra";
   return "free";
 }
 
@@ -54,8 +54,8 @@ export function isLowerDisplayPlan(
 }
 
 const ONE_TIME_PRODUCT_BY_TIER: Partial<Record<string, string>> = {
-  tier1: "credit_pack_800",
-  tier2: "credit_pack_2000",
+  tier4: "credit_pack_1000",
+  tier5: "credit_pack_2000",
 };
 
 export interface PricingDisplayValues {
@@ -126,7 +126,7 @@ export function getCheckoutProductId(
 }
 
 export function getRepresentativeAnnualDiscountPercent(): number {
-  const plans = getTierPlans("tier2");
+  const plans = getTierPlans("tier5");
   if (!plans) {
     return 40;
   }

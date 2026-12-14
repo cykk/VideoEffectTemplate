@@ -1,22 +1,6 @@
 /**
- * 产品配置 - 基于价格基准 $1 = 10积分 ($0.1/积分)
- * 定义所有订阅计划和积分充值包
- *
- * 定价策略（滑动式订阅 - 2025）：
- *
- * 订阅计划（3 个档位，每个档位有年付和月付两种方式）：
- * - 年付：年度总价，每月发放对应积分，性价比最高
- * - 月付：月度价格，每月发放对应积分，灵活但较贵
- *
- * 积分充值包（3种用户等级差异化定价）：
- * - Free用户：基准价或小幅折扣
- * - 月付订阅用户（monthly_subscriber）：中等价格
- * - 年付订阅用户（yearly_subscriber）：优惠价格，鼓励长期订阅
- *
- * 核心原则：
- * 1. 年付订阅成本 < 月付订阅 < 充值包（鼓励长期订阅）
- * 2. 订阅用户的充值包价格 < Free用户（订阅有额外价值）
- * 3. 高档位有更好的性价比（鼓励升级）
+ * Current offers mirror the selected Zeovid pricing structure.
+ * Legacy subscription products remain in the catalog for existing accounts.
  */
 
 import type { ProductType, SubscriptionInterval } from '@markless/shared/src/lib/payments'
@@ -87,192 +71,168 @@ const getFeatures = (creditsPerMonth: number): string[] => [
     fillCredits(catalogCopy.feature.monthlyCredits, creditsPerMonth),
 ]
 
-/** 订阅计划列表 - 3 个档位，每个档位有年付和月付 */
+/** Subscription prices and allowances are aligned with the current VideoEffectTemplate offer. */
 export const subscriptionPlans: SubscriptionProduct[] = [
-    // 第一档位：800积分/月 (Basic)
+    // Basic includes 300 credits each month.
     {
-        id: 'tier1:yearly',
+        id: 'tier4:yearly',
         type: 'subscription',
         tierName: 'Basic',
+        name: planName(300, 'year'),
+        description: planDescription(300, 'year'),
+        price: 144,
+        currency: 'USD',
+        interval: 'year',
+        creditsPerPeriod: 3600,
+        discountRate: 0.60,
+        features: getFeatures(300),
+        isActive: true,
+    },
+    {
+        id: 'tier4:monthly',
+        type: 'subscription',
+        tierName: 'Basic',
+        name: planName(300, 'month'),
+        description: planDescription(300, 'month'),
+        price: 15,
+        currency: 'USD',
+        interval: 'month',
+        creditsPerPeriod: 300,
+        discountRate: 0.50,
+        features: getFeatures(300),
+        isActive: true,
+    },
+
+    // Pro includes 800 credits each month.
+    {
+        id: 'tier5:yearly',
+        type: 'subscription',
+        tierName: 'Pro',
         name: planName(800, 'year'),
         description: planDescription(800, 'year'),
-        price: 60,
+        price: 278.4,
         currency: 'USD',
         interval: 'year',
         creditsPerPeriod: 9600,
-        discountRate: 0.10,
+        discountRate: 0.71,
         features: getFeatures(800),
         isActive: true,
     },
     {
-        id: 'tier1:monthly',
+        id: 'tier5:monthly',
         type: 'subscription',
-        tierName: 'Basic',
+        tierName: 'Pro',
         name: planName(800, 'month'),
         description: planDescription(800, 'month'),
-        price: 9,
+        price: 29,
         currency: 'USD',
         interval: 'month',
         creditsPerPeriod: 800,
-        discountRate: 0.18,
+        discountRate: 0.6375,
         features: getFeatures(800),
         isActive: true,
     },
 
-    // 第二档位：2000积分/月 (Standard)
+    // Ultra includes 2,000 credits each month.
     {
-        id: 'tier2:yearly',
+        id: 'tier6:yearly',
         type: 'subscription',
-        tierName: 'Standard',
+        tierName: 'Ultra',
         name: planName(2000, 'year'),
         description: planDescription(2000, 'year'),
-        price: 120,
+        price: 566.4,
         currency: 'USD',
         interval: 'year',
         creditsPerPeriod: 24000,
-        discountRate: 0.10,
+        discountRate: 0.764,
         features: getFeatures(2000),
         isActive: true,
     },
     {
-        id: 'tier2:monthly',
+        id: 'tier6:monthly',
         type: 'subscription',
-        tierName: 'Standard',
+        tierName: 'Ultra',
         name: planName(2000, 'month'),
         description: planDescription(2000, 'month'),
-        price: 18,
+        price: 59,
         currency: 'USD',
         interval: 'month',
         creditsPerPeriod: 2000,
-        discountRate: 0.09,
+        discountRate: 0.705,
         features: getFeatures(2000),
         isActive: true,
     },
-
-    // 第三档位：6000积分/月 (Pro)
-    {
-        id: 'tier3:yearly',
-        type: 'subscription',
-        tierName: 'Pro',
-        name: planName(6000, 'year'),
-        description: planDescription(6000, 'year'),
-        price: 240,
-        currency: 'USD',
-        interval: 'year',
-        creditsPerPeriod: 72000,
-        discountRate: 0.10,
-        features: getFeatures(6000),
-        isActive: true,
-    },
-    {
-        id: 'tier3:monthly',
-        type: 'subscription',
-        tierName: 'Pro',
-        name: planName(6000, 'month'),
-        description: planDescription(6000, 'month'),
-        price: 36,
-        currency: 'USD',
-        interval: 'month',
-        creditsPerPeriod: 6000,
-        discountRate: 0.06,
-        features: getFeatures(6000),
-        isActive: true,
-    },
-
-    // 第七档位：10000积分/月 (暂时禁用 - 未在 Creem 中配置)
-    {
-        id: 'tier7:yearly',
-        type: 'subscription',
-        tierName: 'Enterprise',
-        name: planName(10000, 'year'),
-        description: planDescription(10000, 'year'),
-        price: 1992, // $166 * 12
-        currency: 'USD',
-        interval: 'year',
-        creditsPerPeriod: 120000, // 10000 * 12
-        discountRate: 0.834,
-        features: getFeatures(10000),
-        isActive: false, // 暂时禁用
-    },
-    {
-        id: 'tier7:monthly',
-        type: 'subscription',
-        tierName: 'Enterprise',
-        name: planName(10000, 'month'),
-        description: planDescription(10000, 'month'),
-        price: 216,
-        currency: 'USD',
-        interval: 'month',
-        creditsPerPeriod: 10000,
-        discountRate: 0.784,
-        features: getFeatures(10000),
-        isActive: false, // 暂时禁用
-    },
-
-    // 第八档位：20000积分/月 (暂时禁用 - 未在 Creem 中配置)
-    {
-        id: 'tier8:yearly',
-        type: 'subscription',
-        tierName: 'Ultimate',
-        name: planName(20000, 'year'),
-        description: planDescription(20000, 'year'),
-        price: 3552, // $296 * 12
-        currency: 'USD',
-        interval: 'year',
-        creditsPerPeriod: 240000, // 20000 * 12
-        discountRate: 0.852,
-        features: getFeatures(20000),
-        isActive: false, // 暂时禁用
-    },
-    {
-        id: 'tier8:monthly',
-        type: 'subscription',
-        tierName: 'Ultimate',
-        name: planName(20000, 'month'),
-        description: planDescription(20000, 'month'),
-        price: 385,
-        currency: 'USD',
-        interval: 'month',
-        creditsPerPeriod: 20000,
-        discountRate: 0.8075,
-        features: getFeatures(20000),
-        isActive: false, // 暂时禁用
-    },
 ]
 
-/** 积分充值包列表（一次性购买） */
+/** Credit pack prices follow Zeovid. Activate after this account's tiered Creem SKUs are mapped. */
 export const creditPackages: CreditPackage[] = [
     {
-        id: 'credit_pack_800',
+        id: 'credit_pack_1000',
         type: 'one_time',
-        name: packName(800),
-        description: packDescription(800),
-        price: 15,
+        name: packName(1000),
+        description: packDescription(1000),
+        price: 100,
         currency: 'USD',
-        credits: 800,
+        credits: 1000,
         bonusCredits: 0,
         pricing: {
-            free: 15,
-            monthly_subscriber: 15,
-            yearly_subscriber: 15,
+            free: 100,
+            monthly_subscriber: 38,
+            yearly_subscriber: 34,
         },
-        isActive: true,
+        isActive: false,
     },
     {
         id: 'credit_pack_2000',
         type: 'one_time',
         name: packName(2000),
         description: packDescription(2000),
-        price: 30,
+        price: 180,
         currency: 'USD',
         credits: 2000,
         bonusCredits: 0,
         pricing: {
-            free: 30,
-            monthly_subscriber: 30,
-            yearly_subscriber: 30,
+            free: 180,
+            monthly_subscriber: 74,
+            yearly_subscriber: 57,
         },
-        isActive: true,
+        isActive: false,
+    },
+    {
+        id: 'credit_pack_5000',
+        type: 'one_time',
+        name: packName(5000),
+        description: packDescription(5000),
+        price: 400,
+        currency: 'USD',
+        credits: 5000,
+        bonusCredits: 0,
+        pricing: { free: 400, monthly_subscriber: 162, yearly_subscriber: 125 },
+        isActive: false,
+    },
+    {
+        id: 'credit_pack_10000',
+        type: 'one_time',
+        name: packName(10000),
+        description: packDescription(10000),
+        price: 700,
+        currency: 'USD',
+        credits: 10000,
+        bonusCredits: 0,
+        pricing: { free: 700, monthly_subscriber: 260, yearly_subscriber: 200 },
+        isActive: false,
+    },
+    {
+        id: 'credit_pack_20000',
+        type: 'one_time',
+        name: packName(20000),
+        description: packDescription(20000),
+        price: 1300,
+        currency: 'USD',
+        credits: 20000,
+        bonusCredits: 0,
+        pricing: { free: 1300, monthly_subscriber: 462, yearly_subscriber: 355 },
+        isActive: false,
     },
 ]
 

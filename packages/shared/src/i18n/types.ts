@@ -1146,15 +1146,15 @@ export interface PricingSubscriptionGridDictionary {
     };
     oneTimePlans: {
         basic: PricingOneTimePlanCopy;
-        standard: PricingOneTimePlanCopy;
+        pro: PricingOneTimePlanCopy;
     };
     plans: {
         free: PricingSubscriptionPlanCopy & {
             currentPlan: string;
         };
         basic: PricingSubscriptionPlanCopy;
-        standard: PricingSubscriptionPlanCopy;
         pro: PricingSubscriptionPlanCopy;
+        ultra: PricingSubscriptionPlanCopy;
     };
 }
 
@@ -2482,7 +2482,7 @@ export interface MarketingDictionary {
 }
 
 export interface VideoExtendHomeDictionary {
-    metadata: { title: string; description: string };
+    metadata: { title: string; description: string; openGraph: { description: string } };
     title: string;
     description: string;
     upload: { label: string; hint: string; remove: string; previewAlt: string; invalid: string; tooLarge: string; tooLong: string; unavailable: string };
@@ -2760,7 +2760,7 @@ export interface AppNamespaceDictionary {
     payments: {
         history: { label: { receipt: string; charged: string; tax: string; refunded: string; unconfirmed: string } };
         checkout: { error: { unavailable: string; provider: string; existingSubscription: string } };
-        subscription: { plan: { tier1_monthly: string; tier1_yearly: string; tier2_monthly: string; tier2_yearly: string; tier3_monthly: string; tier3_yearly: string }; error: { resume: string; plan: string; change: string }; action: { portal: string; confirm: string; change: string; cancelChange: string; cancelWarning: string } };
+        subscription: { plan: { tier4_monthly: string; tier4_yearly: string; tier5_monthly: string; tier5_yearly: string; tier6_monthly: string; tier6_yearly: string }; error: { resume: string; plan: string; change: string }; action: { portal: string; confirm: string; change: string; cancelChange: string; cancelWarning: string } };
         status: { message: { pending: string; review: string; failed: string; confirmed: string; scheduled: string } };
     };
     email: AppEmailDictionary;

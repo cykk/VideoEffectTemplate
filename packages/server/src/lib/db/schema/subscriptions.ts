@@ -13,7 +13,7 @@ export const userSubscriptions = pgTable("user_subscriptions", {
     .references(() => users.id, { onDelete: "cascade" }), // 关联用户ID
   
   // 订阅计划信息
-  planId: text("plan_id").notNull(), // 套餐标识ID (例如: "pro:monthly", "tier2:yearly")
+  planId: text("plan_id").notNull(), // Subscription product ID, such as "tier5:yearly"
   planName: text("plan_name").notNull(), // 套餐显示名称
   
   // 订阅状态

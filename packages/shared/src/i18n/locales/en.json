@@ -112,7 +112,7 @@
     "privacyPolicy": "Privacy Policy",
     "termsOfService": "Terms of Service",
     "links": "Partners",
-    "copyright": "© {year} SaaS Starter. All rights reserved.",
+    "copyright": "Copyright {year} Reeloop. All rights reserved.",
     "madeWithLove": "Made with love",
     "tools": "Tools",
     "product": "Product",
@@ -145,7 +145,8 @@
         "videoExtend": "AI Video Extender"
       },
       "expand": "Expand sidebar",
-      "collapse": "Collapse sidebar"
+      "collapse": "Collapse sidebar",
+      "brandName": "Reeloop"
     },
     "workspace": {
       "home": {
@@ -381,7 +382,7 @@
           "viewAll": "View more in My Creations",
           "loadingMore": "Loading more...",
           "card": {
-            "brandName": "SaaS Starter",
+            "brandName": "Reeloop",
             "toolName": "Image to Video",
             "elapsed": "({seconds}s)",
             "generating": "Generating",
@@ -464,7 +465,7 @@
         "deleteSuccess": "Deleted successfully",
         "deleteError": "Couldn't delete. Please try again"
       },
-      "brandName": "SaaS Starter"
+      "brandName": "Reeloop"
     },
     "authModal": {
       "signin": {
@@ -691,7 +692,7 @@
         },
         "title": "Upgrade your plan",
         "yearly": {
-          "badge": "56% OFF",
+          "badge": "20% OFF",
           "title": "Yearly",
           "perMonth": "/mo",
           "perMonthSlash": "/mo",
@@ -782,7 +783,7 @@
         },
         "betterValue": {
           "title": "Want Even Better Value?",
-          "description": "Subscribe to our Lite or Pro plans to get recurring credits every month at the lowest prices, plus enjoy additional member-only discounts when buying extra credits!",
+          "description": "Subscribers receive lower prices on one-time credit packs.",
           "lite": "Lite",
           "pro": "Pro",
           "planTemplate": "{name}: {credits} credits/month at ${price}/mo ({discount}% off)",
@@ -801,7 +802,7 @@
         "creditPacks": {
           "badge": "Flexible Options",
           "title": "One-Time Credit Packs",
-          "description": "Buy credits as you need. Credits never expire.",
+          "description": "Choose a one-time credit pack. Purchased credits do not expire.",
           "viewMore": "View {count} more packages"
         },
         "subscriptionPromo": {
@@ -812,7 +813,7 @@
       },
       "pricingWithSlider": {
         "yearlyPlan": {
-          "badge": "56% OFF",
+          "badge": "20% OFF",
           "title": "Yearly Plan",
           "perMonth": "/month",
           "creditsPerMonth": "{credits} credits per month, {total} total per year",
@@ -877,7 +878,7 @@
       "simpleFaq": {
         "contact": {
           "prefix": "Still have questions? ",
-          "email": "support@mp3totext.io"
+          "email": "Contact support"
         }
       },
       "planTypeToggle": {
@@ -902,7 +903,7 @@
         },
         "oneTimePayment": {
           "title": "One-Time Payment",
-          "description": "Credits never expire. No subscription required.",
+          "description": "Purchased credits do not expire. Choose a pack that fits your usage.",
           "closeAriaLabel": "Close purchase dialog",
           "processing": "Processing...",
           "buyNow": "BUY NOW",
@@ -941,21 +942,21 @@
         },
         "oneTimePlans": {
           "basic": {
-            "name": "800 credits",
+            "name": "1,000 credits",
             "description": "A flexible one-time credit balance.",
             "cta": "Buy now",
             "features": [
-              "800 credits added to your account",
+              "1,000 credits added to your account",
               "Purchased credits do not expire",
               "Use credits for enabled AI jobs"
             ]
           },
-          "standard": {
-            "name": "2000 credits",
-            "description": "Best value for flexible one-time usage.",
+          "pro": {
+            "name": "2,000 credits",
+            "description": "A popular one-time credit pack.",
             "cta": "Buy now",
             "features": [
-              "2000 credits added to your account",
+              "2,000 credits added to your account",
               "Purchased credits do not expire",
               "Use credits for enabled AI jobs"
             ]
@@ -975,7 +976,17 @@
           },
           "basic": {
             "name": "Basic",
-            "description": "Perfect for regular users and daily tasks.",
+            "description": "A simple plan for getting started with AI video creation.",
+            "cta": "Subscribe now",
+            "features": [
+              "300 credits each month",
+              "Use credits for enabled AI jobs",
+              "View your balance and job history"
+            ]
+          },
+          "pro": {
+            "name": "Pro",
+            "description": "More credits for regular AI video creation.",
             "cta": "Subscribe now",
             "features": [
               "800 credits each month",
@@ -983,22 +994,12 @@
               "View your balance and job history"
             ]
           },
-          "standard": {
-            "name": "Standard",
-            "description": "The best balance for growing needs.",
+          "ultra": {
+            "name": "Ultra",
+            "description": "The largest credit allowance for frequent AI video creation.",
             "cta": "Subscribe now",
             "features": [
-              "2000 credits each month",
-              "Use credits for enabled AI jobs",
-              "View your balance and job history"
-            ]
-          },
-          "pro": {
-            "name": "Pro",
-            "description": "Ideal for high-volume users and teams.",
-            "cta": "Subscribe now",
-            "features": [
-              "6000 credits each month",
+              "2,000 credits each month",
               "Use credits for enabled AI jobs",
               "View your balance and job history"
             ]
@@ -1038,13 +1039,13 @@
           "title": "Email Support",
           "description": "For account questions, billing issues, or technical help 鈥?our support team is ready to assist.",
           "action": "Send Email",
-          "href": "mailto:support@mp3totext.io"
+          "href": ""
         }
       ],
       "team": [
         {
           "name": "General Support",
-          "email": "support@mp3totext.io",
+          "email": "Support contact to be announced",
           "description": "Account, billing, and technical questions"
         }
       ],
@@ -1756,7 +1757,7 @@
       "contact": {
         "title": "Contact Us",
         "content": "If you have any questions about this Cookie Policy or need more information, please contact us at:",
-        "email": "Email: support@mp3totext.io"
+        "email": "Support contact to be announced"
       },
       "consent": {
         "content": "By continuing to use our website, you consent to our use of cookies in accordance with this Cookie Policy."
@@ -1764,7 +1765,7 @@
     },
     "links": {
       "title": "Partners",
-      "subtitle": "Find MP3ToText on AI tool directories and listing platforms.",
+      "subtitle": "Find Reeloop on AI tool directories and listing platforms.",
       "description": "Partners",
       "badgesHeading": "Directory badges",
       "badgesAriaLabel": "Third-party directory badges",
@@ -1772,7 +1773,7 @@
       "partnerLinksAriaLabel": "Partner website links",
       "badgeItems": {},
       "partnerLinkItems": {},
-      "notice": "These badges link to external platforms where MP3ToText.io is listed. MP3ToText is not affiliated with these platforms beyond directory listings."
+      "notice": "These badges link to third-party directory listings for Reeloop. Reeloop is not affiliated with these platforms beyond directory listings."
     },
     "login": {
       "title": "Sign In",
@@ -1891,7 +1892,7 @@
           "history": {
             "title": "Transaction History",
             "empty": "No credit history yet",
-            "hint": "Buy credits or subscribe to see records here",
+            "hint": "Buy a credit pack or subscribe to see records here",
             "descriptions": {
               "taskFailedRefunded": "Task failed - credits refunded",
               "subscriptionCreditsExpired": "Subscription credits expired",
@@ -2054,7 +2055,7 @@
             "title": "Need to change your plan?",
             "description": "You can manage your subscription here. For a lower plan or a switch from yearly to monthly billing, contact support for help.",
             "contactPrefix": "Need help? Email us at",
-            "contactLink": "support@mp3totext.io"
+            "contactLink": "Contact support"
           }
         }
       },
@@ -2406,7 +2407,7 @@
         "included": "Included",
         "total": "Total:",
         "thankYou": "Thank you for your business!",
-        "supportText": "If you have any questions about this invoice, please contact MP3 to Text support at support@mp3totext.io",
+        "supportText": "If you have questions about this invoice, contact Reeloop support.",
         "generatedOn": "Generated on",
         "downloadTitle": "Download Invoice",
         "generationFailed": "Failed to generate invoice. Please try again.",
@@ -2440,14 +2441,14 @@
       "relatedPosts": "Related articles",
       "tagsLabel": "Tags",
       "cta": {
-        "title": "Ready to create your audio?",
+        "title": "Ready to create your next AI video?",
         "description": "Browse practical guides and ideas for creating AI videos.",
         "button": "start creating free"
       },
       "podcastContentCta": {
-        "title": "Turn Your Podcast Recording into Useful Content",
-        "description": "Upload your MP3 to find key ideas, pull quotes, and create clear notes from the conversation.",
-        "button": "Upload Your Podcast"
+        "title": "Turn Your Ideas into AI Video",
+        "description": "Explore creative workflows and practical tips for making engaging AI videos.",
+        "button": "Explore AI video tools"
       }
     },
     "adminBlogs": {
@@ -2535,7 +2536,7 @@
     "deleting": "Deleting...",
     "cancel": "Cancel",
     "taskCard": {
-      "brandName": "MP3 to Text",
+      "brandName": "Reeloop",
       "elapsedTime": "({seconds}s)",
       "delete": "Delete",
       "reprompt": "Reprompt",
@@ -2865,8 +2866,11 @@
     },
     "videoExtendHome": {
       "metadata": {
-        "title": "AI Video Extender | Extend a Video with AI",
-        "description": "Upload a video and extend it with AI. Choose a model and supported duration, then download your continued clip."
+        "title": "AI Video Extender | Extend a Video with Reeloop",
+        "description": "Upload a video and extend it with AI using Reeloop. Choose a model and duration, then download your extended clip.",
+        "openGraph": {
+          "description": "Create, extend, and transform videos with AI."
+        }
       },
       "title": "Extend your video with AI",
       "description": "Continue a clip beyond its original ending. Choose an extension model and duration, then guide what happens next with an optional prompt.",
@@ -3132,19 +3136,19 @@
         },
         "brand": {
           "identity": {
-            "primary_name": "SaaS Starter",
+            "primary_name": "Reeloop",
             "support_label": "",
-            "home_aria_label": "SaaS Starter home"
+            "home_aria_label": "Reeloop home"
           }
         }
       },
       "footer": {
-        "brand_name": "MP3ToText",
+        "brand_name": "Reeloop",
         "brand": {
           "identity": {
-            "primary_name": "SaaS Starter",
+            "primary_name": "Reeloop",
             "support_label": "",
-            "home_aria_label": "SaaS Starter home"
+            "home_aria_label": "Reeloop home"
           },
           "discovery": {
             "site_hint": ""
@@ -3243,8 +3247,8 @@
   "admin": {
     "sidebar": {
       "title": "Admin",
-      "subtitle": "MP3 to Text Admin",
-      "copyright": "© {year} MP3ToText Admin",
+      "subtitle": "Reeloop Admin",
+      "copyright": "Copyright {year} Reeloop Admin",
       "nav": {
         "overview": {
           "label": "Overview"
@@ -3592,11 +3596,11 @@
     "email": {
       "common": {
         "header": {
-          "logo": "MP3 to Text",
+          "logo": "Reeloop",
           "subheader": "Your account and billing workspace"
         },
         "footer": {
-          "rightsReserved": "© {year} SaaS Starter. All rights reserved.",
+          "rightsReserved": "© {year} Reeloop. All rights reserved.",
           "termsOfService": "Terms of Service",
           "privacyPolicy": "Privacy Policy",
           "helpPrefix": "Need help?",
@@ -3604,19 +3608,19 @@
         }
       },
       "magicLink": {
-        "subject": "Sign in to MP3 to Text",
-        "preview": "Sign in to MP3 to Text",
+        "subject": "Sign in to Reeloop",
+        "preview": "Sign in to Reeloop",
         "title": "Welcome back",
         "greeting": "Hi there,",
-        "requestPrefix": "We received a request to sign in to your MP3 to Text account (",
+        "requestPrefix": "We received a request to sign in to your Reeloop account (",
         "requestSuffix": "). Click the button below to finish logging in:",
-        "button": "Sign in to MP3 to Text",
+        "button": "Sign in to Reeloop",
         "copyLink": "Or copy this link to your browser:",
         "warningPrefix": "For your security, this link is valid for",
         "warningDuration": "15 minutes",
         "warningSuffix": ".",
         "ignoreNotice": "If you didn't request this email, you can safely ignore it.",
-        "senderName": "MP3 to Text Support"
+        "senderName": "Reeloop Support"
       }
     },
     "payments": {
@@ -3641,12 +3645,12 @@
           "cancelWarning": "Canceling a confirmed plan change does not restore automatic renewal of your previous plan."
         },
         "plan": {
-          "tier1_monthly": "Basic (monthly)",
-          "tier1_yearly": "Basic (yearly)",
-          "tier2_monthly": "Standard (monthly)",
-          "tier2_yearly": "Standard (yearly)",
-          "tier3_monthly": "Pro (monthly)",
-          "tier3_yearly": "Pro (yearly)"
+          "tier4_monthly": "Basic ($15 monthly)",
+          "tier4_yearly": "Basic ($144 yearly)",
+          "tier5_monthly": "Pro ($29 monthly)",
+          "tier5_yearly": "Pro ($278.40 yearly)",
+          "tier6_monthly": "Ultra ($59 monthly)",
+          "tier6_yearly": "Ultra ($566.40 yearly)"
         }
       },
       "status": {

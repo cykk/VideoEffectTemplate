@@ -16,7 +16,8 @@ export function getWaffoSettings() {
 export function getWaffoProduct(productId: string, type: 'one_time' | 'subscription', tier?: string) {
   const raw = getEnv(type === 'subscription' ? 'WAFFO_SUBSCRIPTIONS' : 'WAFFO_PACKS', '{}')
   const mapping = JSON.parse(raw || '{}') as Record<string, string>
-  const id = mapping[`${productId}:${tier}`] || mapping[productId]
+  const mappingKey = type === 'one_time' && tier ? `${productId}:${tier}` : productId
+  const id = mapping[mappingKey]
   if (typeof id !== 'string' || !/^PROD_[A-Za-z0-9]+$/.test(id)) throw new Error('app.payments.checkout.error.unavailable')
   return id
 }
