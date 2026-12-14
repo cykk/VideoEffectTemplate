@@ -33,6 +33,8 @@ export type AiFeatureVariant = {
   pricingRules?: AiPricingRule[]
   optionValues?: AiOptionValues
   extension?: VideoExtensionModelConfig
+  videoField?: string
+  videoInputFormat?: AiVideoInputFormat
 }
 
 export type AiFeature = {
@@ -59,6 +61,8 @@ export type ResolvedAiFeatureRun = {
   params: Record<string, string | number | boolean>
   extension?: VideoExtensionModelConfig
   modelName?: string
+  videoField?: string
+  videoInputFormat?: AiVideoInputFormat
 }
 
 const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/
@@ -150,7 +154,7 @@ function parseVideoExtensionConfig(raw: unknown): VideoExtensionModelConfig | un
     const option = rawOption as Record<string, unknown>
     if (!Number.isSafeInteger(option.seconds) || Number(option.seconds) < 1) return undefined
     if (!Number.isSafeInteger(option.credits) || Number(option.credits) < 1) return undefined
-    if (!Array.isArray(option.resolutions) || !option.resolutions.every((item) => typeof item === 'string' && /^[0-9]{3,4}p$/.test(item))) return undefined
+    if (!Array.isArray(option.resolutions) || !option.resolutions.every((item) => typeof item === 'string' && /^([0-9]{3,4}p|4k)$/.test(item))) return undefined
     if (!Array.isArray(option.aspectRatios) || !option.aspectRatios.every((item) => typeof item === 'string' && /^(\d{1,2}:\d{1,2}|adaptive)$/.test(item))) return undefined
     options.push({
       seconds: Number(option.seconds),
@@ -199,6 +203,8 @@ function parseVariants(
       pricingRules,
       optionValues,
       extension,
+      videoField: typeof variant.videoField === 'string' && FIELD_NAME.test(variant.videoField) ? variant.videoField : undefined,
+      videoInputFormat: variant.videoInputFormat === 'url_array' ? 'url_array' : variant.videoInputFormat === 'url' ? 'url' : undefined,
     }
   }
   return Object.keys(variants).length ? variants : undefined
@@ -214,9 +220,11 @@ export function resolveAiFeatureRun(feature: AiFeature, variantSlug?: string): R
       params: { ...feature.params, ...(variant.params ?? {}) },
       extension: variant.extension,
       modelName: variant.name,
+      videoField: variant.videoField ?? feature.videoField,
+      videoInputFormat: variant.videoInputFormat ?? feature.videoInputFormat,
     }
   }
-  return { version: feature.version, credits: feature.credits, params: { ...feature.params } }
+  return { version: feature.version, credits: feature.credits, params: { ...feature.params }, videoField: feature.videoField, videoInputFormat: feature.videoInputFormat }
 }
 
 export function listAiFeaturePricing(feature: AiFeature, variantSlug?: string) {

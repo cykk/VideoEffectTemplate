@@ -187,7 +187,7 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
           </button>
           <button type="button" role="tab" aria-selected={tab === "tasks"} onClick={() => setTab("tasks")}
             className={tab === "tasks" ? "rounded-lg border border-indigo-400 bg-indigo-950/30 px-3 py-1.5 text-sm font-medium text-indigo-200" : "rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"}>
-            {dictionary.tabs.myTasks}
+            {dictionary.tabs.myCreations}
           </button>
         </div>
       </div>

@@ -29,7 +29,7 @@ function applyCorsHeaders(response: NextResponse, origin: string): void {
   response.headers.set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
   response.headers.set(
     "Access-Control-Allow-Headers",
-    "Content-Type, Authorization, X-Requested-With"
+    "Content-Type, Authorization, X-Requested-With, X-Video-Model, X-Upload-Size"
   );
   response.headers.append("Vary", "Origin");
 }

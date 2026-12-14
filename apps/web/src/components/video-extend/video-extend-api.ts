@@ -14,6 +14,7 @@ export type VideoExtensionOption = {
 export type VideoExtensionModel = {
   slug: string
   name: string
+  logo?: string | null
   version: string
   sourceMaxDurationSeconds: number
   sourceMaxBytes: number
@@ -39,28 +40,62 @@ export async function fetchVideoExtensionModels(): Promise<VideoExtensionModel[]
   return payload.models as VideoExtensionModel[]
 }
 
-export async function uploadVideoForExtension(file: File, model: VideoExtensionModel): Promise<string> {
-  const response = await apiFetch('/api/ai/video-extend/uploads', {
-    method: 'POST',
-    headers: {
-      'Content-Type': file.type,
-      'X-Video-Model': model.slug,
-      'X-Upload-Size': String(file.size),
-    },
-    body: file,
+export function uploadVideoForExtension(
+  file: File,
+  model: VideoExtensionModel,
+  options: { signal?: AbortSignal; onProgress?: (percent: number) => void } = {},
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const request = new XMLHttpRequest()
+    const abortRequest = () => request.abort()
+    request.open('POST', buildClientApiUrl('/api/ai/video-extend/uploads'))
+    request.withCredentials = true
+    request.setRequestHeader('Content-Type', file.type)
+    request.setRequestHeader('X-Video-Model', model.slug)
+    request.setRequestHeader('X-Upload-Size', String(file.size))
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        options.onProgress?.(Math.min(100, Math.round((event.loaded / event.total) * 100)))
+      }
+    }
+    request.onload = () => {
+      let payload: { token?: unknown; error?: string } | null = null
+      try {
+        payload = JSON.parse(request.responseText || 'null') as { token?: unknown; error?: string } | null
+      } catch {
+        reject(new Error('invalid'))
+        return
+      }
+      if (request.status >= 200 && request.status < 300 && typeof payload?.token === 'string') {
+        options.onProgress?.(100)
+        resolve(payload.token)
+      } else if (payload?.error === 'app.videoExtend.upload.tooLarge') {
+        reject(new Error('tooLarge'))
+      } else if (payload?.error === 'app.videoExtend.upload.modelUnavailable') {
+        reject(new Error('unavailable'))
+      } else if (request.status === 429) {
+        reject(new Error('rateLimited'))
+      } else if (request.status === 401) {
+        reject(new Error('auth'))
+      } else {
+        reject(new Error('invalid'))
+      }
+    }
+    request.onerror = () => reject(new Error('network'))
+    request.onabort = () => reject(new DOMException('Upload cancelled', 'AbortError'))
+    options.signal?.addEventListener('abort', abortRequest, { once: true })
+    request.onloadend = () => options.signal?.removeEventListener('abort', abortRequest)
+    if (options.signal?.aborted) {
+      request.abort()
+      return
+    }
+    request.send(file)
   })
-  const payload = await response.json().catch(() => null)
-  if (!response.ok || typeof payload?.token !== 'string') {
-    if (payload?.error === 'app.videoExtend.upload.tooLarge') throw new Error('tooLarge')
-    if (payload?.error === 'app.videoExtend.upload.modelUnavailable') throw new Error('unavailable')
-    throw new Error('invalid')
-  }
-
-  return payload.token
 }
 
 export async function submitVideoExtension(input: {
   uploadToken: string
+  requestKey?: string
   modelSlug: string
   extensionSeconds: number
   resolution: string
@@ -68,12 +103,13 @@ export async function submitVideoExtension(input: {
   prompt: string
   generateAudio?: boolean
   watermark?: boolean
+  publicVisibility?: boolean
 }): Promise<VideoExtensionJob> {
   const response = await apiFetch('/api/ai/jobs', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      requestKey: crypto.randomUUID().replaceAll('-', ''),
+      requestKey: input.requestKey ?? crypto.randomUUID().replaceAll('-', ''),
       featureKey: VIDEO_EXTENSION_FEATURE_KEY,
       video: input.uploadToken,
       variantSlug: input.modelSlug,
@@ -84,6 +120,7 @@ export async function submitVideoExtension(input: {
         aspectRatio: input.aspectRatio,
         ...(typeof input.generateAudio === 'boolean' ? { generateAudio: input.generateAudio } : {}),
         ...(typeof input.watermark === 'boolean' ? { watermark: input.watermark } : {}),
+        ...(typeof input.publicVisibility === 'boolean' ? { publicVisibility: input.publicVisibility } : {}),
       },
     }),
   })

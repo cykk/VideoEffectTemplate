@@ -205,14 +205,15 @@
       "studio": {
         "tabs": {
           "templates": "Templates",
-          "myTasks": "My tasks"
+          "myTasks": "My Creations",
+          "myCreations": "My Creations"
         },
         "templates": {
           "empty": "Featured videos will appear here soon.",
           "videoAlt": "Featured video"
         },
         "tasks": {
-          "title": "Tasks",
+          "title": "My Creations",
           "empty": "Your generated videos will appear here.",
           "signIn": "Sign in to view your tasks and generated videos.",
           "loadError": "Could not load your tasks.",
@@ -2887,11 +2888,17 @@
       "model": {
         "label": "Model",
         "auto": "Best fit for this video",
-        "bestFit": "Best fit"
+        "bestFit": "Best fit",
+        "loading": "Loading extension settings",
+        "descriptions": {
+          "bytedance/seedance-2.5": "Continue your source video with synchronized audio.",
+          "google/gemini-omni-1.2-flash": "Transform your source video into a complete generated clip."
+        }
       },
       "duration": {
-        "label": "Add to your video",
-        "option": "+{seconds}s"
+        "label": "Extend Video By",
+        "option": "+{seconds}s",
+        "value": "{seconds}s"
       },
       "resolution": {
         "label": "Output resolution"
@@ -2902,13 +2909,10 @@
       "advanced": {
         "title": "Advanced",
         "empty": "No additional options for this model.",
-        "generateAudio": {
-          "label": "Generate synchronized audio",
-          "description": "Create dialogue, sound effects, and music with the video."
-        },
-        "watermark": {
-          "label": "Add a watermark",
-          "description": "Include a watermark in the generated video."
+        "publicVisibility": {
+          "label": "Public Visibility",
+          "info": "When enabled, completed videos may appear in public showcases after review. Subscribers only.",
+          "upgradeAria": "Upgrade to enable public visibility"
         }
       },
       "prompt": {
@@ -2919,6 +2923,7 @@
       "cta": {
         "extend": "Create",
         "uploading": "Uploading video…",
+        "uploadProgress": "Uploading video… {percent}%",
         "submitting": "Preparing extension…",
         "credits": "· {credits} credits",
         "cost": "Cost",
@@ -2938,13 +2943,14 @@
         "videoAlt": "AI-extended video"
       },
       "errors": {
-        "auth": "Sign in to extend your video.",
+        "auth": "Your session expired. Sign in again to continue.",
         "loginLink": "Sign in",
         "credits": "You do not have enough credits for this extension.",
         "creditsLink": "Get credits",
         "unavailable": "Video extension is not available right now.",
         "network": "We could not connect. Check your connection and try again.",
-        "generic": "Something went wrong. Please try again."
+        "generic": "Something went wrong. Please try again.",
+        "draftUnavailable": "Your video could not be saved for sign-in. Keep this page open and try again, or choose the video again."
       }
     },
     "raindanceHome": {

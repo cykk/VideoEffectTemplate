@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -16,11 +16,15 @@ import {
   type WorkspaceNavGroupConfig,
 } from "@/config/workspace-nav";
 import { buildWorkspacePath, normalizeWorkspacePath } from "@/lib/workspace/paths";
+import {
+  hasSidebarCollapsedCookie,
+  persistWorkspaceSidebarCollapsed,
+  readSidebarCollapsedFromLocalStorage,
+} from "@/lib/workspace/sidebar-collapsed-preference";
 import { WorkspaceSidebarFlyout } from "./workspace-sidebar-flyout";
 import { WorkspaceSidebarToggleIcon } from "./workspace-sidebar-toggle-icon";
 
 const HOVER_DELAY_MS = 150;
-const COLLAPSED_STORAGE_KEY = "workspace-sidebar-collapsed";
 
 /** 与 Home 等侧栏菜单项相同的尺寸与排版（无默认/hover 背景） */
 function sidebarNavItemLayoutClass(collapsed: boolean) {
@@ -38,6 +42,7 @@ interface WorkspaceSidebarChromeProps {
   homeAriaLabel: string;
   onNavigate?: () => void;
   mode?: "desktop" | "mobile";
+  initialSidebarCollapsed?: boolean;
   className?: string;
 }
 
@@ -49,11 +54,15 @@ export function WorkspaceSidebarChrome({
   homeAriaLabel,
   onNavigate,
   mode = "desktop",
+  initialSidebarCollapsed = false,
   className,
 }: WorkspaceSidebarChromeProps) {
   const pathname = usePathname();
   const current = normalizeWorkspacePath(pathname, locale);
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(() => (
+    mode === "desktop" ? initialSidebarCollapsed : false
+  ));
+  const [sidebarPrefsReady, setSidebarPrefsReady] = useState(mode === "mobile");
   const [flyoutGroupId, setFlyoutGroupId] = useState<string | null>(null);
   const [flyoutAnchor, setFlyoutAnchor] = useState<{ top: number; left: number } | null>(null);
   const [flyoutPinnedClosed, setFlyoutPinnedClosed] = useState(false);
@@ -145,25 +154,26 @@ export function WorkspaceSidebarChrome({
     return () => clearFlyoutTimer();
   }, []);
 
-  // 桌面端折叠状态持久化：挂载后读取，避免 SSR 水合不一致
-  useEffect(() => {
+  // 无 Cookie 时从 localStorage 回填（迁移），同步前禁用宽度过渡以免闪动
+  useLayoutEffect(() => {
     if (mode !== "desktop") return;
-    try {
-      if (window.localStorage.getItem(COLLAPSED_STORAGE_KEY) === "true") setCollapsed(true);
-    } catch {
-      // 隐私模式等场景下忽略存储异常
+    if (!hasSidebarCollapsedCookie()) {
+      const fromStorage = readSidebarCollapsedFromLocalStorage();
+      if (fromStorage === true) {
+        setCollapsed(true);
+        persistWorkspaceSidebarCollapsed(true);
+      } else if (fromStorage === false) {
+        persistWorkspaceSidebarCollapsed(false);
+      }
     }
+    setSidebarPrefsReady(true);
   }, [mode]);
 
   const toggleCollapsed = () => {
     const next = !collapsed;
     setCollapsed(next);
     dismissFlyout();
-    try {
-      window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(next));
-    } catch {
-      // 忽略存储异常
-    }
+    if (mode === "desktop") persistWorkspaceSidebarCollapsed(next);
   };
 
   useEffect(() => {
@@ -184,7 +194,8 @@ export function WorkspaceSidebarChrome({
     <>
       <aside
         className={cn(
-          "flex h-full shrink-0 flex-col bg-sidebar pt-2 transition-[width] duration-300",
+          "flex h-full shrink-0 flex-col bg-sidebar pt-2",
+          sidebarPrefsReady ? "transition-[width] duration-300" : "transition-none",
           collapsed ? "w-[72px]" : "w-[248px]",
           className,
         )}
@@ -277,6 +288,8 @@ export function WorkspaceSidebarChrome({
                 onGroupHover={(groupId, el) => {
                   scheduleFlyout(groupId, el);
                 }}
+                onGroupLeave={scheduleFlyoutClose}
+                onLinkHover={dismissFlyout}
               />
             ))}
           </nav>
@@ -333,6 +346,8 @@ function NavRow({
   onNavigate,
   onPlaceholder,
   onGroupHover,
+  onGroupLeave,
+  onLinkHover,
 }: {
   item: WorkspaceNavConfig;
   locale: Locale;
@@ -346,6 +361,8 @@ function NavRow({
   onNavigate?: () => void;
   onPlaceholder: () => void;
   onGroupHover: (groupId: string, el: HTMLElement) => void;
+  onGroupLeave: () => void;
+  onLinkHover: () => void;
 }) {
   if (item.type === "link") {
     const Icon = item.icon;
@@ -355,6 +372,7 @@ function NavRow({
       <Link
         href={buildWorkspacePath(item.path, locale)}
         onClick={onNavigate}
+        onMouseEnter={onLinkHover}
         title={collapsed ? label : undefined}
         className={cn(
           sidebarNavItemLayoutClass(collapsed),
@@ -384,6 +402,7 @@ function NavRow({
         const el = rowRefs.current[item.id];
         if (el) onGroupHover(item.id, el);
       }}
+      onMouseLeave={onGroupLeave}
       className={cn(
         "group/row flex cursor-pointer items-center gap-1 rounded-xl transition-colors",
         active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "hover:bg-indigo-500/10",

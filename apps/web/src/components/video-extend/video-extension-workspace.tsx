@@ -1,18 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, LoaderCircle, Play, Trash2, Upload, Zap } from "lucide-react";
+import Image from "next/image";
+import { ChevronDown, Crown, Info, LoaderCircle, Play, Trash2, Upload, Zap } from "lucide-react";
 import type { Locale, VideoExtendHomeDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
+import { AuthModal } from "@/components/tools/auth-modal";
 import { workspaceControlStyles } from "@/components/workspace/workspace-control-styles";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { resolveDisplayedCredits } from "@/lib/ai-pricing";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
+import { useLocale } from "@/hooks/use-locale";
 import {
   fetchVideoExtensionJob,
   fetchVideoExtensionModels,
@@ -21,6 +26,14 @@ import {
   type VideoExtensionJob,
   type VideoExtensionModel,
 } from "./video-extend-api";
+import { VideoExtensionConfigSkeleton } from "./video-extension-config-skeleton";
+import {
+  deleteVideoExtensionDraft,
+  readVideoExtensionDraft,
+  saveVideoExtensionDraft,
+  type VideoExtensionDraft,
+} from "./video-extension-draft";
+import { getVideoExtensionModelFallback, getVideoExtensionModelLogo } from "./video-extension-model-logos";
 
 interface VideoExtensionWorkspaceProps {
   locale: Locale;
@@ -29,9 +42,17 @@ interface VideoExtensionWorkspaceProps {
 
 const terminalStatuses = new Set(["succeeded", "failed", "canceled"]);
 const allowedVideoTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
+const defaultGenerateAudio = true;
+const defaultWatermark = false;
+
+function formatExtendDurationLabel(dictionary: VideoExtendHomeDictionary, seconds: number): string {
+  const template = dictionary.duration.value ?? "{seconds}s";
+  return template.replace("{seconds}", String(seconds));
+}
 
 export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWorkspaceProps) {
-  const { data: user } = useUserBootstrap();
+  const { data: user, loading: userLoading } = useUserBootstrap();
+  const { dictionary: fullDictionary } = useLocale();
   const [models, setModels] = useState<VideoExtensionModel[]>([]);
   const [modelSlug, setModelSlug] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -41,23 +62,45 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const [resolution, setResolution] = useState("");
   const [aspectRatio, setAspectRatio] = useState("");
   const [prompt, setPrompt] = useState("");
-  const [generateAudio, setGenerateAudio] = useState(true);
-  const [watermark, setWatermark] = useState(false);
+  const [publicVisibility, setPublicVisibility] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [job, setJob] = useState<VideoExtensionJob | null>(null);
   const [busy, setBusy] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
+  const [modelsReady, setModelsReady] = useState(false);
+  const [modelsLoadError, setModelsLoadError] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const selectionSequence = useRef(0);
+  const resumeAttempted = useRef(false);
+  const requestKeyRef = useRef<{ key: string; fingerprint: string } | null>(null);
+
+  useEffect(() => {
+    void readVideoExtensionDraft().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    void fetchVideoExtensionModels().then((availableModels) => {
-      if (!active) return;
-      setModels(availableModels);
-      setModelSlug(availableModels[0]?.slug ?? "");
-    }).catch(() => {
-      if (active) setModels([]);
-    });
+    setModelsReady(false);
+    setModelsLoadError(false);
+    void fetchVideoExtensionModels()
+      .then((availableModels) => {
+        if (!active) return;
+        setModels(availableModels);
+        setModelSlug((current) => {
+          if (current && availableModels.some((model) => model.slug === current)) return current;
+          return availableModels[0]?.slug ?? "";
+        });
+        setModelsReady(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setModels([]);
+        setModelSlug("");
+        setModelsLoadError(true);
+        setModelsReady(true);
+      });
     return () => { active = false; };
   }, []);
 
@@ -67,11 +110,23 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   }, [previewUrl]);
 
   const selectedModel = models.find((model) => model.slug === modelSlug) ?? null;
+  const durationSecondsOptions = useMemo(
+    () => [...(selectedModel?.options ?? [])].map((option) => option.seconds).sort((left, right) => left - right),
+    [selectedModel],
+  );
+  const durationSliderIndex = useMemo(() => {
+    if (durationSecondsOptions.length === 0) return 0;
+    const activeSeconds = extensionSeconds ?? durationSecondsOptions[0];
+    const index = durationSecondsOptions.indexOf(activeSeconds);
+    return index >= 0 ? index : 0;
+  }, [durationSecondsOptions, extensionSeconds]);
   const selectedDuration = selectedModel?.options.find((option) => option.seconds === extensionSeconds) ?? null;
   const generateAudioValues = selectedModel?.optionValues?.generateAudio;
   const watermarkValues = selectedModel?.optionValues?.watermark;
   const canToggleAudio = Boolean(generateAudioValues?.includes(true) && generateAudioValues.includes(false));
   const canToggleWatermark = Boolean(watermarkValues?.includes(true) && watermarkValues.includes(false));
+  const canUsePublicVisibility = user?.subscription?.status === "active";
+  const upgradeHref = buildWorkspacePath("/pricing", locale);
   const selectedCompatibleOption = Boolean(selectedDuration
     && selectedDuration.resolutions.includes(resolution)
     && selectedDuration.aspectRatios.includes(aspectRatio));
@@ -83,8 +138,8 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         extensionSeconds: selectedDuration.seconds,
         resolution,
         aspectRatio,
-        ...(canToggleAudio ? { generateAudio } : {}),
-        ...(canToggleWatermark ? { watermark } : {}),
+        ...(canToggleAudio ? { generateAudio: defaultGenerateAudio } : {}),
+        ...(canToggleWatermark ? { watermark: defaultWatermark } : {}),
       })
     : null;
 
@@ -109,9 +164,11 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
 
   async function selectVideo(nextFile: File | undefined) {
     const sequence = ++selectionSequence.current;
+    requestKeyRef.current = null;
     setPageError(null);
     setJob(null);
     if (!nextFile) {
+      void deleteVideoExtensionDraft().catch(() => undefined);
       setFile(null);
       setVideoDuration(null);
       setPreviewUrl(null);
@@ -160,29 +217,97 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     }
   }
 
-  async function extendVideo() {
-    if (!file || !selectedModel || !selectedDuration || !selectedCompatibleOption || estimatedCredits === null || busy) return;
-    if (user?.authenticated && user.credits < estimatedCredits) {
+  const runExtension = useCallback(async (input: {
+    file: File;
+    model: VideoExtensionModel;
+    extensionSeconds: number;
+    resolution: string;
+    aspectRatio: string;
+    prompt: string;
+    publicVisibility: boolean;
+    requestKey?: string;
+  }) => {
+    const option = input.model.options.find((item) => item.seconds === input.extensionSeconds);
+    if (!option) {
+      setPageError(dictionary.errors.generic);
+      return;
+    }
+    const credits = resolveDisplayedCredits(option.credits, input.model.pricingRules, {
+      extensionSeconds: option.seconds,
+      resolution: input.resolution,
+      aspectRatio: input.aspectRatio,
+      ...(input.model.optionValues?.generateAudio?.includes(false) && input.model.optionValues.generateAudio.includes(true)
+        ? { generateAudio: defaultGenerateAudio }
+        : {}),
+      ...(input.model.optionValues?.watermark?.includes(false) && input.model.optionValues.watermark.includes(true)
+        ? { watermark: defaultWatermark }
+        : {}),
+    });
+    if (process.env.NEXT_PUBLIC_AI_CREDITS_DISABLED !== 'true' && user?.credits !== undefined && user.credits < credits) {
+      requestKeyRef.current = null;
+      void deleteVideoExtensionDraft().catch(() => undefined);
       setPageError(dictionary.errors.credits);
       return;
     }
     setBusy(true);
+    setUploadProgress(0);
     setPageError(null);
+    const requestFingerprint = JSON.stringify({
+      file: [input.file.name, input.file.size, input.file.lastModified],
+      model: input.model.slug,
+      extensionSeconds: input.extensionSeconds,
+      resolution: input.resolution,
+      aspectRatio: input.aspectRatio,
+      prompt: input.prompt,
+      publicVisibility: input.publicVisibility,
+    });
+    const requestKey = input.requestKey
+      ?? (requestKeyRef.current?.fingerprint === requestFingerprint ? requestKeyRef.current.key : null)
+      ?? crypto.randomUUID().replaceAll("-", "");
+    requestKeyRef.current = { key: requestKey, fingerprint: requestFingerprint };
     try {
-      const uploadToken = await uploadVideoForExtension(file, selectedModel);
+      const uploadToken = await uploadVideoForExtension(input.file, input.model, {
+        onProgress: setUploadProgress,
+      });
       const created = await submitVideoExtension({
         uploadToken,
-        modelSlug: selectedModel.slug,
-        extensionSeconds: selectedDuration.seconds,
-        resolution,
-        aspectRatio,
-        prompt: prompt.trim(),
-        ...(canToggleAudio ? { generateAudio } : {}),
-        ...(canToggleWatermark ? { watermark } : {}),
+        requestKey,
+        modelSlug: input.model.slug,
+        extensionSeconds: input.extensionSeconds,
+        resolution: input.resolution,
+        aspectRatio: input.aspectRatio,
+        prompt: input.prompt.trim(),
+        ...(input.model.optionValues?.generateAudio?.includes(true) && input.model.optionValues.generateAudio.includes(false)
+          ? { generateAudio: defaultGenerateAudio }
+          : {}),
+        ...(input.model.optionValues?.watermark?.includes(true) && input.model.optionValues.watermark.includes(false)
+          ? { watermark: defaultWatermark }
+          : {}),
+        ...(user?.subscription?.status === "active" && input.publicVisibility ? { publicVisibility: true } : {}),
       });
       setJob(created);
+      requestKeyRef.current = null;
+      await deleteVideoExtensionDraft().catch(() => undefined);
     } catch (error) {
       const code = error instanceof Error ? error.message : "generic";
+      if (code === "auth") {
+        await saveVideoExtensionDraft({
+          file: input.file,
+          modelSlug: input.model.slug,
+          extensionSeconds: input.extensionSeconds,
+          resolution: input.resolution,
+          aspectRatio: input.aspectRatio,
+          prompt: input.prompt,
+          publicVisibility: input.publicVisibility,
+          requestKey,
+        }).catch(() => undefined);
+        localStorage.setItem("oauth-callback-target", JSON.stringify({
+          url: window.location.href,
+          timestamp: Date.now(),
+        }));
+        setAuthMode("signin");
+        setAuthModalOpen(true);
+      }
       const messages: Record<string, string> = {
         auth: dictionary.errors.auth,
         credits: dictionary.errors.credits,
@@ -190,12 +315,98 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         invalid: dictionary.upload.invalid,
         unavailable: dictionary.errors.unavailable,
         network: dictionary.errors.network,
+        rateLimited: dictionary.errors.network,
       };
       setPageError(messages[code] ?? dictionary.errors.generic);
     } finally {
       setBusy(false);
+      setUploadProgress(null);
     }
+  }, [dictionary, user?.credits, user?.subscription?.status]);
+
+  async function extendVideo() {
+    if (!file || !selectedModel || !selectedDuration || !selectedCompatibleOption || estimatedCredits === null || busy || userLoading) return;
+    if (!user?.authenticated) {
+      try {
+        const requestKey = crypto.randomUUID().replaceAll("-", "");
+        await saveVideoExtensionDraft({
+          file,
+          modelSlug: selectedModel.slug,
+          extensionSeconds: selectedDuration.seconds,
+          resolution,
+          aspectRatio,
+          prompt,
+          publicVisibility,
+          requestKey,
+        });
+        localStorage.setItem("oauth-callback-target", JSON.stringify({
+          url: window.location.href,
+          timestamp: Date.now(),
+        }));
+        setAuthMode("signin");
+        setAuthModalOpen(true);
+      } catch {
+        setPageError(dictionary.errors.draftUnavailable);
+      }
+      return;
+    }
+    await runExtension({
+      file,
+      model: selectedModel,
+      extensionSeconds: selectedDuration.seconds,
+      resolution,
+      aspectRatio,
+      prompt,
+      publicVisibility,
+    });
   }
+
+  useEffect(() => {
+    if (!modelsReady || userLoading || !user?.authenticated || resumeAttempted.current) return;
+    resumeAttempted.current = true;
+    void (async () => {
+      let draft: VideoExtensionDraft | null;
+      try {
+        draft = await readVideoExtensionDraft();
+      } catch {
+        setPageError(dictionary.errors.draftUnavailable);
+        return;
+      }
+      if (!draft) return;
+      const model = models.find((item) => item.slug === draft.modelSlug);
+      if (!model) {
+        await deleteVideoExtensionDraft().catch(() => undefined);
+        setPageError(dictionary.errors.unavailable);
+        return;
+      }
+      const preview = URL.createObjectURL(draft.file);
+      try {
+        const duration = await readVideoDuration(preview);
+        if (duration > model.sourceMaxDurationSeconds || draft.file.size > model.sourceMaxBytes) {
+          URL.revokeObjectURL(preview);
+          await deleteVideoExtensionDraft().catch(() => undefined);
+          setPageError(duration > model.sourceMaxDurationSeconds
+            ? dictionary.upload.tooLong.replace("{seconds}", String(model.sourceMaxDurationSeconds))
+            : dictionary.upload.tooLarge);
+          return;
+        }
+        setFile(draft.file);
+        setPreviewUrl(preview);
+        setVideoDuration(duration);
+        setModelSlug(draft.modelSlug);
+        setExtensionSeconds(draft.extensionSeconds);
+        setResolution(draft.resolution);
+        setAspectRatio(draft.aspectRatio);
+        setPrompt(draft.prompt);
+        setPublicVisibility(draft.publicVisibility);
+        await runExtension({ ...draft, model });
+      } catch {
+        URL.revokeObjectURL(preview);
+        await deleteVideoExtensionDraft().catch(() => undefined);
+        setPageError(dictionary.upload.invalid);
+      }
+    })();
+  }, [dictionary, models, modelsReady, runExtension, user?.authenticated, user?.credits, user?.subscription?.status, userLoading]);
 
   const isRunning = Boolean(job && !terminalStatuses.has(job.status));
   const statusCopy = job?.status === "failed" || job?.status === "canceled"
@@ -212,33 +423,67 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     <section className="relative isolate flex h-full min-h-[600px] flex-col overflow-hidden rounded-xl bg-panel shadow-md lg:min-h-0">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-4 pl-4 pr-0 pt-4">
         <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-5 overflow-y-auto pr-4">
-          <div className="space-y-3">
-            <Label className={workspaceControlStyles.label}>{dictionary.model.label}</Label>
-            <Select
-              value={modelSlug || undefined}
-              onValueChange={(value) => {
-                setModelSlug(value);
-                setExtensionSeconds(null);
-                setResolution("");
-                setAspectRatio("");
-                setJob(null);
-              }}
-              disabled={!models.length || models.length === 1}
-            >
-              <SelectTrigger className={workspaceControlStyles.selectTrigger}>
-                <SelectValue placeholder={dictionary.model.bestFit}>
-                  {selectedModel?.name}
-                </SelectValue>
-              </SelectTrigger>
-              <SelectContent className={workspaceControlStyles.selectContent} position="popper" sideOffset={4}>
-                {models.map((model) => (
-                  <SelectItem key={model.slug} value={model.slug} className={workspaceControlStyles.selectItem}>
-                    <span className="text-base font-semibold text-neutral-50">{model.name}</span>
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          {!modelsReady ? (
+            <VideoExtensionConfigSkeleton loadingLabel={dictionary.model.loading} variant="model" />
+          ) : models.length === 0 ? (
+            <div className="space-y-3" role="status">
+              <Label className={workspaceControlStyles.label}>{dictionary.model.label}</Label>
+              <p className="rounded-2xl border border-neutral-700 bg-elevated px-4 py-3 text-sm text-neutral-400">
+                {modelsLoadError ? dictionary.errors.network : dictionary.upload.unavailable}
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <Label className={workspaceControlStyles.label}>{dictionary.model.label}</Label>
+              <Select
+                value={modelSlug || undefined}
+                onValueChange={(value) => {
+                  setModelSlug(value);
+                  setExtensionSeconds(null);
+                  setResolution("");
+                  setAspectRatio("");
+                  setJob(null);
+                }}
+                disabled={models.length <= 1}
+              >
+                <SelectTrigger className={cn(workspaceControlStyles.selectTrigger, "h-12 rounded-2xl text-base")}>
+                  <SelectValue placeholder={dictionary.model.bestFit}>
+                    {selectedModel ? (
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <ModelLogo model={selectedModel} size="sm" />
+                        <span className="truncate text-sm font-medium text-neutral-50">{selectedModel.name}</span>
+                      </span>
+                    ) : null}
+                  </SelectValue>
+                </SelectTrigger>
+                <SelectContent
+                  className="m-2 max-h-[500px] overflow-y-auto rounded-2xl border border-white/5 bg-slate-950/95 text-neutral-50 shadow-2xl backdrop-blur-xl"
+                  position="popper"
+                  sideOffset={4}
+                >
+                  {models.map((model) => (
+                    <SelectItem
+                      key={model.slug}
+                      value={model.slug}
+                      className="my-1 cursor-pointer rounded-xl py-3 focus:bg-indigo-950/20 focus:text-indigo-300"
+                    >
+                      <span className="flex min-w-0 flex-col gap-1.5">
+                        <span className="flex min-w-0 items-center gap-2.5">
+                          <ModelLogo model={model} size="md" />
+                          <span className="truncate text-base font-semibold text-neutral-50">{model.name}</span>
+                        </span>
+                        {dictionary.model.descriptions[model.slug] ? (
+                          <span className="line-clamp-2 whitespace-normal pl-9 text-xs leading-relaxed text-neutral-400">
+                            {dictionary.model.descriptions[model.slug]}
+                          </span>
+                        ) : null}
+                      </span>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          )}
 
           <div className="min-h-0 space-y-3">
             {!previewUrl ? (
@@ -269,9 +514,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
                     playsInline
                     aria-label={dictionary.upload.previewAlt}
                   />
-                  <div className="absolute left-3 top-3 max-w-[calc(100%-4rem)] truncate rounded-lg border border-white/10 bg-black/60 px-2.5 py-1.5 text-xs text-neutral-200 backdrop-blur">
-                    {file?.name} · {formatDuration(videoDuration)}
-                  </div>
                   <button
                     type="button"
                     onClick={() => void selectVideo(undefined)}
@@ -308,120 +550,158 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
             />
           </div>
 
-          {selectedModel ? (
-            <div className="space-y-3">
-              <Label className={workspaceControlStyles.label}>{dictionary.duration.label}</Label>
-              <div className="flex flex-wrap gap-2">
-                {selectedModel.options.map((option) => {
-                  const selected = extensionSeconds === option.seconds;
-                  return (
-                    <button
-                      key={option.seconds}
-                      type="button"
-                      onClick={() => setExtensionSeconds(option.seconds)}
+          {!modelsReady ? (
+            <VideoExtensionConfigSkeleton loadingLabel={dictionary.model.loading} variant="durationResolution" />
+          ) : (
+            <>
+              {selectedModel && durationSecondsOptions.length > 0 ? (
+                <div className="space-y-3">
+                  <Label className="text-sm font-medium text-neutral-400">{dictionary.duration.label}</Label>
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-1.5 gap-y-2">
+                    <Slider
+                      aria-label={dictionary.duration.label}
+                      aria-valuetext={formatExtendDurationLabel(
+                        dictionary,
+                        durationSecondsOptions[durationSliderIndex] ?? durationSecondsOptions[0],
+                      )}
+                      min={0}
+                      max={Math.max(0, durationSecondsOptions.length - 1)}
+                      step={1}
+                      value={[durationSliderIndex]}
+                      onValueChange={(values) => {
+                        const nextIndex = values[0];
+                        const nextSeconds = durationSecondsOptions[nextIndex];
+                        if (typeof nextSeconds === "number") setExtensionSeconds(nextSeconds);
+                      }}
                       className={cn(
-                        "relative rounded-full border px-4 py-2 text-sm font-medium transition",
-                        selected
+                        "col-start-1 row-start-1 w-full cursor-pointer px-0.5",
+                        "[&_[data-slot=slider-track]]:h-1 [&_[data-slot=slider-track]]:bg-neutral-600",
+                        "[&_[data-slot=slider-range]]:bg-white",
+                        "[&_[data-slot=slider-thumb]]:block [&_[data-slot=slider-thumb]]:h-5 [&_[data-slot=slider-thumb]]:w-2.5",
+                        "[&_[data-slot=slider-thumb]]:cursor-grab [&_[data-slot=slider-thumb]]:rounded-full",
+                        "[&_[data-slot=slider-thumb]]:border-0 [&_[data-slot=slider-thumb]]:bg-white",
+                        "[&_[data-slot=slider-thumb]]:shadow-md [&_[data-slot=slider-thumb]]:active:cursor-grabbing",
+                        "[&_[data-slot=slider-thumb]]:hover:ring-0 [&_[data-slot=slider-thumb]]:focus-visible:ring-2",
+                        "[&_[data-slot=slider-thumb]]:focus-visible:ring-white/30",
+                      )}
+                    />
+                    <span className="col-start-2 row-start-1 w-auto min-w-0 shrink-0 self-center text-right text-sm font-normal tabular-nums leading-none text-neutral-400">
+                      {formatExtendDurationLabel(
+                        dictionary,
+                        durationSecondsOptions[durationSliderIndex] ?? durationSecondsOptions[0],
+                      )}
+                    </span>
+                    <div className="col-start-1 row-start-2 flex justify-between px-0.5 text-xs font-medium text-neutral-500">
+                      <span>{formatExtendDurationLabel(dictionary, durationSecondsOptions[0])}</span>
+                      <span>
+                        {formatExtendDurationLabel(
+                          dictionary,
+                          durationSecondsOptions[durationSecondsOptions.length - 1],
+                        )}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {selectedDuration ? (
+                <div className="flex gap-3" role="group" aria-label={dictionary.resolution.label}>
+                  {selectedDuration.resolutions.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setResolution(item)}
+                      className={cn(
+                        "flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition",
+                        resolution === item
                           ? "border-indigo-400 bg-indigo-950/40 text-indigo-300"
                           : "cursor-pointer border-neutral-700 bg-elevated text-neutral-300 hover:border-indigo-500 hover:bg-elevated/80",
                       )}
+                      aria-pressed={resolution === item}
                     >
-                      {dictionary.duration.option.replace("{seconds}", String(option.seconds))}
+                      {item}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-          ) : null}
+                  ))}
+                </div>
+              ) : null}
 
-          {selectedDuration ? (
-            <div className="space-y-3">
-              <Label className={workspaceControlStyles.label}>{dictionary.resolution.label}</Label>
-              <div className="flex gap-3">
-                {selectedDuration.resolutions.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => setResolution(item)}
-                    className={cn(
-                      "flex-1 rounded-lg border px-4 py-3 text-sm font-medium transition",
-                      resolution === item
-                        ? "border-indigo-400 bg-indigo-950/40 text-indigo-300"
-                        : "cursor-pointer border-neutral-700 bg-elevated text-neutral-300 hover:border-indigo-500 hover:bg-elevated/80",
-                    )}
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
+              {selectedDuration && selectedDuration.aspectRatios.length > 1 ? (
+                <div className="space-y-3">
+                  <Label className={workspaceControlStyles.label}>{dictionary.aspectRatio.label}</Label>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedDuration.aspectRatios.map((item) => (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => setAspectRatio(item)}
+                        className={cn(
+                          "rounded-full border px-4 py-2 text-sm font-medium transition",
+                          aspectRatio === item
+                            ? "border-indigo-400 bg-indigo-950/40 text-indigo-300"
+                            : "cursor-pointer border-neutral-700 bg-elevated text-neutral-300 hover:border-indigo-500 hover:bg-elevated/80",
+                        )}
+                      >
+                        {item}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
 
-          <div className="space-y-3 pt-1">
-            <button
-              type="button"
-              onClick={() => setAdvancedOpen((open) => !open)}
-              className="flex w-full cursor-pointer items-center justify-between border-t border-neutral-800/50 pt-4 text-base font-semibold text-neutral-50"
-              aria-expanded={advancedOpen}
-            >
-              <span>{dictionary.advanced.title}</span>
-              <ChevronDown className={cn("size-5 transition-transform", advancedOpen && "rotate-180")} aria-hidden="true" />
-            </button>
-            {advancedOpen ? (
-              <div className="space-y-4 pt-1">
-                {selectedDuration && selectedDuration.aspectRatios.length > 1 ? (
-                  <div className="space-y-3">
-                    <Label className="text-sm font-medium text-neutral-300">{dictionary.aspectRatio.label}</Label>
-                    <div className="flex flex-wrap gap-2">
-                      {selectedDuration.aspectRatios.map((item) => (
-                        <button
-                          key={item}
-                          type="button"
-                          onClick={() => setAspectRatio(item)}
-                          className={cn(
-                            "rounded-full border px-4 py-2 text-sm font-medium transition",
-                            aspectRatio === item
-                              ? "border-indigo-400 bg-indigo-950/40 text-indigo-300"
-                              : "cursor-pointer border-neutral-700 bg-elevated text-neutral-300 hover:border-indigo-500 hover:bg-elevated/80",
-                          )}
+              <div className="space-y-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setAdvancedOpen((open) => !open)}
+                  className="flex w-full cursor-pointer items-center justify-between border-t border-neutral-800/50 pt-4 text-base font-semibold text-neutral-50"
+                  aria-expanded={advancedOpen}
+                >
+                  <span>{dictionary.advanced.title}</span>
+                  <ChevronDown className={cn("size-5 transition-transform", advancedOpen && "rotate-180")} aria-hidden="true" />
+                </button>
+                {advancedOpen ? (
+                  <div className="flex items-center justify-between gap-4 py-1">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <Label
+                        htmlFor="video-extend-public-visibility"
+                        className="cursor-pointer text-sm font-medium text-neutral-300"
+                      >
+                        {dictionary.advanced.publicVisibility.label}
+                      </Label>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            className="inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-neutral-500 transition-colors hover:text-neutral-300"
+                            aria-label={dictionary.advanced.publicVisibility.info}
+                          >
+                            <Info className="size-3.5" aria-hidden="true" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="top">{dictionary.advanced.publicVisibility.info}</TooltipContent>
+                      </Tooltip>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {!canUsePublicVisibility ? (
+                        <Link
+                          href={upgradeHref}
+                          className="inline-flex size-8 items-center justify-center rounded-full text-amber-500 transition-colors hover:bg-amber-500/10 hover:text-amber-400"
+                          aria-label={dictionary.advanced.publicVisibility.upgradeAria}
                         >
-                          {item}
-                        </button>
-                      ))}
+                          <Crown className="size-4" aria-hidden="true" />
+                        </Link>
+                      ) : null}
+                      <Switch
+                        id="video-extend-public-visibility"
+                        checked={canUsePublicVisibility ? publicVisibility : false}
+                        onCheckedChange={setPublicVisibility}
+                        disabled={!canUsePublicVisibility}
+                      />
                     </div>
                   </div>
-                ) : null}
-
-                {canToggleAudio ? (
-                  <div className="flex items-center justify-between gap-4 py-1">
-                    <div className="space-y-1">
-                      <Label htmlFor="video-extend-generate-audio" className="cursor-pointer text-sm font-medium text-neutral-300">
-                        {dictionary.advanced.generateAudio.label}
-                      </Label>
-                      <p className="text-xs text-neutral-500">{dictionary.advanced.generateAudio.description}</p>
-                    </div>
-                    <Switch id="video-extend-generate-audio" checked={generateAudio} onCheckedChange={setGenerateAudio} />
-                  </div>
-                ) : null}
-
-                {canToggleWatermark ? (
-                  <div className="flex items-center justify-between gap-4 py-1">
-                    <div className="space-y-1">
-                      <Label htmlFor="video-extend-watermark" className="cursor-pointer text-sm font-medium text-neutral-300">
-                        {dictionary.advanced.watermark.label}
-                      </Label>
-                      <p className="text-xs text-neutral-500">{dictionary.advanced.watermark.description}</p>
-                    </div>
-                    <Switch id="video-extend-watermark" checked={watermark} onCheckedChange={setWatermark} />
-                  </div>
-                ) : null}
-
-                {!selectedModel || (!canToggleAudio && !canToggleWatermark && (selectedDuration?.aspectRatios.length ?? 0) <= 1) ? (
-                  <p className="text-sm text-neutral-400">{dictionary.advanced.empty}</p>
                 ) : null}
               </div>
-            ) : null}
-          </div>
+            </>
+          )}
 
           {job ? (
             <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-neutral-200" role="status" aria-live="polite">
@@ -432,44 +712,79 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         </div>
 
         <div className="mt-4 shrink-0 space-y-3 border-t border-neutral-800/50 bg-panel pb-1 pr-4 pt-4">
-          {pageError ? (
-            <div className="rounded-lg border border-rose-300/15 bg-rose-300/5 px-3 py-2.5 text-sm text-rose-100" role="alert">
-              {pageError}
-              {pageError === dictionary.errors.auth ? (
-                <Link className="ml-2 underline underline-offset-2" href={buildWorkspacePath("/login", locale) + "?returnTo=" + encodeURIComponent(buildWorkspacePath("/", locale))}>
-                  {dictionary.errors.loginLink}
-                </Link>
+          {!modelsReady ? (
+            <VideoExtensionConfigSkeleton loadingLabel={dictionary.model.loading} variant="footer" />
+          ) : (
+            <>
+              {pageError ? (
+                <div className="rounded-lg border border-rose-300/15 bg-rose-300/5 px-3 py-2.5 text-sm text-rose-100" role="alert">
+                  {pageError}
+                  {pageError === dictionary.errors.credits ? (
+                    <Link className="ml-2 underline underline-offset-2" href={buildWorkspacePath("/membership/credits", locale)}>
+                      {dictionary.errors.creditsLink}
+                    </Link>
+                  ) : null}
+                </div>
               ) : null}
-              {pageError === dictionary.errors.credits ? (
-                <Link className="ml-2 underline underline-offset-2" href={buildWorkspacePath("/membership/credits", locale)}>
-                  {dictionary.errors.creditsLink}
-                </Link>
+              {estimatedCredits !== null ? (
+                <div className="flex items-center gap-2 text-sm text-neutral-300">
+                  <Zap className="size-4 fill-platform-cta/10 text-platform-cta" aria-hidden="true" />
+                  <span>{dictionary.cta.cost}: <span className="font-semibold">{estimatedCredits} {dictionary.cta.creditsLabel}</span></span>
+                </div>
               ) : null}
-            </div>
-          ) : null}
-          {estimatedCredits !== null ? (
-            <div className="flex items-center gap-2 text-sm text-neutral-300">
-              <Zap className="size-4 fill-platform-cta/10 text-platform-cta" aria-hidden="true" />
-              <span>{dictionary.cta.cost}: <span className="font-semibold">{estimatedCredits} {dictionary.cta.creditsLabel}</span></span>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            className={cn(
-              "flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base font-semibold transition-all",
-              !sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || busy || isRunning
-                ? "cursor-not-allowed bg-neutral-700 text-neutral-400 opacity-60 hover:bg-neutral-700"
-                : "cursor-pointer bg-platform-cta text-platform-cta-foreground hover:bg-platform-cta-hover",
-            )}
-            disabled={!sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || busy || isRunning}
-            onClick={() => void extendVideo()}
-          >
-            {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
-            <span>{busy ? dictionary.cta.uploading : dictionary.cta.extend}</span>
-          </button>
+              <button
+                type="button"
+                className={cn(
+                  "flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base font-semibold transition-all",
+                  !sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy || isRunning
+                    ? "cursor-not-allowed bg-neutral-700 text-neutral-400 opacity-60 hover:bg-neutral-700"
+                    : "cursor-pointer bg-platform-cta text-platform-cta-foreground hover:bg-platform-cta-hover",
+                )}
+                disabled={!sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy || isRunning}
+                onClick={() => void extendVideo()}
+              >
+                {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
+                <span>{busy
+                  ? uploadProgress === null
+                    ? dictionary.cta.submitting
+                    : dictionary.cta.uploadProgress.replace("{percent}", String(uploadProgress))
+                  : dictionary.cta.extend}</span>
+              </button>
+            </>
+          )}
         </div>
       </div>
+      <AuthModal
+        open={authModalOpen}
+        onOpenChange={setAuthModalOpen}
+        mode={authMode}
+        onModeChange={setAuthMode}
+        locale={locale}
+        dictionary={fullDictionary.tools.authModal}
+      />
     </section>
+  );
+}
+
+function ModelLogo({ model, size }: { model: VideoExtensionModel; size: "sm" | "md" }) {
+  const logo = model.logo ?? getVideoExtensionModelLogo(model.slug);
+  const dimension = size === "md" ? "size-7" : "size-6";
+
+  return (
+    <span
+      className={cn(
+        "relative flex shrink-0 items-center justify-center overflow-hidden rounded-full shadow-sm",
+        dimension,
+        logo ? "bg-neutral-950" : "bg-gradient-to-br from-indigo-500 to-cyan-500",
+      )}
+      aria-hidden="true"
+    >
+      {logo ? (
+        <Image src={logo} alt="" fill sizes={size === "md" ? "28px" : "24px"} className="scale-90 object-contain" unoptimized />
+      ) : (
+        <span className="text-xs font-bold text-white">{getVideoExtensionModelFallback(model.name)}</span>
+      )}
+    </span>
   );
 }
 
@@ -481,10 +796,4 @@ function readVideoDuration(url: string): Promise<number> {
     video.onerror = () => reject(new Error("invalid video"));
     video.src = url;
   });
-}
-
-function formatDuration(seconds: number | null): string {
-  if (seconds === null) return "";
-  const wholeSeconds = Math.ceil(seconds);
-  return Math.floor(wholeSeconds / 60) + ":" + String(wholeSeconds % 60).padStart(2, "0");
 }

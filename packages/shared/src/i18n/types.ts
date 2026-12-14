@@ -529,7 +529,7 @@ export interface ToolsDictionary {
 }
 
 export interface WorkspaceStudioDictionary {
-    tabs: { templates: string; myTasks: string };
+    tabs: { templates: string; myTasks: string; myCreations: string };
     templates: { empty: string; videoAlt: string };
     tasks: {
         title: string;
@@ -2486,21 +2486,26 @@ export interface VideoExtendHomeDictionary {
     title: string;
     description: string;
     upload: { label: string; hint: string; remove: string; previewAlt: string; invalid: string; tooLarge: string; tooLong: string; unavailable: string };
-    model: { label: string; auto: string; bestFit: string };
-    duration: { label: string; option: string };
+    model: {
+        label: string;
+        auto: string;
+        bestFit: string;
+        loading: string;
+        descriptions: Record<string, string>;
+    };
+    duration: { label: string; option: string; value: string };
     resolution: { label: string };
     aspectRatio: { label: string };
     prompt: { label: string; placeholder: string; hint: string };
     advanced: {
         title: string;
         empty: string;
-        generateAudio: { label: string; description: string };
-        watermark: { label: string; description: string };
+        publicVisibility: { label: string; info: string; upgradeAria: string };
     };
-    cta: { extend: string; uploading: string; submitting: string; credits: string; cost: string; creditsLabel: string };
+    cta: { extend: string; uploading: string; uploadProgress: string; submitting: string; credits: string; cost: string; creditsLabel: string };
     status: { validating: string; generating: string; assembling: string; ready: string; failed: string };
     result: { title: string; download: string; again: string; videoAlt: string };
-    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string };
+    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; draftUnavailable: string };
 }
 
 export interface MusicVideoHomeDictionary {

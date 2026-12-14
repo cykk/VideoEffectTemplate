@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { auth } from '@markless/server/src/lib/auth/server'
 import { checkAiUploadRateLimit } from '@markless/server/src/lib/ai/upload-rate-limit'
 import { storeVideoExtensionUpload } from '@markless/server/src/lib/ai/video-extension-uploads'
 
@@ -11,6 +12,11 @@ function clientIp(request: NextRequest): string {
 }
 
 export async function POST(request: NextRequest) {
+  const session = await auth.api.getSession({ headers: request.headers })
+  if (!session?.user?.id) {
+    return NextResponse.json({ ok: false, error: 'app.videoExtend.upload.authRequired' }, { status: 401 })
+  }
+
   const modelSlug = request.headers.get('x-video-model')
   const size = Number(request.headers.get('x-upload-size'))
   const contentType = request.headers.get('content-type')?.split(';')[0]?.toLowerCase() ?? ''

@@ -185,7 +185,10 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   if (!validateAiFeatureOptions(feature, input.variantSlug, pricingOptions)) {
     throw new Error('app.ai.jobs.error.invalid')
   }
-  const chargeCredits = calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
+  // Temporary: set AI_CREDITS_DISABLED=true to skip charging while the feature is being tested.
+  const chargeCredits = process.env.AI_CREDITS_DISABLED === 'true'
+    ? 0
+    : calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
   return db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
@@ -315,11 +318,13 @@ export async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<
       const field = feature.optionFields?.[option]
       return field ? [[field, value]] : []
     }))
+    const resolvedVideoField = run.videoField ?? feature.videoField
+    const resolvedVideoFormat = run.videoInputFormat ?? feature.videoInputFormat
     return {
       ...run.params,
       ...mappedOptions,
       [feature.promptField]: stored.prompt,
-      [feature.videoField]: feature.videoInputFormat === 'url_array' ? [videoUrl] : videoUrl,
+      [resolvedVideoField]: resolvedVideoFormat === 'url_array' ? [videoUrl] : videoUrl,
     }
   }
   return { ...run.params, ...(stored.options ?? {}), prompt: stored.prompt }

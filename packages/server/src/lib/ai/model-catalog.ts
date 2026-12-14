@@ -1,11 +1,20 @@
-import type { AiFeature } from './features'
+import type { AiFeature, AiFeatureVariant, AiPricingRule, VideoExtensionOption } from './features'
 
 /**
  * Model capabilities, Replicate input mappings, pinned versions and credit rules
  * live here. Keep provider credentials and deployment switches in environment
  * configuration.
  */
-type ConfiguredAiFeature = AiFeature & { enabled?: boolean }
+// Catalog input type. The parser fills in omitted values: feature `version` and
+// `credits` come from the default variant, and a variant's `credits` falls back
+// to its first extension option. Prices are defined by `pricingRules`.
+type ConfiguredAiFeatureVariant = Omit<AiFeatureVariant, 'credits'> & { credits?: number }
+type ConfiguredAiFeature = Omit<AiFeature, 'version' | 'credits' | 'variants'> & {
+  version?: string
+  credits?: number
+  variants?: Record<string, ConfiguredAiFeatureVariant>
+  enabled?: boolean
+}
 
 export type ImageToVideoModelVersion = {
   name: string
@@ -60,18 +69,48 @@ export const IMAGE_TO_VIDEO_MODELS: ImageToVideoModelFamily[] = [
   },
 ]
 
+/** Gemini Omni 1.2 Flash：延长 3–15s（每秒一档）；积分 = 分辨率单价 × 秒数。 */
+const GEMINI_OMNI_FLASH_RESOLUTIONS = ['360p', '720p', '1080p', '4k'] as const
+const GEMINI_OMNI_FLASH_CREDITS_PER_SECOND: Record<(typeof GEMINI_OMNI_FLASH_RESOLUTIONS)[number], number> = {
+  '360p': 30,
+  '720p': 50,
+  '1080p': 70,
+  '4k': 100,
+}
+
+function buildGeminiOmniFlashExtensionCatalog(): {
+  pricingRules: AiPricingRule[]
+  options: VideoExtensionOption[]
+} {
+  const options: VideoExtensionOption[] = []
+  const pricingRules: AiPricingRule[] = []
+  const resolutions = [...GEMINI_OMNI_FLASH_RESOLUTIONS]
+  const aspectRatios = ['adaptive']
+  for (let seconds = 3; seconds <= 15; seconds += 1) {
+    options.push({
+      seconds,
+      credits: GEMINI_OMNI_FLASH_CREDITS_PER_SECOND['360p'] * seconds,
+      resolutions,
+      aspectRatios,
+    })
+    for (const resolution of GEMINI_OMNI_FLASH_RESOLUTIONS) {
+      pricingRules.push({
+        when: { extensionSeconds: seconds, resolution },
+        credits: GEMINI_OMNI_FLASH_CREDITS_PER_SECOND[resolution] * seconds,
+      })
+    }
+  }
+  return { pricingRules, options }
+}
+
+const geminiOmniFlashExtensionCatalog = buildGeminiOmniFlashExtensionCatalog()
+
 export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
   'video-extend': {
-    // The sample credit amounts below have not been approved for production.
-    // Keep this model unavailable until the prices are reviewed.
-    enabled: false,
     kind: 'video_single',
-    version: 'ec4038031bd995587e826dc4774b9853fac3f6b513a31e06bbc0aabb8a1d47da',
-    credits: 100,
     promptField: 'prompt',
     imageFields: ['image'],
-    videoField: 'reference_videos',
-    videoInputFormat: 'url_array',
+    videoField: 'video',
     optionFields: {
       extensionSeconds: 'duration',
       resolution: 'resolution',
@@ -79,22 +118,18 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
       generateAudio: 'generate_audio',
       watermark: 'watermark',
     },
-    params: {
-      generate_audio: true,
-      output_format: 'mp4',
-    },
-    optionValues: {
-      resolution: ['480p', '720p'],
-      aspectRatio: ['adaptive'],
-      generateAudio: [true, false],
-      watermark: [false, true],
-    },
+    params: {},
     defaultVariant: 'bytedance/seedance-2.5',
     variants: {
       'bytedance/seedance-2.5': {
         name: 'Seedance 2.5',
         version: 'ec4038031bd995587e826dc4774b9853fac3f6b513a31e06bbc0aabb8a1d47da',
-        credits: 100,
+        videoField: 'reference_videos',
+        videoInputFormat: 'url_array',
+        params: {
+          generate_audio: true,
+          output_format: 'mp4',
+        },
         pricingRules: [
           { when: { extensionSeconds: 5, resolution: '480p', aspectRatio: 'adaptive' }, credits: 250 },
           { when: { extensionSeconds: 5, resolution: '720p', aspectRatio: 'adaptive' }, credits: 500 },
@@ -126,6 +161,23 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
             { seconds: 20, credits: 1000, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
             { seconds: 30, credits: 1500, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
           ],
+        },
+      },
+      'google/gemini-omni-1.2-flash': {
+        name: 'Gemini Omni 1.2 Flash',
+        version: 'af22a30c8609ad0448283a7d7187f0fda071c7f95d7d7fde270dba61a4ed0de8',
+        pricingRules: geminiOmniFlashExtensionCatalog.pricingRules,
+        optionValues: {
+          resolution: ['360p', '720p', '1080p', '4k'],
+          aspectRatio: ['adaptive'],
+        },
+        extension: {
+          sourceMaxDurationSeconds: 15,
+          sourceMaxBytes: 104857600,
+          maxOutputBytes: 536870912,
+          inputMode: 'source_video',
+          outputMode: 'full_video',
+          options: geminiOmniFlashExtensionCatalog.options,
         },
       },
     },

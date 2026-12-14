@@ -21,6 +21,7 @@ import { buildWorkspacePath } from "@/lib/workspace/paths";
 interface WorkspaceShellProps {
   children: React.ReactNode;
   locale: Locale;
+  initialSidebarCollapsed?: boolean;
   headerDictionary: HeaderDictionary;
   navDictionary: WorkspaceNavDictionary;
   chromeHeaderDictionary: WorkspaceChromeHeaderDictionary;
@@ -30,6 +31,7 @@ interface WorkspaceShellProps {
 export function WorkspaceShell({
   children,
   locale,
+  initialSidebarCollapsed = false,
   headerDictionary,
   navDictionary,
   chromeHeaderDictionary,
@@ -51,6 +53,7 @@ export function WorkspaceShell({
           sidebarDictionary={sidebarDictionary}
           brandName={brand.primary_name}
           homeAriaLabel={brand.home_aria_label}
+          initialSidebarCollapsed={initialSidebarCollapsed}
           mode="desktop"
         />
       </div>

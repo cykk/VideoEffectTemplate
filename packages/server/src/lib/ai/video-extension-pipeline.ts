@@ -143,7 +143,7 @@ export async function assembleVideoExtensionJob(jobId: string) {
 }
 
 function dimensionsFor(sourceWidth: number, sourceHeight: number, resolution: string, aspectRatio: string) {
-  const longEdge = Number.parseInt(resolution, 10)
+  const longEdge = resolution === '4k' ? 2160 : Number.parseInt(resolution, 10)
   if (!Number.isFinite(longEdge) || longEdge < 360 || longEdge > 2160) throw new Error('Unsupported extension resolution')
   const ratio = aspectRatio === 'adaptive'
     ? sourceWidth / sourceHeight

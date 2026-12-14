@@ -3,6 +3,7 @@ import { getEnv } from "@markless/shared/src/lib/config/env";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 120;
 
 const HOP_BY_HOP_HEADERS = new Set([
   "connection",
