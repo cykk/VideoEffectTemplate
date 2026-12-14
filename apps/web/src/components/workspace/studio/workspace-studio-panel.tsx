@@ -182,11 +182,11 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
       <div className="mb-4 shrink-0 pr-4">
         <div className="flex items-center gap-1 border-b border-neutral-800/50 pb-4" role="tablist" aria-label={dictionary.tasks.title}>
           <button type="button" role="tab" aria-selected={tab === "templates"} onClick={() => setTab("templates")}
-            className={tab === "templates" ? "rounded-lg border border-indigo-400 bg-indigo-950/30 px-3 py-1.5 text-sm font-medium text-indigo-200" : "rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"}>
+            className={tab === "templates" ? "cursor-pointer rounded-lg border border-indigo-400 bg-indigo-950/30 px-3 py-1.5 text-sm font-medium text-indigo-200" : "cursor-pointer rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"}>
             {dictionary.tabs.templates}
           </button>
           <button type="button" role="tab" aria-selected={tab === "tasks"} onClick={() => setTab("tasks")}
-            className={tab === "tasks" ? "rounded-lg border border-indigo-400 bg-indigo-950/30 px-3 py-1.5 text-sm font-medium text-indigo-200" : "rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"}>
+            className={tab === "tasks" ? "cursor-pointer rounded-lg border border-indigo-400 bg-indigo-950/30 px-3 py-1.5 text-sm font-medium text-indigo-200" : "cursor-pointer rounded-lg border border-transparent px-3 py-1.5 text-sm font-medium text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-200"}>
             {dictionary.tabs.myCreations}
           </button>
         </div>

@@ -55,7 +55,7 @@ export function BrandWordmark({
   hideOnMobile = false,
 }: BrandWordmarkProps) {
   const wordmarkColor =
-    variant === "light" ? "text-brand-100" : "text-brand-warm";
+    variant === "light" ? "text-neutral-100" : "text-brand-warm";
 
   return (
     <span

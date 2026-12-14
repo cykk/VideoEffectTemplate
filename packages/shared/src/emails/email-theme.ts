@@ -10,8 +10,8 @@ export const emailColors = {
     foreground: '#0F172A',
 
     // 品牌色
-    primary: '#0C7A7C',         // brand-600 (Teal)
-    primaryDark: '#26676A',     // brand-700 (Teal)
+    primary: '#4F46E5',         // Indigo-600
+    primaryDark: '#4338CA',     // Indigo-700
 
     // 中性色
     muted: '#64748B',           // slate-500
@@ -24,8 +24,8 @@ export const emailColors = {
     warningBorder: 'rgba(245, 158, 11, 0.2)',
 
     // 按钮
-    buttonGradient: 'linear-gradient(135deg, #39A5AD 0%, #0C7A7C 100%)',
+    buttonGradient: 'linear-gradient(135deg, #4F46E5 0%, #4338CA 100%)',
     buttonText: '#FFFFFF',
     buttonBorder: '1px solid rgba(255,255,255,0.1)',
-    buttonShadow: '0 8px 20px -6px rgba(12, 122, 124, 0.4)',
+    buttonShadow: '0 8px 20px -6px rgba(79, 70, 229, 0.4)',
 } as const;

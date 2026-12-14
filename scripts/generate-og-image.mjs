@@ -12,20 +12,20 @@ const escapeXml = (value) => value.replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;",
 })[character]);
 const mark = '<path d="M17.9 9.2A7.1 7.1 0 0 0 5.5 8.1M5.5 8.1V4.8M5.5 8.1h3.4M10.1 18.8a7.1 7.1 0 0 0 12.4 1.1m0 0v3.3m0-3.3h-3.4" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.2 10.1h6.2a3.7 3.7 0 0 1 0 7.4H12a3.7 3.7 0 0 1 0-7.4" stroke="white" stroke-width="2.6" stroke-linecap="round"/>';
-const icon = `<svg width="512" height="512" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="6" fill="#0C7A7C"/>${mark}</svg>`;
-const logoSvg = (width, height, symbolSize, fontSize, markFill = "#0C7A7C") => {
+const icon = `<svg width="512" height="512" viewBox="0 0 28 28" xmlns="http://www.w3.org/2000/svg"><rect width="28" height="28" rx="6" fill="#6366F1"/>${mark}</svg>`;
+const logoSvg = (width, height, symbolSize, fontSize, markFill = "#6366F1") => {
   const baseline = Math.round(height / 2 + fontSize * 0.34);
   const markY = Math.round((height - symbolSize) / 2);
   const textX = Math.round(symbolSize + width * 0.08);
   const symbol = `<svg x="${Math.round(width * 0.08)}" y="${markY}" width="${symbolSize}" height="${symbolSize}" viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="${markFill}"/>${mark}</svg>`;
-  return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${symbol}<text x="${textX}" y="${baseline}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="-2" fill="#153c3b">${escapeXml(brand)}</text></svg>`;
+  return `<svg width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">${symbol}<text x="${textX}" y="${baseline}" font-family="Arial, sans-serif" font-size="${fontSize}" font-weight="700" letter-spacing="-2" fill="#F9FAFB">${escapeXml(brand)}</text></svg>`;
 };
 const og = `<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" fill="#f7faf9"/>
-  <rect x="72" y="75" width="1056" height="480" rx="20" fill="#ffffff" stroke="#dbe5e3" stroke-width="2"/>
-  <svg x="128" y="166" width="88" height="88" viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="#0C7A7C"/>${mark}</svg>
-  <text x="244" y="225" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#153c3b">${escapeXml(brand)}</text>
-  <text x="128" y="370" font-family="Arial, sans-serif" font-size="23" fill="#475569">${escapeXml(description)}</text>
+  <rect width="1200" height="630" fill="#0A0A0F"/>
+  <rect x="72" y="75" width="1056" height="480" rx="20" fill="#1C1C24" stroke="#2A2A35" stroke-width="2"/>
+  <svg x="128" y="166" width="88" height="88" viewBox="0 0 28 28"><rect width="28" height="28" rx="6" fill="#6366F1"/>${mark}</svg>
+  <text x="244" y="225" font-family="Arial, sans-serif" font-size="54" font-weight="700" fill="#F9FAFB">${escapeXml(brand)}</text>
+  <text x="128" y="370" font-family="Arial, sans-serif" font-size="23" fill="#D1D5DB">${escapeXml(description)}</text>
 </svg>`;
 
 await mkdir(path.join(web, "public"), { recursive: true });

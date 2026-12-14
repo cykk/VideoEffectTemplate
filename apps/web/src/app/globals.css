@@ -23,35 +23,35 @@
 
     /* Surface（浅色底色系） */
     --color-surface-white: #FFFFFF;
-    --color-surface-subtle: #F1F5F9;
-    --color-surface-elevated: #E8EDF3;
-    --color-surface-border: #E2E8F0;
+    --color-surface-subtle: #141419;
+    --color-surface-elevated: #23232D;
+    --color-surface-border: #2A2A35;
 
-    /* Brand 品牌色色阶 (Teal) */
-    --color-brand-50: #F1FAFA;
-    --color-brand-100: #DCF3F4;
-    --color-brand-200: #BCE8EB;
-    --color-brand-300: #8ED9DD;
-    --color-brand-400: #58C1C8;
-    --color-brand-500: #39A5AD;
-    --color-brand-600: #0C7A7C;
-    --color-brand-700: #26676A;
-    --color-brand-800: #245457;
-    --color-brand-900: #214649;
-    --color-brand-950: #112D30;
+    /* Brand Indigo palette */
+    --color-brand-50: #EEF2FF;
+    --color-brand-100: #E0E7FF;
+    --color-brand-200: #C7D2FE;
+    --color-brand-300: #A5B4FC;
+    --color-brand-400: #818CF8;
+    --color-brand-500: #6366F1;
+    --color-brand-600: #4F46E5;
+    --color-brand-700: #4338CA;
+    --color-brand-800: #3730A3;
+    --color-brand-900: #312E81;
+    --color-brand-950: #1E3A8A;
 
     /* Accent 强调色色阶 (与 Brand 保持一致，实现单色极简设计) */
-    --color-accent-50: var(--color-brand-50);
-    --color-accent-100: var(--color-brand-100);
-    --color-accent-200: var(--color-brand-200);
-    --color-accent-300: var(--color-brand-300);
-    --color-accent-400: var(--color-brand-400);
-    --color-accent-500: var(--color-brand-500);
-    --color-accent-600: var(--color-brand-600);
-    --color-accent-700: var(--color-brand-700);
-    --color-accent-800: var(--color-brand-800);
-    --color-accent-900: var(--color-brand-900);
-    --color-accent-950: var(--color-brand-950);
+    --color-accent-50: #ECFEFF;
+    --color-accent-100: #CFFAFE;
+    --color-accent-200: #A5F3FC;
+    --color-accent-300: #67E8F9;
+    --color-accent-400: #22D3EE;
+    --color-accent-500: #06B6D4;
+    --color-accent-600: #0891B2;
+    --color-accent-700: #0E7490;
+    --color-accent-800: #155E75;
+    --color-accent-900: #164E63;
+    --color-accent-950: #083344;
 
     /* Studio（工作台深色底，对齐 zeovid Cinema Dark） */
     --color-studio-black: #0A0A0F;
@@ -148,49 +148,49 @@
      ======================================== */
 
     /* 背景和前景 */
-    --color-background: var(--color-slate-50);
-    --color-foreground: var(--color-slate-900);
-    --color-card: var(--color-surface-white);
-    --color-card-foreground: var(--color-slate-900);
-    --color-popover: var(--color-surface-white);
-    --color-popover-foreground: var(--color-slate-900);
-    --color-muted: var(--color-surface-subtle);
-    --color-muted-foreground: var(--color-slate-500);
+    --color-background: var(--color-studio-black);
+    --color-foreground: var(--color-neutral-50);
+    --color-card: var(--color-studio-card);
+    --color-card-foreground: var(--color-neutral-50);
+    --color-popover: var(--color-studio-card);
+    --color-popover-foreground: var(--color-neutral-50);
+    --color-muted: var(--color-studio-card);
+    --color-muted-foreground: var(--color-neutral-300);
 
-    /* 主色系 — brand-600 保证白字对比度 4.6:1 (WCAG AA) */
-    --color-primary: var(--color-brand-600);
+    /* Indigo is used for selection, focus, and interactive states. */
+    --color-primary: var(--color-indigo-500);
     --color-primary-foreground: #FFFFFF;
-    /* CTA：所有转化 / 付费 / 生成主按钮。浅色作用域沿用主色，深色作用域在 .workspace-theme 内覆盖为 Cyan + 深色字 */
-    --color-cta: var(--color-brand-600);
-    --color-cta-foreground: #FFFFFF;
-    --color-cta-hover: var(--color-brand-700);
-    --color-secondary: var(--color-surface-elevated);
-    --color-secondary-foreground: var(--color-slate-900);
-    --color-accent: var(--color-brand-600);
-    --color-accent-foreground: #FFFFFF;
+    /* Primary actions use Cyan with a dark foreground for contrast. */
+    --color-cta: var(--color-cyan-500);
+    --color-cta-foreground: #0A0A0F;
+    --color-cta-hover: var(--color-cyan-600);
+    --color-secondary: var(--color-studio-card);
+    --color-secondary-foreground: var(--color-neutral-50);
+    --color-accent: var(--color-cyan-500);
+    --color-accent-foreground: #0A0A0F;
 
     /* 交互状态 */
-    --color-border: var(--color-surface-border);
-    --color-input: var(--color-surface-border);
-    --color-ring: var(--color-brand-600);
+    --color-border: var(--color-studio-border);
+    --color-input: var(--color-studio-border);
+    --color-ring: var(--color-indigo-500);
 
-    /* 功能色 — 浅底 + 深色文字，浅色主题下对比度更佳 */
-    --color-success: #059669;
+    /* Semantic colors remain distinct by status. */
+    --color-success: var(--color-green-500);
     --color-success-foreground: #FFFFFF;
-    --color-warning: #D97706;
+    --color-warning: var(--color-amber-500);
     --color-warning-foreground: #FFFFFF;
-    --color-error: #DC2626;
+    --color-error: var(--color-red-500);
     --color-error-foreground: #FFFFFF;
-    --color-info: #2563EB;
+    --color-info: var(--color-blue-500);
     --color-info-foreground: #FFFFFF;
-    --color-destructive: #DC2626;
+    --color-destructive: var(--color-red-500);
     --color-destructive-foreground: #FFFFFF;
 
     /* 任务状态色 */
-    --color-processing: #D97706;
+    --color-processing: var(--color-amber-500);
     --color-processing-foreground: #FFFFFF;
-    --color-published: var(--color-brand-600);
-    --color-published-foreground: #FFFFFF;
+    --color-published: var(--color-cyan-500);
+    --color-published-foreground: #0A0A0F;
 
     /* ========================================
      组件颜色（Components）
@@ -199,38 +199,38 @@
      ======================================== */
 
     /* Sidebar */
-    --color-sidebar: var(--color-surface-subtle);
-    --color-sidebar-foreground: var(--color-foreground);
-    --color-sidebar-primary: var(--color-primary);
+    --color-sidebar: var(--color-studio-dark);
+    --color-sidebar-foreground: var(--color-neutral-50);
+    --color-sidebar-primary: var(--color-indigo-500);
     --color-sidebar-primary-foreground: #FFFFFF;
-    --color-sidebar-accent: var(--color-surface-elevated);
-    --color-sidebar-accent-foreground: var(--color-foreground);
-    --color-sidebar-border: var(--color-surface-border);
-    --color-sidebar-ring: var(--color-primary);
+    --color-sidebar-accent: var(--color-studio-card);
+    --color-sidebar-accent-foreground: var(--color-neutral-50);
+    --color-sidebar-border: var(--color-studio-border);
+    --color-sidebar-ring: var(--color-indigo-500);
 
     /* Workspace */
-    --color-workspace: var(--color-surface-white);
-    --color-workspace-foreground: var(--color-slate-900);
-    --color-panel: var(--color-surface-white);
-    --color-panel-foreground: var(--color-slate-900);
-    --color-elevated: var(--color-surface-elevated);
-    --color-elevated-foreground: var(--color-slate-900);
+    --color-workspace: var(--color-studio-black);
+    --color-workspace-foreground: var(--color-neutral-50);
+    --color-panel: var(--color-studio-card);
+    --color-panel-foreground: var(--color-neutral-50);
+    --color-elevated: var(--color-studio-elevated);
+    --color-elevated-foreground: var(--color-neutral-50);
 
     /* Charts */
-    --color-chart-1: var(--color-brand-600);
-    --color-chart-2: var(--color-brand-400);
-    --color-chart-3: #2563EB;
-    --color-chart-4: #D97706;
-    --color-chart-5: #059669;
+    --color-chart-1: var(--color-indigo-500);
+    --color-chart-2: var(--color-cyan-500);
+    --color-chart-3: var(--color-blue-500);
+    --color-chart-4: var(--color-amber-500);
+    --color-chart-5: var(--color-green-500);
 
     /* ========================================
      RGB 通道变量（用于 rgba() 透明度场景）
      ======================================== */
-    --color-brand-600-rgb: 12 122 124;
-    --color-brand-500-rgb: 57 165 173;
+    --color-brand-600-rgb: 79 70 229;
+    --color-brand-500-rgb: 99 102 241;
     --color-slate-300-rgb: 203 213 225;
     --color-slate-400-rgb: 148 163 184;
-    --color-primary-rgb: var(--color-brand-600-rgb);
+    --color-primary-rgb: 99 102 241;
 
     /* ========================================
      工具组件颜色（Tool Components）
@@ -238,56 +238,56 @@
      ======================================== */
 
     /* 工具卡片 */
-    --color-video-card: var(--color-surface-white);
-    --color-video-card-foreground: var(--color-slate-900);
-    --color-video-card-border: var(--color-surface-border);
-    --color-video-card-hover: var(--color-surface-subtle);
+    --color-video-card: var(--color-studio-card);
+    --color-video-card-foreground: var(--color-neutral-50);
+    --color-video-card-border: var(--color-studio-border);
+    --color-video-card-hover: var(--color-studio-elevated);
 
     /* 预览区域 */
-    --color-player-bg: var(--color-slate-900);
-    --color-player-controls: var(--color-slate-800);
-    --color-player-progress: var(--color-primary);
-    --color-player-text: #FFFFFF;
+    --color-player-bg: var(--color-studio-black);
+    --color-player-controls: var(--color-studio-elevated);
+    --color-player-progress: var(--color-indigo-500);
+    --color-player-text: var(--color-neutral-50);
 
     /* 状态徽章 */
-    --color-badge-draft: var(--color-slate-500);
+    --color-badge-draft: var(--color-neutral-500);
     --color-badge-draft-foreground: #FFFFFF;
-    --color-badge-processing: #D97706;
+    --color-badge-processing: var(--color-amber-500);
     --color-badge-processing-foreground: #FFFFFF;
-    --color-badge-published: var(--color-brand-600);
-    --color-badge-published-foreground: #FFFFFF;
-    --color-badge-error: #DC2626;
+    --color-badge-published: var(--color-cyan-500);
+    --color-badge-published-foreground: #0A0A0F;
+    --color-badge-error: var(--color-red-500);
     --color-badge-error-foreground: #FFFFFF;
 
     /* 上传区域 */
-    --color-upload-border: var(--color-slate-300);
-    --color-upload-border-hover: var(--color-primary);
-    --color-upload-bg: var(--color-surface-subtle);
-    --color-upload-bg-hover: var(--color-brand-50);
-    --color-upload-text: var(--color-slate-500);
-    --color-upload-icon: var(--color-primary);
+    --color-upload-border: var(--color-studio-border);
+    --color-upload-border-hover: var(--color-indigo-500);
+    --color-upload-bg: var(--color-studio-card);
+    --color-upload-bg-hover: var(--color-studio-elevated);
+    --color-upload-text: var(--color-neutral-400);
+    --color-upload-icon: var(--color-indigo-500);
 
     /* 进度条 */
-    --color-progress-bg: var(--color-slate-200);
-    --color-progress-fill: var(--color-primary);
-    --color-progress-success: #059669;
-    --color-progress-error: #DC2626;
+    --color-progress-bg: var(--color-studio-border);
+    --color-progress-fill: var(--color-indigo-500);
+    --color-progress-success: var(--color-green-500);
+    --color-progress-error: var(--color-red-500);
 
     /* ========================================
      Landing Page 专用颜色
      ======================================== */
-    --color-landing-features: var(--color-surface-subtle);
-    --color-landing-section: var(--color-surface-white);
-    --color-landing-faq: var(--color-surface-subtle);
-    --color-landing-surface-secondary: var(--color-surface-elevated);
+    --color-landing-features: #0E0E14;
+    --color-landing-section: #08080C;
+    --color-landing-faq: #0D0D12;
+    --color-landing-surface-secondary: #0C0C11;
 
     /* ========================================
      Landing Page 专用光效 (Images/Gradients)
      ======================================== */
-    --background-image-landing-glow: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(12, 122, 124, 0.11), rgba(255, 255, 255, 0));
+    --background-image-landing-glow: radial-gradient(ellipse 80% 80% at 50% -20%, rgba(99, 102, 241, 0.05), rgba(255, 255, 255, 0));
 
     /* Hero 渐变背景 */
-    --gradient-hero: radial-gradient(ellipse at top, var(--color-primary) 0%, var(--color-surface-subtle) 50%);
+    --gradient-hero: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.18) 0%, var(--color-studio-black) 55%);
 }
 
 :root {
@@ -365,7 +365,7 @@
 
     --radius: 0.625rem;
 
-    /* 滚动条（浅色默认；工作台在 .workspace-theme 内覆盖） */
+    /* Scrollbar defaults for the Cinema Dark interface. */
     --scrollbar-track: var(--color-slate-50);
     --scrollbar-thumb: var(--color-slate-300);
     --scrollbar-thumb-hover: var(--color-slate-400);
@@ -427,7 +427,7 @@
         line-height: var(--leading-tight);
     }
 
-    /* 自定义滚动条样式 - Ocean Clean Light */
+    /* Custom scrollbar styles */
     /* Webkit浏览器 (Chrome, Safari, Edge) */
     *::-webkit-scrollbar {
         width: 8px;
@@ -565,11 +565,11 @@
      * 交互色（Indigo）与 Generate（Cyan）保持不变。
      */
     .bg-brand-warm {
-        background-image: linear-gradient(135deg, #6366F1 0%, #D946EF 55%, #EC4899 100%);
+        background-image: linear-gradient(135deg, #4F46E5 0%, #6366F1 55%, #06B6D4 100%);
     }
 
     .text-brand-warm {
-        background-image: linear-gradient(135deg, #818CF8 0%, #E879F9 55%, #F472B6 100%);
+        background-image: linear-gradient(135deg, #818CF8 0%, #6366F1 55%, #22D3EE 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -579,7 +579,7 @@
         border-color: transparent;
         background-image:
             linear-gradient(var(--color-studio-card), var(--color-studio-card)),
-            linear-gradient(135deg, #6366F1 0%, #D946EF 55%, #EC4899 100%);
+            linear-gradient(135deg, #4F46E5 0%, #6366F1 55%, #06B6D4 100%);
         background-origin: border-box;
         background-clip: padding-box, border-box;
     }
@@ -663,7 +663,7 @@
 }
 
 .slider::-webkit-slider-thumb:hover {
-    background: var(--color-brand-500);
+    background: var(--color-indigo-400);
     box-shadow: 0 4px 12px rgb(var(--color-primary-rgb) / 0.5);
 }
 
@@ -679,7 +679,7 @@
 }
 
 .slider::-moz-range-thumb:hover {
-    background: var(--color-brand-500);
+    background: var(--color-indigo-400);
     box-shadow: 0 4px 12px rgb(var(--color-primary-rgb) / 0.5);
 }
 
@@ -691,11 +691,6 @@
     position: relative;
 }
 
-/* ========================================
-   Toast 配色方案 - Ocean Clean Light
-   深色文字 + 白色背景 + 柔和阴影
-   ======================================== */
-
 .toaster,
 .toaster.group {
     font-family: inherit !important;
@@ -703,10 +698,10 @@
 
 [data-sonner-toast],
 [data-sonner-toast][data-styled="true"] {
-    background-color: var(--color-surface-white) !important;
-    color: var(--color-slate-900) !important;
-    border: 1px solid var(--color-surface-border) !important;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+    background-color: var(--color-studio-elevated) !important;
+    color: var(--color-neutral-50) !important;
+    border: 1px solid var(--color-studio-border) !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
     padding: 12px 20px !important;
     font-size: 15px !important;
     line-height: 1.5 !important;
@@ -719,15 +714,15 @@
 [data-sonner-toast][data-styled="true"][data-type="error"],
 [data-sonner-toast][data-styled="true"][data-type="success"],
 [data-sonner-toast][data-styled="true"][data-type="info"] {
-    background-color: var(--color-surface-white) !important;
-    color: var(--color-slate-900) !important;
+    background-color: var(--color-studio-elevated) !important;
+    color: var(--color-neutral-50) !important;
 }
 
 [data-sonner-toast] [data-title],
 [data-sonner-toast] [data-description],
 [data-sonner-toast] [data-content],
 [data-sonner-toast] div {
-    color: var(--color-slate-900) !important;
+    color: var(--color-neutral-50) !important;
 }
 
 [data-sonner-toast] [data-close-button],
@@ -804,7 +799,7 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     --scrollbar-thumb-hover: var(--color-studio-border);
 
     /* ---- 以下语义 token 与 zeovid globals.css 逐项一致 ---- */
-    /* 派生 token 一律直指原子色，避免 var(--color-primary) 在 :root 被预先解析成 Teal */
+    /* Derived tokens point directly to palette colors. */
 
     /* 背景和前景 */
     --color-background: var(--color-studio-black);
@@ -826,7 +821,7 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     --color-secondary: var(--color-studio-card);
     --color-secondary-foreground: var(--color-neutral-50);
     --color-accent: var(--color-cyan-500);
-    --color-accent-foreground: #FFFFFF;
+    --color-accent-foreground: #0A0A0F;
 
     /* 交互状态 */
     --color-border: var(--color-studio-border);
@@ -849,7 +844,7 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     --color-processing: var(--color-amber-500);
     --color-processing-foreground: #FFFFFF;
     --color-published: var(--color-cyan-500);
-    --color-published-foreground: #FFFFFF;
+    --color-published-foreground: #0A0A0F;
 
     /* Sidebar */
     --color-sidebar: var(--color-studio-dark);
@@ -894,7 +889,7 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     --color-badge-processing: var(--color-amber-500);
     --color-badge-processing-foreground: #FFFFFF;
     --color-badge-published: var(--color-cyan-500);
-    --color-badge-published-foreground: #FFFFFF;
+    --color-badge-published-foreground: #0A0A0F;
     --color-badge-error: var(--color-red-500);
     --color-badge-error-foreground: #FFFFFF;
 
@@ -921,7 +916,9 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     --gradient-hero: radial-gradient(ellipse at top, rgba(99, 102, 241, 0.18) 0%, var(--color-studio-black) 55%);
 }
 
-/* 工作台内 Toast：与 zeovid Cinema Dark Pro 一致（覆盖上方 !important 的浅色规则） */
+/* Admin uses the same dark palette as every other Reeloop workspace route. */
+
+/* Dark toast styling */
 .workspace-theme [data-sonner-toast],
 .workspace-theme [data-sonner-toast][data-styled="true"],
 .workspace-theme [data-sonner-toast][data-styled="true"][data-type] {
@@ -942,7 +939,7 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     white-space: nowrap !important;
 }
 
-/* 工作台内滑块 hover：与 zeovid 一致（Indigo-400），避免回落到 Teal brand-500 */
+/* Slider hover follows Zeovid Indigo. */
 .workspace-theme .slider::-webkit-slider-thumb:hover,
 .workspace-theme .slider::-moz-range-thumb:hover {
     background: var(--color-indigo-400);

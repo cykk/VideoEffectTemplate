@@ -140,7 +140,7 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
                       <div className="flex items-center gap-4 min-w-0 flex-1">
                         <div
                           className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${
-                            isCredit ? "bg-emerald-100 text-emerald-600" : "bg-amber-100 text-amber-600"
+                            isCredit ? "bg-emerald-500/10 text-emerald-400" : "bg-amber-500/10 text-amber-400"
                           }`}
                         >
                           {isCredit ? <Plus className="w-5 h-5" /> : <Minus className="w-5 h-5" />}
@@ -150,13 +150,13 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
                           <div className="font-medium text-foreground">{record.description}</div>
                           <div className="text-sm text-muted-foreground mt-0.5 flex items-center gap-2 flex-wrap">
                             <span>{record.date}</span>
-                            <span className="w-1 h-1 rounded-full bg-slate-300" />
+                            <span className="w-1 h-1 rounded-full bg-neutral-600" />
                             <span className="capitalize">{record.type}</span>
                           </div>
                         </div>
                       </div>
 
-                      <div className={`text-lg font-semibold shrink-0 ${isCredit ? "text-emerald-600" : "text-amber-600"}`}>
+                      <div className={`text-lg font-semibold shrink-0 ${isCredit ? "text-emerald-400" : "text-amber-400"}`}>
                         {isCredit ? "+" : ""}
                         {record.amount}
                       </div>
@@ -167,7 +167,7 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
             </div>
           ) : (
             <div className="p-12 text-center">
-              <AlertCircle className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+              <AlertCircle className="w-12 h-12 text-neutral-500 mx-auto mb-4" />
               <p className="text-muted-foreground">{dict.history.empty}</p>
               <div className="mt-4 inline-flex items-center gap-2 text-sm text-muted-foreground/70">
                 <Zap className="w-4 h-4" />

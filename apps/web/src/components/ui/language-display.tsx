@@ -40,7 +40,7 @@ export function LanguageOptionDisplay({
     return (
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-sm font-medium leading-tight text-slate-700",
+          "min-w-0 flex-1 truncate text-sm font-medium leading-tight text-neutral-200",
           className
         )}
       >
@@ -56,10 +56,10 @@ export function LanguageOptionDisplay({
         className
       )}
     >
-      <span className="w-full truncate text-sm font-medium leading-tight text-slate-700">
+      <span className="w-full truncate text-sm font-medium leading-tight text-neutral-200">
         {label}
       </span>
-      <span className="w-full truncate text-xs leading-tight text-slate-500">
+      <span className="w-full truncate text-xs leading-tight text-neutral-400">
         {nativeLabel}
       </span>
     </span>
@@ -77,7 +77,7 @@ export function LanguageSelectedDisplay({
     return (
       <span
         className={cn(
-          "min-w-0 flex-1 truncate text-sm font-medium text-slate-900",
+          "min-w-0 flex-1 truncate text-sm font-medium text-neutral-50",
           className
         )}
       >
@@ -89,15 +89,15 @@ export function LanguageSelectedDisplay({
   return (
     <span
       className={cn(
-        "min-w-0 flex-1 truncate text-sm font-medium text-slate-900",
+        "min-w-0 flex-1 truncate text-sm font-medium text-neutral-50",
         className
       )}
     >
       <span>{label}</span>
-      <span className="text-slate-300" aria-hidden="true">
+      <span className="text-neutral-300" aria-hidden="true">
         {" \u00b7 "}
       </span>
-      <span className="text-slate-500">{nativeLabel}</span>
+      <span className="text-neutral-400">{nativeLabel}</span>
     </span>
   );
 }

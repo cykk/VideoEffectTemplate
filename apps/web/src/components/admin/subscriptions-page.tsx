@@ -27,7 +27,7 @@ const SUBSCRIPTION_STATUSES = [
 ] as const;
 
 const filterFieldFocusClassName =
-  "focus:border-slate-400 focus:ring-0 focus-visible:border-slate-400 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none";
+  "focus:border-indigo-400 focus:ring-0 focus-visible:border-indigo-400 focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:outline-none";
 
 const filterSelectClassName = cn(
   "h-9 min-w-[10rem] rounded-md border border-input bg-transparent px-3 text-sm shadow-xs transition-[color,box-shadow] outline-none",
@@ -35,7 +35,7 @@ const filterSelectClassName = cn(
 );
 
 const pageSizeSelectClassName = cn(
-  "h-8 w-16 shrink-0 rounded-md border border-input bg-white px-2 text-center text-sm tabular-nums shadow-xs transition-[color,box-shadow] outline-none",
+  "h-8 w-16 shrink-0 rounded-md border border-input bg-studio-card px-2 text-center text-sm tabular-nums shadow-xs transition-[color,box-shadow] outline-none",
   filterFieldFocusClassName,
 );
 
@@ -124,7 +124,7 @@ export function AdminSubscriptionsPage() {
       >
         <div className="relative w-full max-w-[16rem] sm:w-64">
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500"
             aria-hidden="true"
           />
           <Input
@@ -154,24 +154,24 @@ export function AdminSubscriptionsPage() {
       </form>
 
       {loading ? (
-        <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex items-center gap-3 text-sm text-slate-600">
-            <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
+        <div className="flex min-h-[220px] items-center justify-center rounded-xl border border-studio-border bg-studio-card shadow-sm">
+          <div className="flex items-center gap-3 text-sm text-neutral-300">
+            <Loader2 className="h-4 w-4 animate-spin text-indigo-400" />
             Loading subscriptions...
           </div>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-red-200 bg-red-50 p-5">
-          <p className="text-sm text-red-700">{error}</p>
+        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-5">
+          <p className="text-sm text-red-300">{error}</p>
           <Button className="mt-4" variant="outline" onClick={() => void reload()}>
             Retry
           </Button>
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-studio-border bg-studio-card shadow-sm">
           <Table>
-            <TableHeader className="bg-slate-50">
-              <TableRow className="border-slate-200 hover:bg-slate-50">
+            <TableHeader className="bg-studio-elevated">
+              <TableRow className="border-studio-border hover:bg-white/[0.06]">
                 <TableHead>Email</TableHead>
                 <TableHead>Plan</TableHead>
                 <TableHead>Billing</TableHead>
@@ -182,30 +182,30 @@ export function AdminSubscriptionsPage() {
             </TableHeader>
             <TableBody>
               {rows.length === 0 ? (
-                <TableRow className="border-slate-200 hover:bg-white">
-                  <TableCell colSpan={6} className="text-slate-500">
+                <TableRow className="border-studio-border hover:bg-white/[0.06]">
+                  <TableCell colSpan={6} className="text-neutral-400">
                     No subscriptions found.
                   </TableCell>
                 </TableRow>
               ) : (
                 rows.map((subscription) => (
-                  <TableRow key={subscription.id} className="border-slate-200 hover:bg-slate-50/70">
-                    <TableCell className="text-slate-700">
+                  <TableRow key={subscription.id} className="border-studio-border hover:bg-white/[0.06]">
+                    <TableCell className="text-neutral-200">
                       {subscription.userEmail ?? "-"}
                     </TableCell>
-                    <TableCell className="font-medium text-slate-900">
+                    <TableCell className="font-medium text-neutral-50">
                       {subscription.planLabel}
                     </TableCell>
-                    <TableCell className="text-slate-700">
+                    <TableCell className="text-neutral-200">
                       {formatSubscriptionBillingInterval(subscription.interval)}
                     </TableCell>
-                    <TableCell className="capitalize text-slate-700">
+                    <TableCell className="capitalize text-neutral-200">
                       {subscription.status.replace(/_/g, " ")}
                     </TableCell>
-                    <TableCell className="capitalize text-slate-700">
+                    <TableCell className="capitalize text-neutral-200">
                       {subscription.provider}
                     </TableCell>
-                    <TableCell className="text-slate-700">
+                    <TableCell className="text-neutral-200">
                       {subscription.currentPeriodEnd
                         ? new Date(subscription.currentPeriodEnd).toLocaleString()
                         : "-"}
@@ -215,13 +215,13 @@ export function AdminSubscriptionsPage() {
               )}
             </TableBody>
           </Table>
-          <div className="flex flex-col gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 border-t border-studio-border px-4 py-3 text-sm text-neutral-300 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <p className="tabular-nums text-slate-500">
+              <p className="tabular-nums text-neutral-400">
                 {pagination.total.toLocaleString()}{" "}
                 {pagination.total === 1 ? "subscription" : "subscriptions"}
               </p>
-              <label className="flex items-center gap-2 text-slate-500">
+              <label className="flex items-center gap-2 text-neutral-400">
                 <span className="whitespace-nowrap">Rows per page</span>
                 <select
                   value={pageSize}

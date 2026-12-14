@@ -168,7 +168,7 @@ Next.js App Router 会通过**文件约定**自动识别并注入 `<head>` 中�
 
 ### 设计源与页面 Logo 的关系
 
-- Favicon 系列（`icon.*`、`favicon.ico`、`apple-icon.png`）：带品牌底色 `#0C7A7C` 的完整图标
+- Favicon 系列（`icon.*`、`favicon.ico`、`apple-icon.png`）：使用 Zeovid Indigo `#6366F1` 底色的完整图标
 - 页面 Logo（`LogoMark` 组件）：无底色，使用 `currentColor`，用于 Header 等 UI 场景
 
 两者图形一致，但用途与样式不同，修改设计时需分别检查。

@@ -132,6 +132,7 @@ export function Header({
               signUpText={signUpText}
               onLoginClick={handleMarketingLogin}
               onSignUpClick={handleMarketingSignUp}
+              variant="dark"
             />
           ) : (
             <div className="flex items-center gap-3">
@@ -224,6 +225,7 @@ export function Header({
                     handleMarketingSignUp();
                   }}
                   layout="vertical"
+                  variant="dark"
                 />
               ) : (
                 <div className="flex w-full flex-col gap-2">

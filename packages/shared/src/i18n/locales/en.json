@@ -3179,7 +3179,11 @@
         },
         "actions": {
           "open_menu": "Open menu",
-          "close_menu": "Close menu"
+          "close_menu": "Close menu",
+          "back_to_dashboard": "Back to Dashboard"
+        },
+        "navigation": {
+          "settings_title": "Settings"
         }
       }
     },

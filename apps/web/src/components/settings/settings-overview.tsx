@@ -57,8 +57,8 @@ export function SettingsOverview({ locale, dictionary, stats }: SettingsOverview
         <div className="cursor-default rounded-xl border border-neutral-200 bg-card p-6 transition-shadow hover:shadow-md dark:border-border dark:bg-card">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-blue-50 p-2 dark:bg-blue-900/20">
-                <Sparkles className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <div className="rounded-lg bg-cyan-500/10 p-2">
+                <Sparkles className="h-5 w-5 text-indigo-400" />
               </div>
               <span className="text-lg font-medium text-neutral-900 dark:text-foreground">
                 {SettingsPage.overviewCards.credits.label}
@@ -67,7 +67,7 @@ export function SettingsOverview({ locale, dictionary, stats }: SettingsOverview
             <Button
               size="sm"
               onClick={() => setIsUpgradeModalOpen(true)}
-              className="cursor-pointer border-0 bg-neutral-900 text-white shadow-sm hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+              className="cursor-pointer border-0 bg-cta text-cta-foreground shadow-sm hover:bg-cta-hover"
             >
               <Plus className="size-4" aria-hidden="true" />
               {SettingsPage.overviewCards.credits.button}
@@ -112,8 +112,8 @@ export function SettingsOverview({ locale, dictionary, stats }: SettingsOverview
         <div className="cursor-default rounded-xl border border-neutral-200 bg-card p-6 transition-shadow hover:shadow-md dark:border-border dark:bg-card">
           <div className="mb-6 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="rounded-lg bg-purple-50 p-2 dark:bg-purple-900/20">
-                <Crown className="h-5 w-5 text-purple-600 dark:text-purple-400" />
+              <div className="rounded-lg bg-indigo-500/10 p-2">
+                <Crown className="h-5 w-5 text-indigo-400" />
               </div>
               <span className="text-lg font-medium text-neutral-900 dark:text-foreground">
                 {SettingsPage.overviewCards.plan.label}
@@ -122,7 +122,7 @@ export function SettingsOverview({ locale, dictionary, stats }: SettingsOverview
             <Link href={subscriptionHref}>
               <Button
                 size="sm"
-                className="cursor-pointer border-0 bg-neutral-900 text-white shadow-sm transition-colors hover:bg-neutral-800 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
+                className="cursor-pointer border-0 bg-cta text-cta-foreground shadow-sm transition-colors hover:bg-cta-hover"
               >
                 {SettingsPage.overviewCards.plan.button}
               </Button>

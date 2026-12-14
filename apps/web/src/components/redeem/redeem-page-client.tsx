@@ -192,7 +192,7 @@ export function RedeemPageClient() {
           <div className="space-y-5 px-8 py-8 sm:px-9">
             {success ? (
               <div className="space-y-5 text-center">
-                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                <div className="mx-auto flex size-14 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
                   <CheckCircle2 className="size-7" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">

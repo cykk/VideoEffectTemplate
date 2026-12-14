@@ -9,10 +9,10 @@ const cards = [
 
 export function AdminOverviewPage() {
   return (
-    <div className="text-slate-900">
+    <div className="text-neutral-50">
       <div className="mb-8">
         <h1 className="text-2xl font-bold">Admin Overview</h1>
-        <p className="mt-2 text-slate-600">Quick access to core SaaS controls.</p>
+        <p className="mt-2 text-neutral-300">Quick access to core SaaS controls.</p>
       </div>
 
       <div className="grid gap-6 md:grid-cols-2">
@@ -20,10 +20,10 @@ export function AdminOverviewPage() {
           <Link
             key={card.title}
             href={card.href}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:border-brand-300 hover:shadow-md"
+            className="rounded-2xl border border-studio-border bg-studio-card p-6 shadow-sm transition hover:border-indigo-500/40 hover:shadow-md"
           >
             <h2 className="text-lg font-semibold">{card.title}</h2>
-            <p className="mt-2 text-sm text-slate-600">{card.description}</p>
+            <p className="mt-2 text-sm text-neutral-300">{card.description}</p>
           </Link>
         ))}
       </div>

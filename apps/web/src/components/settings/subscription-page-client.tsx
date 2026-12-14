@@ -54,8 +54,8 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
   const isActive = subscription.status === SUBSCRIPTION_STATUS.ACTIVE;
   const statusLabel = isCancelScheduled ? dict.status.canceled : dict.status.active;
   const statusColor = isCancelScheduled
-    ? "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800"
-    : "bg-green-100 text-green-700 border-green-200 dark:bg-green-900/30 dark:text-green-400 dark:border-green-800";
+    ? "bg-amber-500/10 text-amber-400 border-amber-500/30"
+    : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
   const periodEndDate = subscription.currentPeriodEnd
     ? formatAppDate(subscription.currentPeriodEnd, locale)
     : "-";
@@ -65,10 +65,10 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
     <div>
       {isCancelScheduled && (
         <div className="mb-6">
-          <Alert className="bg-amber-500/10 border-amber-500/20 text-amber-700 dark:text-amber-400">
-            <AlertTriangle className="h-4 w-4 stroke-amber-600 dark:stroke-amber-400" />
-            <AlertTitle className="mb-1 font-bold text-amber-800 dark:text-amber-300">{dict.cancelAlert.title}</AlertTitle>
-            <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-medium !text-amber-800 dark:!text-amber-200">
+          <Alert className="border-amber-500/20 bg-amber-500/10 text-amber-200">
+            <AlertTriangle className="h-4 w-4 stroke-amber-400" />
+            <AlertTitle className="mb-1 font-bold text-amber-300">{dict.cancelAlert.title}</AlertTitle>
+            <AlertDescription className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-medium !text-amber-200">
               <span>{dict.cancelAlert.description.replace("{date}", periodEndDate)}</span>
               <div className="shrink-0">
                 <ResumeSubscriptionButton locale={locale} variant="alert" />
@@ -79,16 +79,16 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
       )}
 
       <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-neutral-900 dark:text-foreground mb-2">{dict.header.title}</h1>
-        <p className="text-base text-neutral-600 dark:text-neutral-400">{dict.header.description}</p>
+        <h1 className="mb-2 text-2xl font-bold text-foreground">{dict.header.title}</h1>
+        <p className="text-base text-neutral-400">{dict.header.description}</p>
       </div>
       {subscription.provider === 'waffo' && <WaffoManagement currentPlan={subscription.planId || ''} scheduled={Boolean(subscription.scheduledPlanId)} />}
 
-      <div className="rounded-xl border border-neutral-200 dark:border-border bg-card dark:bg-card p-6 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
           <div className="flex items-start gap-4">
-            <div className={`p-3 rounded-xl ${isActive ? "bg-purple-50 dark:bg-purple-900/20" : "bg-neutral-100 dark:bg-elevated"}`}>
-              <Crown className={`w-8 h-8 ${isActive ? "text-purple-600 dark:text-purple-400" : "text-neutral-500 dark:text-neutral-400"}`} />
+            <div className={`rounded-xl p-3 ${isActive ? "bg-indigo-500/10" : "bg-elevated"}`}>
+              <Crown className={`w-8 h-8 ${isActive ? "text-indigo-400" : "text-neutral-400"}`} />
             </div>
             <div>
               <div className="flex items-center gap-3 mb-1">
@@ -106,24 +106,24 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-6 border-t border-neutral-100 dark:border-border">
+      <div className="grid grid-cols-1 gap-6 border-t border-border pt-6 md:grid-cols-2">
           <div>
-            <div className="text-sm text-neutral-500 dark:text-neutral-400 mb-1">
+            <div className="mb-1 text-sm text-neutral-400">
               {isCancelScheduled ? dict.details.accessExpiresOn : dict.details.nextBillingDate}
             </div>
-            <div className={`text-base font-medium ${isCancelScheduled ? "text-amber-600 dark:text-amber-500" : "text-neutral-900 dark:text-foreground"}`}>
+            <div className={`text-base font-medium ${isCancelScheduled ? "text-amber-400" : "text-foreground"}`}>
               {periodEndDate}
             </div>
           </div>
           <div>
-            <div className="text-sm text-neutral-500 dark:text-neutral-400 mb-1">{dict.details.creditsPerPeriod}</div>
-            <div className="text-base font-medium text-neutral-900 dark:text-foreground">
+            <div className="mb-1 text-sm text-neutral-400">{dict.details.creditsPerPeriod}</div>
+            <div className="text-base font-medium text-foreground">
               {formatAppNumber(subscription.creditsPerPeriod, locale)}
             </div>
           </div>
         </div>
 
-        <div className="mt-8 p-4 rounded-lg bg-neutral-50 dark:bg-card flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 rounded-lg bg-elevated p-4 sm:flex-row">
           {isActive && !isCancelScheduled ? (
             <>
               <div className="text-sm text-neutral-500 dark:text-neutral-400 text-center sm:text-left">
@@ -133,7 +133,7 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
             </>
           ) : (
             <div className="w-full flex items-center justify-between">
-              <div className="flex items-center gap-2 text-amber-600 dark:text-amber-500">
+              <div className="flex items-center gap-2 text-amber-400">
                 <AlertTriangle className="w-5 h-5" />
                 <span className="text-sm font-medium">{dict.actions.expiringHint}</span>
               </div>
@@ -142,14 +142,14 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
           )}
         </div>
 
-        <div className="mt-4 rounded-lg border border-neutral-200 bg-card p-4 dark:border-border dark:bg-card">
-          <h3 className="text-sm font-semibold text-neutral-900 dark:text-foreground">
+        <div className="mt-4 rounded-lg border border-border bg-card p-4">
+          <h3 className="text-sm font-semibold text-foreground">
             {dict.actions.planChanges.title}
           </h3>
-          <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+          <p className="mt-1 text-sm text-neutral-400">
             {dict.actions.planChanges.description}
           </p>
-          {supportEmail ? <p className="mt-3 text-sm text-neutral-600 dark:text-neutral-400">
+          {supportEmail ? <p className="mt-3 text-sm text-neutral-400">
             {dict.actions.planChanges.contactPrefix}{" "}
             <a
               href={`mailto:${supportEmail}`}

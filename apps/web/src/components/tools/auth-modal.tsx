@@ -86,7 +86,7 @@ export function AuthModal({
                     />
 
                     {!isSuccess ? (
-                        <div className="border-t border-slate-100 pt-4 text-center text-sm text-muted-foreground">
+                        <div className="border-t border-studio-border pt-4 text-center text-sm text-muted-foreground">
                             {mode === "signin" ? (
                                 <>
                                     {dictionary.modeSwitch.noAccount}{" "}

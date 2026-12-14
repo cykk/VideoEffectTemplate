@@ -15,7 +15,7 @@ export function RichTextContent({ segments }: RichTextContentProps) {
                     return (
                         <code
                             key={`code-${index}`}
-                            className="rounded bg-slate-200 px-1 py-0.5 text-xs text-slate-800"
+                            className="rounded bg-studio-elevated px-1 py-0.5 text-xs text-neutral-100"
                         >
                             {segment.value}
                         </code>

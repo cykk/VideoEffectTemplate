@@ -643,6 +643,10 @@ export interface ComponentMembershipSidebarDictionary {
     actions: {
         open_menu: string;
         close_menu: string;
+        back_to_dashboard: string;
+    };
+    navigation: {
+        settings_title: string;
     };
 }
 

@@ -28,7 +28,7 @@ export default async function NotFound() {
       <div className="mt-8 flex gap-4">
         <Link
           href={resolveHref(locale, "/")}
-          className="rounded-lg bg-neutral-900 px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+          className="rounded-lg bg-cta px-6 py-2.5 text-sm font-medium text-cta-foreground transition-colors hover:bg-cta-hover"
         >
           {dict.backHome}
         </Link>

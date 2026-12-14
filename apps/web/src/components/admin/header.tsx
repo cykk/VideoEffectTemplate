@@ -56,17 +56,17 @@ export function AdminHeader({ user }: { user: AdminHeaderUser }) {
     : (user?.email?.substring(0, 2).toUpperCase() || "AD");
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-x-4 border-b border-slate-200/80 bg-white px-6">
+    <header className="sticky top-0 z-30 flex h-16 items-center gap-x-4 border-b border-studio-border bg-studio-card px-6">
       
       {/* 左侧：面包屑 */}
-      <div className="flex flex-1 items-center gap-1.5 text-sm font-medium text-slate-500">
+      <div className="flex flex-1 items-center gap-1.5 text-sm font-medium text-neutral-400">
         {breadcrumbs.map((crumb, idx) => (
           <Fragment key={crumb.href}>
-             {idx > 0 && <ChevronRight className="h-4 w-4 text-slate-400" />}
+             {idx > 0 && <ChevronRight className="h-4 w-4 text-neutral-500" />}
              {crumb.isLast ? (
-                <span className="text-slate-900">{crumb.label}</span>
+                <span className="text-neutral-50">{crumb.label}</span>
              ) : (
-                <Link href={crumb.href} className="transition-colors hover:text-slate-900">
+                <Link href={crumb.href} className="transition-colors hover:text-neutral-50">
                   {crumb.label}
                 </Link>
              )}
@@ -79,18 +79,18 @@ export function AdminHeader({ user }: { user: AdminHeaderUser }) {
         
         {/* Search Placeholder */}
         <div className="hidden md:flex relative">
-           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+           <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-neutral-500" />
            <input 
               type="text" 
               placeholder="Search..." 
-              className="h-9 w-64 rounded-md border border-slate-200 bg-slate-50 pl-9 pr-4 text-sm text-slate-900 placeholder:text-slate-400 transition-all focus:outline-none focus:ring-1 focus:ring-brand-600"
+              className="h-9 w-64 rounded-md border border-studio-border bg-studio-elevated pl-9 pr-4 text-sm text-neutral-50 placeholder:text-neutral-500 transition-all focus:outline-none focus:ring-1 focus:ring-indigo-500"
            />
         </div>
 
-        <div className="hidden h-6 w-px bg-slate-200 md:block" />
+        <div className="hidden h-6 w-px bg-studio-border md:block" />
 
         {/* View Site Button */}
-        <Button variant="ghost" size="sm" className="hidden cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900 sm:flex" asChild>
+        <Button variant="ghost" size="sm" className="hidden cursor-pointer text-neutral-300 hover:bg-white/[0.06] hover:text-neutral-50 sm:flex" asChild>
           <Link href="/" target="_blank">
             <ExternalLink className="mr-2 h-4 w-4" />
             {dict.viewSite}
@@ -98,38 +98,38 @@ export function AdminHeader({ user }: { user: AdminHeaderUser }) {
         </Button>
 
         {/* Notifications */}
-        <Button variant="ghost" size="icon" className="cursor-pointer text-slate-600 hover:bg-slate-100 hover:text-slate-900">
+        <Button variant="ghost" size="icon" className="cursor-pointer text-neutral-300 hover:bg-white/[0.06] hover:text-neutral-50">
           <Bell className="h-5 w-5" />
         </Button>
 
         {/* User Menu */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative h-8 w-8 rounded-full cursor-pointer hover:bg-slate-100">
-              <Avatar className="h-8 w-8 border border-slate-200">
+            <Button variant="ghost" className="relative h-8 w-8 rounded-full cursor-pointer hover:bg-white/[0.06]">
+              <Avatar className="h-8 w-8 border border-studio-border">
                 <AvatarImage src={user?.image || undefined} alt={user?.name || "Admin"} />
-                <AvatarFallback className="bg-brand-600 text-xs text-white">{userInitials}</AvatarFallback>
+                <AvatarFallback className="bg-indigo-600 text-xs text-white">{userInitials}</AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent className="w-56 border-slate-200 bg-white text-slate-700" align="end" forceMount>
+          <DropdownMenuContent className="w-56 border-studio-border bg-studio-card text-neutral-200" align="end" forceMount>
             <DropdownMenuLabel className="font-normal">
               <div className="flex flex-col space-y-1">
-                <p className="text-sm font-medium leading-none text-slate-900">
+                <p className="text-sm font-medium leading-none text-neutral-50">
                     {user?.name || "Admin User"}
                 </p>
-                <p className="truncate text-xs leading-none text-slate-500">
+                <p className="truncate text-xs leading-none text-neutral-400">
                     {user?.email || "loading..."}
                 </p>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-slate-200" />
-            <DropdownMenuItem className="cursor-pointer focus:bg-slate-100 focus:text-slate-900" asChild>
+            <DropdownMenuSeparator className="bg-studio-border" />
+            <DropdownMenuItem className="cursor-pointer focus:bg-white/[0.06] focus:text-white" asChild>
                 <Link href="/settings/account" className="cursor-pointer">{dict.profile}</Link>
             </DropdownMenuItem>
-            <DropdownMenuSeparator className="bg-slate-200" />
+            <DropdownMenuSeparator className="bg-studio-border" />
             <DropdownMenuItem 
-                className="cursor-pointer text-red-600 focus:bg-red-50 focus:text-red-700"
+                className="cursor-pointer text-red-400 focus:bg-red-500/10 focus:text-red-300"
                 onClick={handleSignOut}
             >
               {dict.logout}

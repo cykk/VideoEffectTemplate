@@ -57,7 +57,7 @@ export function SubscriptionUpgradeSuccessModal({
         </DialogDescription>
 
         <div className="border-b border-border px-6 pb-5 pt-6 text-center">
-          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <div className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-400">
             <CheckCircle2 className="size-6" aria-hidden="true" />
           </div>
           <h2 className="text-2xl font-bold tracking-tight text-foreground">

@@ -78,8 +78,8 @@ function DropdownMenuItem({
             data-variant={variant}
             className={cn(
                 "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none transition-colors duration-200",
-                "hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-white/[0.06] dark:hover:text-white",
-                "focus:bg-neutral-100 focus:text-neutral-900 dark:focus:bg-white/[0.06] dark:focus:text-white",
+                "hover:bg-white/[0.06] hover:text-white",
+                "focus:bg-white/[0.06] focus:text-white",
                 "data-[variant=destructive]:text-destructive data-[variant=destructive]:hover:bg-red-50 data-[variant=destructive]:focus:bg-red-50 dark:data-[variant=destructive]:hover:bg-red-950/20 dark:data-[variant=destructive]:focus:bg-red-950/20 data-[variant=destructive]:hover:text-destructive data-[variant=destructive]:focus:text-destructive data-[variant=destructive]:*:[svg]:!text-destructive",
                 "[&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*='text-'])]:text-neutral-400 focus:[&_svg:not([class*='text-'])]:text-neutral-900 hover:[&_svg:not([class*='text-'])]:text-neutral-900 dark:focus:[&_svg:not([class*='text-'])]:text-white dark:hover:[&_svg:not([class*='text-'])]:text-white",
                 "data-[disabled]:pointer-events-none data-[disabled]:opacity-50 data-[inset]:pl-8",
@@ -231,7 +231,7 @@ function DropdownMenuSubTrigger({
                 "flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none transition-colors duration-200",
                 "hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-white/[0.06] dark:hover:text-white",
                 "focus:bg-neutral-100 focus:text-neutral-900 dark:focus:bg-white/[0.06] dark:focus:text-white",
-                "data-[state=open]:bg-neutral-100 data-[state=open]:text-neutral-900 dark:data-[state=open]:bg-white/[0.06] dark:data-[state=open]:text-white",
+                "data-[state=open]:bg-white/[0.06] data-[state=open]:text-white",
                 "[&_svg:not([class*='text-'])]:text-muted-foreground [&_svg:not([class*='text-'])]:text-neutral-400 focus:[&_svg:not([class*='text-'])]:text-neutral-900 data-[state=open]:[&_svg:not([class*='text-'])]:text-neutral-900 hover:[&_svg:not([class*='text-'])]:text-neutral-900 dark:focus:[&_svg:not([class*='text-'])]:text-white dark:data-[state=open]:[&_svg:not([class*='text-'])]:text-white dark:hover:[&_svg:not([class*='text-'])]:text-white",
                 "data-[inset]:pl-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
                 className

@@ -20,10 +20,10 @@ type AdminBootstrapData = {
 
 export function AdminShellFallback() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 text-slate-900">
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
-        <Loader2 className="h-5 w-5 animate-spin text-brand-600" />
-        <span className="text-sm text-slate-600">Loading admin workspace...</span>
+    <div className="flex min-h-screen items-center justify-center bg-studio-black text-neutral-50">
+      <div className="flex items-center gap-3 rounded-xl border border-studio-border bg-studio-card px-5 py-4 shadow-sm">
+        <Loader2 className="h-5 w-5 animate-spin text-indigo-400" />
+        <span className="text-sm text-neutral-300">Loading admin workspace...</span>
       </div>
     </div>
   );
@@ -61,10 +61,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-100 px-6 text-slate-900">
-        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="flex min-h-screen items-center justify-center bg-studio-black px-6 text-neutral-50">
+        <div className="w-full max-w-md rounded-2xl border border-studio-border bg-studio-card p-6 shadow-sm">
           <h1 className="text-lg font-semibold">Failed to initialize admin workspace</h1>
-          <p className="mt-2 text-sm text-slate-600">{error}</p>
+          <p className="mt-2 text-sm text-neutral-300">{error}</p>
           <Button className="mt-4" onClick={() => void reload()}>
             Retry
           </Button>
@@ -78,11 +78,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-100 text-slate-900">
+    <div className="flex min-h-screen bg-studio-black text-neutral-50">
       <AdminSidebar />
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <AdminHeader user={bootstrap.user} />
-        <main className="flex-1 overflow-y-auto bg-slate-100 p-8">
+        <main className="flex-1 overflow-y-auto bg-studio-black p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

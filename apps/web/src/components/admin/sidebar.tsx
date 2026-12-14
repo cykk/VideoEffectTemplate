@@ -49,12 +49,12 @@ export function AdminSidebar() {
   ];
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-64 flex-col border-r border-slate-200 bg-white md:flex">
-      <div className="border-b border-slate-200 p-6">
+    <aside className="sticky top-0 hidden h-screen w-64 flex-col border-r border-studio-border bg-studio-card md:flex">
+      <div className="border-b border-studio-border p-6">
         <Link href="/" className="flex items-center gap-2 group">
           <div>
-            <span className="block text-lg font-bold leading-none text-slate-900">{dict.title}</span>
-            <span className="text-xs font-medium text-slate-500">{dict.subtitle}</span>
+            <span className="block text-lg font-bold leading-none text-neutral-50">{dict.title}</span>
+            <span className="text-xs font-medium text-neutral-400">{dict.subtitle}</span>
           </div>
         </Link>
       </div>
@@ -70,14 +70,14 @@ export function AdminSidebar() {
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-200",
                 isActive
-                  ? "bg-brand-50 font-semibold text-brand-700"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-indigo-500/15 font-semibold text-indigo-300"
+                  : "text-neutral-300 hover:bg-white/[0.06] hover:text-neutral-50"
               )}
             >
               <item.icon
                 className={cn(
                   "h-4 w-4",
-                  isActive ? "text-brand-600" : "text-slate-500"
+                  isActive ? "text-indigo-400" : "text-neutral-400"
                 )}
               />
               {item.title}
@@ -86,8 +86,8 @@ export function AdminSidebar() {
         })}
       </nav>
 
-      <div className="border-t border-slate-200 p-4">
-        <div className="px-3 py-2 text-center text-xs text-slate-500">
+      <div className="border-t border-studio-border p-4">
+        <div className="px-3 py-2 text-center text-xs text-neutral-400">
           {dict.copyright.replace("{year}", String(year))}
         </div>
       </div>
