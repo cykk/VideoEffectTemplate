@@ -2,7 +2,7 @@
   "authPanel": {
     "signin": {
       "title": "Sign in to your account",
-      "description": "Access your dashboard and continue your work."
+      "description": ""
     },
     "signup": {
       "title": "Create your account",
@@ -64,7 +64,29 @@
         "text": "Privacy Policy",
         "url": "/privacy"
       }
-    ]
+    ],
+    "code": {
+      "title": "Check your email",
+      "description": "We sent a 6-digit code to {email}.",
+      "descriptionPlain": "Enter the code we sent to your email address.",
+      "inputPlaceholder": "Enter code",
+      "continueButton": "Continue",
+      "inputLabel": "6-digit code",
+      "verifying": "Verifying...",
+      "resend": "Resend code",
+      "resendIn": "Resend in {seconds}s",
+      "spamHint": "Can't find it? Check your spam folder.",
+      "changeEmail": "Use a different email",
+      "errors": {
+        "invalid": "That code isn't right. Try again.",
+        "expired": "This code has expired. Request a new one.",
+        "tooManyAttempts": "Too many attempts. Request a new code.",
+        "rateLimited": "Too many requests. Please try again in a few minutes.",
+        "sendFailed": "Couldn't send the code. Please try again."
+      },
+      "didntGetIt": "Didn't get it?",
+      "change": "Change"
+    }
   },
   "header": {
     "features": "Features",
@@ -472,7 +494,7 @@
     "authModal": {
       "signin": {
         "title": "Sign in to continue",
-        "description": "Access your dashboard and continue your work."
+        "description": ""
       },
       "signup": {
         "title": "Create your account",
@@ -486,7 +508,7 @@
         "offerSuffix": " — no credit card required",
         "offerLine": "Create an account without a credit card",
         "fallbackTitle": "Create your free account",
-        "fallbackDescription": "Create an account to manage your work and credits."
+        "fallbackDescription": ""
       },
       "withGoogle": "Continue with Google",
       "withGitHub": "Continue with GitHub",
@@ -518,6 +540,28 @@
           "Access premium features",
           "Priority support"
         ]
+      },
+      "code": {
+        "title": "Verify your email",
+        "description": "We sent a 6-digit code to {email}.",
+        "descriptionPlain": "Enter the code we sent to your email address.",
+        "inputPlaceholder": "Enter code",
+        "continueButton": "Continue",
+        "inputLabel": "6-digit code",
+        "verifying": "Verifying...",
+        "resend": "Resend code",
+        "resendIn": "Resend code in {seconds}s",
+        "spamHint": "Can't find it? Check your spam folder.",
+        "changeEmail": "Use a different email",
+        "errors": {
+          "invalid": "That code isn't right. Try again.",
+          "expired": "This code has expired. Request a new one.",
+          "tooManyAttempts": "Too many attempts. Request a new code.",
+          "rateLimited": "Too many requests. Please try again in a few minutes.",
+          "sendFailed": "Couldn't send the code. Please try again."
+        },
+        "didntGetIt": "Don't get the code?",
+        "change": "Change"
       }
     },
     "payment": {
@@ -960,7 +1004,7 @@
             "description": "",
             "cta": "Buy now",
             "features": [
-              "Credits do not expire",
+              "Credits never expire",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -970,7 +1014,7 @@
             "description": "",
             "cta": "Buy now",
             "features": [
-              "Credits do not expire",
+              "Credits never expire",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -980,7 +1024,7 @@
             "description": "",
             "cta": "Buy now",
             "features": [
-              "Credits do not expire",
+              "Credits never expire",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -1256,9 +1300,9 @@
           "id": "content-moderation-and-creem",
           "title": "Content Moderation and Prompt Screening",
           "paragraphs": [
-            "Before an AI generation request is processed, the text prompt you submit and an anonymized user identifier are transmitted to Creem, our payment processor acting as merchant of record, via its Moderation API. Creem screens the prompt for compliance with applicable content policies.",
+            "Before an AI generation request is processed, prompts are screened by the moderation service associated with your credit ledger and the active payment configuration. Creem Moderation is used for Creem credit ledgers. Waffo Prompt Sift is used when Waffo is active or your credit ledger is maintained through Waffo, and its request identifier is retained with the generation record.",
             "If the prompt passes moderation screening, the generation proceeds normally. If the prompt is flagged as non-compliant, the generation request is blocked and no credits are consumed. We do not send source video files or generated output files to Creem for moderation — only the text prompt and a user identifier are transmitted.",
-            "This moderation step is required to comply with Creem's Gen AI compliance requirements for platforms that offer AI-generated content. For more information about how Creem handles moderation data, please refer to Creem's own privacy policy."
+            "Prompt screening is used to enforce our content policies and meet applicable payment provider requirements. Creem's handling of moderation data is described in its privacy policy. Waffo Prompt Sift states that it does not retain prompt text after returning a verdict."
           ]
         },
         {
@@ -1309,7 +1353,7 @@
           "title": "Service Providers and Subprocessors",
           "paragraphs": [
             "We use carefully selected service providers to help us operate the Service. These providers may process personal information on our behalf only for the purposes described in this Privacy Policy and subject to appropriate contractual safeguards.",
-            "Key subprocessors include: Creem (payment processing and content moderation — receives prompt text and user identifier), Waffo (payment processing), Replicate (AI model inference — receives prompts and source video data), Cloudflare (infrastructure and R2 video storage), and Better Auth-compatible OAuth providers (authentication).",
+            "Key subprocessors include: Creem (payment processing and prompt moderation for Creem credit ledgers), Waffo (payment processing and Prompt Sift prompt moderation when Waffo is active or maintains your credit ledger), Replicate (AI model inference — receives prompts and source video data), Cloudflare (infrastructure and R2 video storage), and Better Auth-compatible OAuth providers (authentication).",
             "We may update providers over time as the Service evolves."
           ]
         },
@@ -1336,6 +1380,7 @@
           "title": "Cookies and Similar Technologies",
           "paragraphs": [
             "We use cookies and similar technologies that are necessary to operate the Service, keep users signed in, maintain sessions, secure accounts, remember preferences, and prevent abuse.",
+            "A first-party attribution cookie named reeloop_attribution may store campaign parameters, an external referrer domain, and a landing page for up to 90 days. When you register, we may associate the first and most recent non-direct source with your account, along with approximate country, device category, browser language, and signup method. We use this information to understand acquisition and improve the Service. Account-linked attribution records are retained while the account exists and are deleted with the account, subject to any legal retention requirements.",
             "Reeloop does not currently provide a separate cookie consent banner or preference center. Where cookies are not strictly necessary for the Service to function, you may limit them through your browser settings. Disabling certain cookies or storage may affect sign-in or other functionality."
           ]
         },
@@ -1475,12 +1520,21 @@
             "You may use the Service only for lawful purposes and in compliance with these Terms and all applicable laws and regulations."
           ],
           "items": [
-            "You must not submit prompts or inputs designed to generate content that is illegal, harmful, abusive, hateful, sexually explicit involving minors, deceptive, or that violates the rights of others.",
-            "You must not use the Service to generate deepfakes, non-consensual intimate imagery, or content that impersonates real individuals without their consent.",
+            "You must not generate pornography or other sexually explicit content (NSFW).",
+            "You must not generate violence, gore, or graphic depictions of harm.",
+            "You must not generate hateful content that attacks or dehumanizes people based on protected characteristics.",
+            "You must not generate child sexual abuse material, sexualized depictions of minors, or other child-unsafe content.",
+            "You must not generate deepfakes, non-consensual intimate imagery, or content that impersonates a real person or misleads others about a real person's identity. Face swaps and intimate-scene composites involving real people are prohibited, even with consent.",
+            "You must not generate content that infringes copyright, trademark, or other intellectual property rights.",
+            "You may upload a real person's image, video, or voice only if it is your own material or you have permission from the people depicted or heard. Permission does not allow deepfake or non-consensual intimate content.",
             "You must not use the Service to commit fraud, harassment, abuse, impersonation, deception, or any other unlawful activity.",
             "You must not introduce malware, attempt to disrupt the Service, interfere with system integrity, or try to gain unauthorized access to accounts, systems, or networks.",
             "You must not reverse engineer, scrape, overload, or exploit the Service beyond the rights expressly allowed by applicable law.",
             "You must not attempt to circumvent content moderation or policy screening mechanisms."
+          ],
+          "paragraphs": [
+            "We may block prompts, remove violating content, restrict features, suspend or terminate accounts, or forfeit credits associated with prohibited activity where permitted by law.",
+            "To report content that may violate these Terms, email support@reeloop.app with the relevant account, content or job identifier, and a short explanation. We review reports and may request additional information."
           ]
         },
         {
@@ -1499,9 +1553,9 @@
           ],
           "items": [
             "Pricing, credit amounts, feature limits, and renewal terms are presented at checkout or before activation of the relevant feature.",
-            "Payments are processed by Creem (acting as merchant of record) and Waffo. Billing, renewal, cancellation, and receipt details may be managed through the payment provider or your account settings.",
+            "At any given time, checkout uses one configured payment provider. Creem or Waffo acts as merchant of record for the transactions it processes. Billing, renewal, cancellation, and receipt details may be managed through that provider or your account settings.",
             "Recurring subscriptions continue until cancelled in accordance with the billing terms shown at the time of purchase.",
-            "Credits are non-transferable and have no cash value. Unless otherwise required by law or expressly stated at purchase, payments are non-refundable.",
+            "Credits are non-transferable and have no cash value. You may contact support to request a refund for unused purchased credits. Refund eligibility is determined under the applicable refund policy and law.",
             "We may suspend access to paid features if charges are declined, reversed, disputed in bad faith, or otherwise not successfully completed.",
             "Unused credits from subscription plans may expire as described in the plan terms at the time of purchase."
           ]
@@ -1628,15 +1682,15 @@
     "cookies": {
       "title": "Cookie Policy",
       "subtitle": "How we use cookies",
-      "description": "Understand how we use cookies and similar technologies on our platform.",
-      "lastUpdated": "Last updated: January 1, 2024",
+      "description": "Learn how Reeloop uses cookies for sign-in, security, preferences, and attribution.",
+      "lastUpdated": "Last updated: December 15, 2026",
       "introduction": {
         "title": "What are Cookies",
         "content": "Cookies are small text files that are stored on your device when you visit a website. They are widely used to make websites work more efficiently and to provide information to website owners."
       },
       "howWeUseCookies": {
         "title": "How We Use Cookies",
-        "subtitle": "We use cookies to improve your browsing experience, analyze website traffic, and personalize content and advertisements.",
+        "subtitle": "We use cookies for account access, security, preferences, and first-party acquisition attribution.",
         "essential": {
           "title": "Essential Cookies",
           "description": "These cookies are necessary for the website to function properly and cannot be switched off. They are usually only set in response to actions made by you which amount to a request for services, such as setting your privacy preferences, logging in or filling in forms.",
@@ -1648,11 +1702,10 @@
         },
         "analytics": {
           "title": "Analytics Cookies",
-          "description": "These cookies help us understand how visitors interact with our website by collecting and reporting information anonymously.",
+          "description": "When enabled, analytics and attribution cookies help us understand site usage and which campaigns lead to registrations. Attribution data is associated with an account only when a visitor registers.",
           "examples": [
-            "Google Analytics - Website usage analysis",
-            "Page visit statistics",
-            "User behavior analysis"
+            "reeloop_attribution - first and last non-direct source, campaign, referrer domain, and landing page; expires after 90 days",
+            "Approximate country, device category, browser language, and signup method may be recorded with a new account"
           ]
         },
         "functional": {
@@ -1666,11 +1719,9 @@
         },
         "marketing": {
           "title": "Marketing Cookies",
-          "description": "These cookies are used to track visitors across websites. The intention is to display ads that are relevant and engaging.",
+          "description": "Reeloop does not currently use its attribution cookie to track visitors across websites or personalize advertising.",
           "examples": [
-            "Ad personalization",
-            "Conversion tracking",
-            "Remarketing campaigns"
+            "No advertising cookies are currently used by Reeloop"
           ]
         }
       },
@@ -1697,7 +1748,7 @@
       "manageCookies": {
         "title": "Manage Your Cookie Preferences",
         "subtitle": "You can control the types of cookies we use",
-        "description": "You can manage cookies through your browser settings or our cookie preference center. Please note that disabling certain cookies may affect website functionality.",
+        "description": "You can manage cookies through your browser settings. Disabling cookies may affect sign-in or other website functionality.",
         "browserSettings": {
           "title": "Browser Settings",
           "description": "Most browsers allow you to control cookies. You can find cookie options in your browser's settings or preferences.",
@@ -1720,7 +1771,7 @@
       },
       "dataRetention": {
         "title": "Data Retention",
-        "content": "We retain cookie data for different periods depending on the type and purpose of the cookie. Session cookies are deleted immediately when you close your browser, while persistent cookies may be retained for months to years depending on their purpose."
+        "content": "The reeloop_attribution cookie expires after 90 days. Account-linked attribution records are retained while the account exists and are deleted with the account, subject to legal retention requirements. Authentication and preference cookies follow their own expiry periods."
       },
       "updates": {
         "title": "Policy Updates",
@@ -1732,7 +1783,7 @@
         "email": "Support contact to be announced"
       },
       "consent": {
-        "content": "By continuing to use our website, you consent to our use of cookies in accordance with this Cookie Policy."
+        "content": "Reeloop does not currently provide a separate cookie consent banner or preference center. You can limit cookies through your browser settings. Disabling some cookies may affect sign-in or other Service functionality."
       }
     },
     "links": {
@@ -3559,7 +3610,10 @@
           "unavailable": "This AI feature is unavailable.",
           "invalid": "Enter a prompt before starting.",
           "credits": "You need more credits to start this job.",
-          "pending": "The job request needs verification. Check its status before trying again."
+          "pending": "The job request needs verification. Check its status before trying again.",
+          "moderationDenied": "This prompt does not meet our content guidelines. Please revise it and try again.",
+          "moderationReview": "This prompt needs additional safety review. Please try again later.",
+          "moderationUnavailable": "Content safety checks are temporarily unavailable. Please try again shortly."
         }
       }
     },
@@ -3577,19 +3631,16 @@
           "contactSupport": "Contact Support"
         }
       },
-      "magicLink": {
-        "subject": "Sign in to Reeloop",
-        "preview": "Sign in to Reeloop",
-        "title": "Welcome back",
-        "greeting": "Hi there,",
-        "requestPrefix": "We received a request to sign in to your Reeloop account (",
-        "requestSuffix": "). Click the button below to finish logging in:",
-        "button": "Sign in to Reeloop",
-        "copyLink": "Or copy this link to your browser:",
-        "warningPrefix": "For your security, this link is valid for",
-        "warningDuration": "15 minutes",
-        "warningSuffix": ".",
-        "ignoreNotice": "If you didn't request this email, you can safely ignore it.",
+      "otpCode": {
+        "subject": "{code} is your Reeloop code",
+        "preview": "{code} is your Reeloop sign-in code",
+        "title": "Your sign-in code",
+        "requestPrefix": "Use this code to sign in to your Reeloop account (",
+        "requestSuffix": "):",
+        "expiryPrefix": "This code expires in",
+        "expiryDuration": "10 minutes",
+        "expirySuffix": ".",
+        "ignoreNotice": "If you didn't request this code, you can safely ignore this email. Never share this code with anyone.",
         "senderName": "Reeloop Support"
       }
     },
@@ -3598,7 +3649,8 @@
         "error": {
           "unavailable": "This payment option is temporarily unavailable. Please try again later.",
           "provider": "We could not confirm the payment request. Please check your order before trying again.",
-          "existingSubscription": "You already have an active subscription or a purchase awaiting confirmation."
+          "existingSubscription": "You already have an active subscription or a purchase awaiting confirmation.",
+          "providerMismatch": "Your existing credit balance is tied to another payment provider. Contact support before purchasing credits with a different provider."
         }
       },
       "subscription": {

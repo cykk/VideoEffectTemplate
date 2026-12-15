@@ -1,14 +1,14 @@
 import { render } from '@react-email/render';
-import { MagicLinkEmail } from '@markless/shared/src/emails/magic-link';
+import { OtpCodeEmail } from '@markless/shared/src/emails/otp-code';
 import type { Locale } from '@markless/shared/src/i18n/types';
 
-export async function renderMagicLinkEmail(
+export async function renderOtpCodeEmail(
     email: string,
-    url: string,
+    code: string,
     locale: Locale = 'en'
 ): Promise<{ html: string; text: string }> {
-    const component = MagicLinkEmail({
-        magicLinkUrl: url,
+    const component = OtpCodeEmail({
+        code,
         userEmail: email,
         locale,
     });

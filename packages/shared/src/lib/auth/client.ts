@@ -1,5 +1,5 @@
 import { createAuthClient } from "better-auth/react";
-import { magicLinkClient } from "better-auth/client/plugins";
+import { emailOTPClient } from "better-auth/client/plugins";
 
 function resolveAuthClientBaseUrl(): string | undefined {
   const configuredBaseUrl =
@@ -20,6 +20,6 @@ function resolveAuthClientBaseUrl(): string | undefined {
 const baseURL = resolveAuthClientBaseUrl();
 
 export const authClient = createAuthClient({
-  plugins: [magicLinkClient()],
+  plugins: [emailOTPClient()],
   ...(baseURL ? { baseURL } : {}),
 });

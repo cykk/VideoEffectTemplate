@@ -47,15 +47,17 @@ async function recordSubscriptionIntent(subscription: UserSubscription, orderId:
 
 export async function cancelWaffoSubscription(subscription: UserSubscription) {
   const { link } = await ownedLink(subscription)
-  const result = await waffoRequest<{ status: string }>('/v1/actions/subscription-order/cancel-order', { orderId: subscription.providerSubscriptionId })
+  const result = await waffoRequest<{ status: string }>('/v1/actions/subscription-order/cancel-order',
+    { orderId: subscription.providerSubscriptionId }, undefined, { idempotencyKey: `waffo-subscription-cancel-${subscription.id}` })
   return recordSubscriptionIntent(subscription, link.orderId, result.status === 'canceled' ? 'canceled' : 'canceling')
 }
 
 export async function resumeWaffoSubscription(subscription: UserSubscription) {
   const { order, link } = await ownedLink(subscription)
   if (!subscription.cancelAtPeriodEnd || subscription.currentPeriodEnd <= new Date()) throw new Error('app.payments.subscription.error.resume')
-  const { token } = await waffoCustomerToken(order.customerEmail.trim().toLowerCase())
-  await waffoRequest('/v1/actions/subscription-order/reactivate-order', { orderId: subscription.providerSubscriptionId }, token)
+  const { token } = await waffoCustomerToken(order.customerEmail.trim().toLowerCase(), { purpose: 'portal' })
+  await waffoRequest('/v1/actions/subscription-order/reactivate-order', { orderId: subscription.providerSubscriptionId }, token,
+    { idempotencyKey: `waffo-subscription-reactivate-${subscription.id}` })
   return recordSubscriptionIntent(subscription, link.orderId, 'active')
 }
 
@@ -87,7 +89,7 @@ export async function createWaffoPlanChange(subscription: UserSubscription, newP
     priceSnapshot: { amount: product.price.toFixed(2), taxIncluded: false, taxCategory: getWaffoSettings().taxCategory },
     successUrl: successUrl.toString(), orderMerchantExternalId: id, expiresInSeconds: 1800,
     metadata: { productId: product.id, userId: subscription.userId, originSubscriptionId: subscription.id },
-  })
+  }, undefined, { idempotencyKey: `waffo-plan-change-checkout-${id}` })
   } catch (error) {
     await db.update(waffoOrders).set({ reviewReason: 'checkout_response_unknown', updatedAt: new Date() }).where(eq(waffoOrders.orderId, id))
     throw error
@@ -108,7 +110,8 @@ export async function cancelWaffoScheduledChange(subscription: UserSubscription)
     .innerJoin(waffoOrders, eq(orders.id, waffoOrders.orderId)).where(and(eq(orders.userId, subscription.userId), eq(orders.status, 'pending'),
       sql`${orders.metadata}->>'waffo_origin_subscription_id' = ${subscription.id}`))
   if (!pending?.link.remoteOrderId) throw new Error('app.payments.subscription.error.change')
-  await waffoRequest('/v1/actions/subscription-order/cancel-order', { orderId: pending.link.remoteOrderId })
+  await waffoRequest('/v1/actions/subscription-order/cancel-order', { orderId: pending.link.remoteOrderId }, undefined,
+    { idempotencyKey: `waffo-plan-change-cancel-${pending.order.id}` })
   await db.update(orders).set({ status: 'cancelled', updatedAt: new Date() }).where(eq(orders.id, pending.order.id))
   await db.update(userSubscriptions).set({ scheduledPlanId: null, scheduledPlanName: null, scheduledCreditsPerPeriod: null,
     scheduledInterval: null, scheduledChangeAt: null, scheduledChangeType: null,

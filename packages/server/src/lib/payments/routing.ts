@@ -1,9 +1,10 @@
 import { getEnv } from '@markless/shared/src/lib/config/env'
+import { isActivePaymentProvider, type CheckoutProvider } from './provider-registry'
 
-export type CheckoutProvider = 'creem' | 'waffo'
-export function resolveCheckoutProvider(type: 'one_time' | 'subscription'): CheckoutProvider {
-  const override = getEnv(type === 'one_time' ? 'PAYMENT_ONE_TIME_PROVIDER' : 'PAYMENT_SUBSCRIPTION_PROVIDER')
-  const provider = (override || getEnv('PAYMENT_PROVIDER', 'creem') || 'creem').toLowerCase()
-  if (provider !== 'creem' && provider !== 'waffo') throw new Error('app.payments.checkout.error.unavailable')
+export { type CheckoutProvider } from './provider-registry'
+
+export function resolveCheckoutProvider(_type: 'one_time' | 'subscription'): CheckoutProvider {
+  const provider = (getEnv('PAYMENT_PROVIDER', 'creem') || 'creem').trim().toLowerCase()
+  if (!isActivePaymentProvider(provider)) throw new Error('app.payments.checkout.error.unavailable')
   return provider
 }

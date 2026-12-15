@@ -52,6 +52,28 @@ export interface AuthFormDictionary {
             description: string;
         };
     };
+    code: {
+        title: string;
+        description: string;
+        descriptionPlain: string;
+        inputPlaceholder: string;
+        continueButton: string;
+        inputLabel: string;
+        verifying: string;
+        resend: string;
+        resendIn: string;
+        spamHint: string;
+        changeEmail: string;
+        didntGetIt: string;
+        change: string;
+        errors: {
+            invalid: string;
+            expired: string;
+            tooManyAttempts: string;
+            rateLimited: string;
+            sendFailed: string;
+        };
+    };
 }
 
 export interface AuthPanelDictionary extends AuthFormDictionary {
@@ -2652,25 +2674,22 @@ export interface AppEmailCommonDictionary {
     footer: AppEmailCommonFooterDictionary;
 }
 
-export interface AppEmailMagicLinkDictionary {
+export interface AppEmailOtpCodeDictionary {
     subject: string;
     preview: string;
     title: string;
-    greeting: string;
     requestPrefix: string;
     requestSuffix: string;
-    button: string;
-    copyLink: string;
-    warningPrefix: string;
-    warningDuration: string;
-    warningSuffix: string;
+    expiryPrefix: string;
+    expiryDuration: string;
+    expirySuffix: string;
     ignoreNotice: string;
     senderName: string;
 }
 
 export interface AppEmailDictionary {
     common: AppEmailCommonDictionary;
-    magicLink: AppEmailMagicLinkDictionary;
+    otpCode: AppEmailOtpCodeDictionary;
 }
 
 export interface ErrorPagesDictionary {
@@ -2734,12 +2753,12 @@ export interface AppNamespaceDictionary {
             page: { title: string; description: string; prompt: string; empty: string; disabled: string; loading: string; loadError: string; credits: string };
             action: { submit: string; download: string; retry: string };
             status: { reserved: string; starting: string; processing: string; succeeded: string; failed: string; unknown: string };
-            error: { unavailable: string; invalid: string; credits: string; pending: string };
+            error: { unavailable: string; invalid: string; credits: string; pending: string; moderationDenied: string; moderationReview: string; moderationUnavailable: string };
         };
     };
     payments: {
         history: { label: { receipt: string; charged: string; tax: string; refunded: string; unconfirmed: string } };
-        checkout: { error: { unavailable: string; provider: string; existingSubscription: string } };
+        checkout: { error: { unavailable: string; provider: string; existingSubscription: string; providerMismatch: string } };
         subscription: { plan: { tier4_monthly: string; tier4_yearly: string; tier5_monthly: string; tier5_yearly: string; tier6_monthly: string; tier6_yearly: string }; error: { resume: string; plan: string; change: string }; action: { portal: string; confirm: string; change: string; cancelChange: string; cancelWarning: string } };
         status: { message: { pending: string; review: string; failed: string; confirmed: string; scheduled: string } };
     };

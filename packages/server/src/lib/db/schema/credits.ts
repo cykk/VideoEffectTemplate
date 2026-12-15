@@ -13,6 +13,7 @@ export const userCredits = pgTable("user_credits", {
     .notNull()
     .references(() => users.id, { onDelete: "cascade" })
     .unique(), // 关联用户ID，每个用户唯一
+  paymentProvider: text("payment_provider"), // Provider that owns this user's purchased and subscription credit ledger.
 
   // 积分余额分类（按来源）
   subscriptionCredits: integer("subscription_credits").default(0).notNull(), // 订阅积分 (通常有有效期，随订阅周期重置)

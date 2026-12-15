@@ -17,6 +17,8 @@ interface AuthFormProps {
     mode?: 'signin' | 'signup';
     /** 传入后，在内置浏览器中隐藏 Google 登录并展示提示。 */
     inAppNotice?: { title: string; description: string; copyLink: string; copied: string };
+    /** 在邮箱步骤和验证码步骤之间切换时通知外层，用于隐藏标题和注册切换。 */
+    onStepChange?: (step: "email" | "code") => void;
 }
 
 // --- Icons ---
@@ -79,7 +81,9 @@ function buildOAuthStartUrl(provider: "google", callbackURL: string): string {
     return startUrl.toString();
 }
 
-const ENABLE_MAGIC_LINK = true;
+const OTP_LENGTH = 6;
+const RESEND_COOLDOWN_SECONDS = 60;
+const SPAM_HINT_DELAY_SECONDS = 20;
 
 /**
  * TikTok / Instagram / Facebook 等应用内置浏览器会被 Google 以 disallowed_useragent 拒绝 OAuth。
@@ -94,7 +98,7 @@ function isInAppBrowser(): boolean {
 
 // --- Component ---
 
-export function AuthForm({ dictionary, onSuccess, className, isModal = false, mode: _mode = 'signin', inAppNotice }: AuthFormProps) {
+export function AuthForm({ dictionary, onSuccess, className, isModal = false, mode: _mode = 'signin', inAppNotice, onStepChange }: AuthFormProps) {
     const [pendingProvider, setPendingProvider] = useState<"google" | null>(null);
     const [inApp, setInApp] = useState(false);
     const [linkCopied, setLinkCopied] = useState(false);
@@ -115,8 +119,23 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
         }
     };
     const [magicEmail, setMagicEmail] = useState("");
-    const [magicStatus, setMagicStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+    const [magicStatus, setMagicStatus] = useState<"idle" | "sending" | "error">("idle");
     const [magicMessage, setMagicMessage] = useState<string | null>(null);
+    const [step, setStep] = useState<"email" | "code">("email");
+    const [code, setCode] = useState("");
+    const [verifyStatus, setVerifyStatus] = useState<"idle" | "verifying" | "error">("idle");
+    const [codeMessage, setCodeMessage] = useState<string | null>(null);
+    const [cooldown, setCooldown] = useState(0);
+
+    useEffect(() => {
+        onStepChange?.(step);
+    }, [step, onStepChange]);
+
+    useEffect(() => {
+        if (cooldown <= 0) return;
+        const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+        return () => window.clearTimeout(timer);
+    }, [cooldown]);
 
     const handleOAuth = async (provider: "google") => {
         setPendingProvider(provider);
@@ -133,76 +152,301 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
         }
     };
 
-    const handleMagicLink = async (event: FormEvent<HTMLFormElement>) => {
+    // Returns null on success, otherwise the message to show.
+    const requestCode = async (email: string): Promise<string | null> => {
+        setMagicStatus("sending");
+        setMagicMessage(null);
+
+        try {
+            const response = await authClient.emailOtp.sendVerificationOtp({
+                email,
+                type: "sign-in",
+            });
+
+            if (response?.error) {
+                const { code, message = "" } = response.error;
+                const errorMessage =
+                    code === "RATE_LIMITED" || message.includes("Too many")
+                        ? dictionary.code.errors.rateLimited
+                        : code === "EMAIL_SEND_FAILED"
+                            ? dictionary.code.errors.sendFailed
+                            : dictionary.messages.responseError;
+                setMagicMessage(errorMessage);
+                setMagicStatus("error");
+                return errorMessage;
+            }
+
+            setMagicStatus("idle");
+            return null;
+        } catch (error) {
+            console.error("[Better Auth] Sign-in code request failed", error);
+            setMagicMessage(dictionary.messages.requestError);
+            setMagicStatus("error");
+            return dictionary.messages.requestError;
+        }
+    };
+
+    const handleEmailSubmit = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
-        if (!magicEmail) {
+        const email = magicEmail.trim();
+        if (!email) {
             setMagicMessage(dictionary.messages.emptyEmail);
             setMagicStatus("error");
             return;
         }
 
-        setMagicStatus("sending");
-        setMagicMessage(null);
-
-        try {
-            // 获取回调 URL（可能来自营销页的目标路径）
-            const callbackURL = getOAuthCallbackURL();
-
-            const response = await authClient.signIn.magicLink({
-                email: magicEmail,
-                callbackURL,
-            });
-
-            if (response?.error) {
-                const errorMessage = response.error.message ?? dictionary.messages.responseError;
-
-                // Check if it's a rate limit error
-                const isRateLimitError = errorMessage.includes('Too many magic link requests');
-
-                setMagicMessage(errorMessage);
-                setMagicStatus("error");
-
-                // Log rate limit violations for monitoring
-                if (isRateLimitError) {
-                    console.warn('[Auth] Rate limit exceeded for magic link:', { email: magicEmail });
-                }
-                return;
-            }
-
-            // Success - just set status, message is shown via dictionary
-            setMagicStatus("sent");
-            if (onSuccess) onSuccess();
-        } catch (error) {
-            console.error("[Better Auth] Magic link request failed", error);
-            setMagicStatus("error");
-
-            // Extract error message if available
-            const errorMessage = error instanceof Error ? error.message : dictionary.messages.requestError;
-            setMagicMessage(errorMessage);
+        setMagicEmail(email);
+        if ((await requestCode(email)) === null) {
+            setCode("");
+            setCodeMessage(null);
+            setVerifyStatus("idle");
+            setCooldown(RESEND_COOLDOWN_SECONDS);
+            setStep("code");
         }
     };
 
+    const handleResend = async () => {
+        if (cooldown > 0 || magicStatus === "sending") return;
+        setCodeMessage(null);
+        const errorMessage = await requestCode(magicEmail);
+        if (errorMessage === null) {
+            setCode("");
+            setVerifyStatus("idle");
+            setCooldown(RESEND_COOLDOWN_SECONDS);
+        } else {
+            setCodeMessage(errorMessage);
+        }
+    };
+
+    const handleChangeEmail = () => {
+        setStep("email");
+        setCode("");
+        setCodeMessage(null);
+        setVerifyStatus("idle");
+        setMagicStatus("idle");
+        setMagicMessage(null);
+        setCooldown(0);
+    };
+
+    const verifyCode = async (value: string) => {
+        if (verifyStatus === "verifying") return;
+        setVerifyStatus("verifying");
+        setCodeMessage(null);
+
+        try {
+            const response = await authClient.signIn.emailOtp({ email: magicEmail, otp: value });
+
+            if (response?.error) {
+                const message = response.error.message ?? "";
+                const errors = dictionary.code.errors;
+                setCodeMessage(
+                    message.includes("expired") ? errors.expired
+                        : message.includes("Too many") ? errors.tooManyAttempts
+                            : message.includes("Invalid") ? errors.invalid
+                                : dictionary.messages.requestError,
+                );
+                setVerifyStatus("error");
+                return;
+            }
+
+            // 登录成功：沿用原有的回调目标（草稿恢复逻辑依赖页面重新加载）
+            if (onSuccess) onSuccess();
+            window.location.assign(getOAuthCallbackURL());
+        } catch (error) {
+            console.error("[Better Auth] Sign-in code verification failed", error);
+            setCodeMessage(dictionary.messages.requestError);
+            setVerifyStatus("error");
+        }
+    };
+
+    const handleCodeChange = (raw: string) => {
+        const digits = raw.replace(/\D/g, "").slice(0, OTP_LENGTH);
+        setCode(digits);
+        if (verifyStatus === "error") {
+            setVerifyStatus("idle");
+            setCodeMessage(null);
+        }
+        if (!isModal && digits.length === OTP_LENGTH) void verifyCode(digits);
+    };
+
+    const handleContinueCode = (event?: FormEvent) => {
+        event?.preventDefault();
+        if (code.length !== OTP_LENGTH || verifyStatus === "verifying") {
+            return;
+        }
+        void verifyCode(code);
+    };
+
+    const isContinueEnabled =
+        code.length === OTP_LENGTH && verifyStatus !== "verifying";
+    const isEmailContinueEnabled =
+        magicEmail.trim().length > 0 && magicStatus !== "sending";
+
     return (
         <div className={cn("space-y-6", className)}>
-            {magicStatus === 'sent' ? (
-                // Success state - hide form, show message
-                <div className="text-center space-y-4 py-4">
-                    <div className="flex justify-center">
-                        <div className="rounded-full bg-success/10 p-3">
-                            <svg className="h-8 w-8 text-success" viewBox="0 0 20 20" fill="currentColor">
-                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                            </svg>
+            {step === 'code' ? (
+                isModal ? (
+                    <form
+                        onSubmit={handleContinueCode}
+                        className="text-center"
+                    >
+                        <div className="mb-7 space-y-3">
+                            <h3 className="text-3xl font-bold tracking-tight text-foreground">
+                                {dictionary.code.title}
+                            </h3>
+                            <p className="text-sm leading-relaxed text-muted-foreground/55">
+                                {dictionary.code.descriptionPlain}
+                            </p>
                         </div>
-                    </div>
+
+                        <div className="mb-6 flex flex-col gap-4">
+                            <div className="space-y-2">
+                                <label htmlFor="otp-code" className="sr-only">
+                                    {dictionary.code.inputLabel}
+                                </label>
+                                <input
+                                    id="otp-code"
+                                    type="text"
+                                    inputMode="numeric"
+                                    pattern="[0-9]*"
+                                    autoComplete="one-time-code"
+                                    maxLength={OTP_LENGTH}
+                                    autoFocus
+                                    value={code}
+                                    onChange={(e) => handleCodeChange(e.target.value)}
+                                    disabled={verifyStatus === "verifying"}
+                                    placeholder={dictionary.code.inputPlaceholder}
+                                    aria-invalid={verifyStatus === "error"}
+                                    aria-describedby={codeMessage ? "otp-code-error" : undefined}
+                                    className="block h-12 w-full rounded-lg border-transparent bg-card px-4 text-base text-foreground ring-1 ring-inset ring-border placeholder:text-muted-foreground/45 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary disabled:opacity-60"
+                                />
+                                {codeMessage && verifyStatus === "error" ? (
+                                    <p
+                                        id="otp-code-error"
+                                        aria-live="polite"
+                                        className="text-center text-sm text-red-400"
+                                    >
+                                        {codeMessage}
+                                    </p>
+                                ) : null}
+                            </div>
+
+                            <button
+                                type="submit"
+                                disabled={!isContinueEnabled}
+                                className={cn(
+                                    "flex h-12 w-full items-center justify-center rounded-lg text-sm font-semibold ring-1 ring-inset transition-colors duration-200 disabled:cursor-default",
+                                    isContinueEnabled
+                                        ? "cursor-pointer bg-cta text-cta-foreground ring-transparent hover:bg-cta-hover"
+                                        : "cursor-default bg-elevated text-muted-foreground/80 ring-border"
+                                )}
+                            >
+                                {verifyStatus === "verifying" ? (
+                                    <span className="flex items-center gap-2">
+                                        <Spinner />
+                                        {dictionary.code.verifying}
+                                    </span>
+                                ) : (
+                                    dictionary.code.continueButton
+                                )}
+                            </button>
+                        </div>
+
+                        <p className="text-sm">
+                            <span className="text-muted-foreground/55">
+                                {dictionary.code.didntGetIt}
+                            </span>{" "}
+                            {cooldown > 0 ? (
+                                <span className="font-medium tabular-nums text-foreground/70">
+                                    {dictionary.code.resendIn.replace("{seconds}", String(cooldown))}
+                                </span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => void handleResend()}
+                                    disabled={magicStatus === "sending"}
+                                    className="cursor-pointer font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {dictionary.code.resend}
+                                </button>
+                            )}
+                        </p>
+                    </form>
+                ) : (
+                // Code step - full-page layout (unchanged)
+                <div className="space-y-5 text-center">
                     <div className="space-y-2">
-                        <h3 className="text-lg font-semibold text-foreground">
-                            {dictionary.messages.success.title}
+                        <h3 className="text-2xl font-bold tracking-tight text-foreground">
+                            {dictionary.code.title}
                         </h3>
                         <p className="text-sm text-muted-foreground">
-                            {dictionary.messages.success.description.replace('{email}', magicEmail)}
+                            {dictionary.code.description.replace('{email}', magicEmail)}{" "}
+                            <button
+                                type="button"
+                                onClick={handleChangeEmail}
+                                aria-label={dictionary.code.changeEmail}
+                                className="cursor-pointer font-medium text-primary hover:underline"
+                            >
+                                {dictionary.code.change}
+                            </button>
                         </p>
                     </div>
+
+                    <div className="space-y-2">
+                        <label htmlFor="otp-code" className="sr-only">{dictionary.code.inputLabel}</label>
+                        <input
+                            id="otp-code"
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]*"
+                            autoComplete="one-time-code"
+                            maxLength={OTP_LENGTH}
+                            autoFocus
+                            value={code}
+                            onChange={(e) => handleCodeChange(e.target.value)}
+                            disabled={verifyStatus === "verifying"}
+                            placeholder="000000"
+                            aria-invalid={verifyStatus === "error"}
+                            aria-describedby={codeMessage ? "otp-code-error" : undefined}
+                            className="block w-full rounded-xl border-border bg-muted py-3.5 px-4 text-center font-mono text-2xl tracking-[0.5em] text-foreground shadow-sm ring-1 ring-inset ring-border placeholder:text-muted-foreground/40 focus:ring-2 focus:ring-inset focus:border-transparent focus:outline-none transition-all duration-200 focus:ring-primary disabled:opacity-60"
+                        />
+                        <div aria-live="polite" className="min-h-5">
+                            {verifyStatus === "verifying" ? (
+                                <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                                    <Spinner />
+                                    <span>{dictionary.code.verifying}</span>
+                                </p>
+                            ) : codeMessage ? (
+                                <p id="otp-code-error" className="text-sm text-red-400">
+                                    {codeMessage}
+                                </p>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    <div className="space-y-1 text-sm text-muted-foreground">
+                        <p>
+                            {dictionary.code.didntGetIt}{" "}
+                            {cooldown > 0 ? (
+                                <span>{dictionary.code.resendIn.replace('{seconds}', String(cooldown))}</span>
+                            ) : (
+                                <button
+                                    type="button"
+                                    onClick={() => void handleResend()}
+                                    disabled={magicStatus === "sending"}
+                                    className="cursor-pointer font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {dictionary.code.resend}
+                                </button>
+                            )}
+                        </p>
+                        {/* 倒计时过去 20 秒后再提示检查垃圾邮件，多数用户 10 秒内就能收到 */}
+                        {cooldown <= RESEND_COOLDOWN_SECONDS - SPAM_HINT_DELAY_SECONDS ? (
+                            <p className="text-xs">{dictionary.code.spamHint}</p>
+                        ) : null}
+                    </div>
                 </div>
+                )
             ) : (
                 // Normal form state
                 <>
@@ -235,7 +479,7 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
                     </div>
                     )}
 
-                    {ENABLE_MAGIC_LINK && (
+                    {(
                         <>
                             {!hideGoogle && (
                             <div className="relative">
@@ -250,7 +494,7 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
                             </div>
                             )}
 
-                            <form onSubmit={handleMagicLink} className="space-y-4">
+                            <form onSubmit={handleEmailSubmit} className="space-y-4">
                                 <div className="space-y-2">
                                     <label htmlFor="email" className="sr-only">{dictionary.emailAddressLabel}</label>
                                     <input
@@ -269,10 +513,19 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
 
                                 <button
                                     type="submit"
-                                    disabled={magicStatus === "sending"}
+                                    disabled={isModal ? !isEmailContinueEnabled : magicStatus === "sending"}
                                     className={cn(
-                                        "flex w-full cursor-pointer items-center justify-center rounded-xl px-4 py-3.5 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-[0.98]",
-                                        "bg-cta hover:bg-cta-hover shadow-cta/25 focus-visible:outline-cta"
+                                        isModal
+                                            ? cn(
+                                                  "flex h-12 w-full items-center justify-center rounded-lg text-sm font-semibold ring-1 ring-inset transition-colors duration-200 disabled:cursor-default",
+                                                  isEmailContinueEnabled
+                                                      ? "cursor-pointer bg-cta text-cta-foreground ring-transparent hover:bg-cta-hover"
+                                                      : "cursor-default bg-elevated text-muted-foreground/80 ring-border",
+                                              )
+                                            : cn(
+                                                  "flex w-full cursor-pointer items-center justify-center rounded-xl px-4 py-3.5 text-sm font-semibold text-cta-foreground shadow-lg transition-all duration-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 disabled:cursor-default hover:scale-[1.02] active:scale-[0.98]",
+                                                  "bg-cta hover:bg-cta-hover shadow-cta/25 focus-visible:outline-cta",
+                                              ),
                                     )}
                                 >
                                     {magicStatus === "sending" ? (
@@ -286,7 +539,7 @@ export function AuthForm({ dictionary, onSuccess, className, isModal = false, mo
                                 </button>
 
                                 {magicMessage && magicStatus === "error" && (
-                                    <p className="text-center text-sm px-4 py-2 rounded-lg animate-fade-in text-error-foreground bg-error/10 border border-error/20">
+                                    <p className="text-center text-sm px-4 py-2 rounded-lg animate-fade-in text-red-400 bg-error/10 border border-error/20">
                                         {magicMessage}
                                     </p>
                                 )}

@@ -10,6 +10,7 @@ export function getWaffoSettings() {
   return {
     mode: getWaffoMode(), merchantId: getEnv('WAFFO_MERCHANT_ID'), privateKey: getEnv('WAFFO_PRIVATE_KEY'),
     publicKey: getEnv('WAFFO_WEBHOOK_PUBLIC_KEY'), storeId: getEnv('WAFFO_STORE_ID'),
+    operationsEnabled: getEnv('WAFFO_OPERATIONS_ENABLED') === 'true',
     taxCategory: getEnv('WAFFO_TAX_CATEGORY', 'digital_goods') || 'digital_goods',
   }
 }
@@ -23,7 +24,7 @@ export function getWaffoProduct(productId: string, type: 'one_time' | 'subscript
 }
 export function assertWaffoCheckoutReady() {
   const settings = getWaffoSettings()
-  if (getEnv('WAFFO_ENABLED') !== 'true' || getEnv('WAFFO_OPERATIONS_ENABLED') !== 'true' || !settings.merchantId || !settings.privateKey || !settings.publicKey || !settings.storeId) {
+  if (getEnv('WAFFO_ENABLED') !== 'true' || !settings.operationsEnabled || !settings.merchantId || !settings.privateKey || !settings.publicKey || !settings.storeId) {
     throw new Error('app.payments.checkout.error.unavailable')
   }
   return settings

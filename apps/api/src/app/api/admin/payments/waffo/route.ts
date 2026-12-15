@@ -69,7 +69,7 @@ export async function POST(request: NextRequest) {
     try {
       const result = await waffoRequest<{ ticket: { id: string; status: string } }>('/v1/actions/refund-ticket/create-ticket', {
         paymentId: payment.paymentId, reason: body.reason.trim().slice(0, 2000), requestedAmount: { amount: body.amount, currency: payment.currency }, refundTicketMerchantExternalId: id,
-      })
+      }, undefined, { idempotencyKey: `waffo-refund-${id}` })
       await db.update(waffoRefunds).set({ status: 'processing', payload: { ticketId: result.ticket.id }, updatedAt: new Date() }).where(and(eq(waffoRefunds.id, id), eq(waffoRefunds.status, 'requesting')))
       return NextResponse.json({ ok: true })
     } catch {

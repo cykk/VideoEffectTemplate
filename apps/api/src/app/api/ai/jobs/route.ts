@@ -79,6 +79,7 @@ export async function POST(request: NextRequest) {
     const known = [
       'app.ai.jobs.error.unavailable', 'app.ai.jobs.error.invalid', 'app.ai.jobs.error.credits', 'app.ai.jobs.error.pending',
       'app.ai.jobs.error.moderation_denied', 'app.ai.jobs.error.moderation_flagged', 'app.ai.jobs.error.creem_debit_failed',
+      'app.ai.jobs.error.moderationDenied', 'app.ai.jobs.error.moderationReview', 'app.ai.jobs.error.moderationUnavailable',
     ]
     if (message === 'app.ai.jobs.error.pending') {
       const job = await getAiJobByRequestKey(session.user.id, body.requestKey)
@@ -86,7 +87,9 @@ export async function POST(request: NextRequest) {
     }
     const status = message === known[2] ? 402
       : message === 'app.ai.jobs.error.moderation_denied' ? 451
+      : message === 'app.ai.jobs.error.moderationDenied' ? 451
       : message === 'app.ai.jobs.error.moderation_flagged' ? 503
+      : message === 'app.ai.jobs.error.moderationReview' || message === 'app.ai.jobs.error.moderationUnavailable' ? 503
       : message === 'app.ai.jobs.error.creem_debit_failed' ? 502
       : message === known[1] ? 400
       : message === known[0] ? 503

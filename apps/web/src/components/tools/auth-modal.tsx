@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { AuthModalDictionary } from "@markless/shared/src/i18n/types";
 import { AuthForm } from "@/components/auth/auth-form";
@@ -23,7 +23,11 @@ export function AuthModal({
     onModeChange,
     dictionary,
 }: AuthModalProps) {
+    // 验证码步骤只保留步骤自己的标题，隐藏弹窗头部和注册切换
     const [isSuccess, setIsSuccess] = useState(false);
+    const handleStepChange = useCallback((step: "email" | "code") => {
+        setIsSuccess(step === "code");
+    }, []);
 
     const headerCopy = mode === "signup"
         ? {
@@ -55,14 +59,20 @@ export function AuthModal({
                 <div
                     className={cn(
                         isSuccess
-                            ? "px-8 py-10 sm:px-9"
-                            : "flex flex-col gap-5 px-8 py-8 sm:px-9",
+                            ? "px-8 py-11 sm:px-9 sm:py-12"
+                            : "flex flex-col px-8 py-8 sm:px-9",
+                        !isSuccess && (mode === "signup" ? "gap-7" : "gap-6"),
                     )}
                 >
                     {!isSuccess ? (
                         (
                             <header className="space-y-2 text-center">
-                                <h2 className="text-2xl font-bold tracking-tight text-foreground">
+                                <h2
+                                    className={cn(
+                                        "font-bold tracking-tight text-foreground",
+                                        mode === "signup" ? "text-3xl" : "text-2xl",
+                                    )}
+                                >
                                     {headerCopy.title}
                                 </h2>
                                 {headerCopy.description ? (
@@ -80,9 +90,7 @@ export function AuthModal({
                         isModal={true}
                         mode={mode}
                         className="space-y-0"
-                        onSuccess={() => {
-                            setIsSuccess(true);
-                        }}
+                        onStepChange={handleStepChange}
                     />
 
                     {!isSuccess ? (

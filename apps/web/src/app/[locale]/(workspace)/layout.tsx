@@ -1,7 +1,6 @@
 import { getDictionary, locales } from "@markless/shared/src/i18n";
 import type { Locale } from "@markless/shared/src/i18n/types";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import { FirstTouchCapture } from "@/components/analytics/first-touch-capture";
 import {
   WORKSPACE_SIDEBAR_COLLAPSED_COOKIE,
   parseSidebarCollapsedCookie,
@@ -28,7 +27,6 @@ export default async function WorkspaceLayout({
 
   return (
     <>
-      <FirstTouchCapture />
       <WorkspaceShell
         locale={normalizedLocale as Locale}
         initialSidebarCollapsed={initialSidebarCollapsed}

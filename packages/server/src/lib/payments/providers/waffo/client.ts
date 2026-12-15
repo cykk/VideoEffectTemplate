@@ -2,13 +2,25 @@ import { createHash, sign } from 'node:crypto'
 import { getWaffoSettings } from './config'
 
 export class WaffoApiError extends Error {
-  constructor(readonly status: number, message: string) { super(message) }
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly providerLayer?: string,
+  ) { super(message) }
 }
-/** Do not automatically retry writes: a timeout can mean the write succeeded. */
-export async function waffoRequest<T>(path: string, body: unknown, token?: string): Promise<T> {
+type WaffoRequestOptions = { idempotencyKey?: string }
+
+/** Writes are never retried implicitly. A caller may safely retry with the same idempotency key. */
+export async function waffoRequest<T>(
+  path: string,
+  body: unknown,
+  token?: string,
+  options: WaffoRequestOptions = {},
+): Promise<T> {
   const config = getWaffoSettings()
   const bodyText = JSON.stringify(body)
   const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+  if (options.idempotencyKey) headers['X-Idempotency-Key'] = options.idempotencyKey
   if (token) {
     headers.Authorization = `Bearer ${token}`
     headers['X-Environment'] = config.mode
@@ -23,16 +35,31 @@ export async function waffoRequest<T>(path: string, body: unknown, token?: strin
   const response = await fetch(`https://api.waffo.ai${path}`, {
     method: 'POST', headers, body: bodyText, signal: AbortSignal.timeout(12000),
   })
-  const payload = await response.json() as { data?: T; errors?: Array<{ message?: string }> }
-  if (!response.ok || payload.errors?.length || !payload.data) {
-    throw new WaffoApiError(response.status, 'app.payments.checkout.error.provider')
+  const responseText = await response.text()
+  let payload: { data?: T; errors?: Array<{ message?: string; layer?: string }> }
+  try {
+    payload = JSON.parse(responseText) as typeof payload
+  } catch {
+    throw new WaffoApiError(response.status, `Waffo returned an unreadable response (${response.status})`)
+  }
+  if (!response.ok || payload.errors?.length || payload.data === undefined || payload.data === null) {
+    const providerError = payload.errors?.[0]
+    throw new WaffoApiError(
+      response.status,
+      providerError?.message || `Waffo request failed (${response.status})`,
+      providerError?.layer,
+    )
   }
   return payload.data
 }
-export async function waffoCustomerToken(buyerIdentity: string) {
+export async function waffoCustomerToken(
+  buyerIdentity: string,
+  options: { purpose?: 'portal'; idempotencyKey?: string } = {},
+) {
   const { storeId } = getWaffoSettings()
   if (!storeId) throw new Error('app.payments.checkout.error.unavailable')
+  const { purpose, idempotencyKey } = options
   return waffoRequest<{ token: string; portalUrl?: string }>('/v1/actions/auth/issue-session-token', {
-    storeId, buyerIdentity, purpose: 'portal',
-  })
+    storeId, buyerIdentity, ...(purpose ? { purpose } : {}),
+  }, undefined, { idempotencyKey })
 }

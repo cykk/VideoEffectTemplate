@@ -14,6 +14,7 @@ import { getReplicatePrediction } from '@markless/server/src/lib/replicate/reque
 import { screenPrompt } from '@markless/server/src/lib/payments/creem/moderation'
 import { debitAccount as creemDebitAccount, reverseTransaction as creemReverseTransaction } from '@markless/server/src/lib/payments/creem/credits'
 import { resolveCheckoutProvider } from '@markless/server/src/lib/payments/routing'
+import { screenPromptWithWaffo, WaffoPromptSafetyError } from '@markless/server/src/lib/payments/providers/waffo/content-safety'
 import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
 import { calculateAiFeatureCredits, getAiFeature, resolveAiFeatureRun, validateAiFeatureOptions } from './features'
 import { persistAiOutput } from './output'
@@ -198,8 +199,24 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   const [userRecord] = await db.select({
     creemCreditAccountId: users.creemCreditAccountId,
   }).from(users).where(eq(users.id, userId))
+  const activeProvider = resolveCheckoutProvider('one_time')
+  const [creditAccount] = await db.select({ paymentProvider: userCredits.paymentProvider })
+    .from(userCredits).where(eq(userCredits.userId, userId)).limit(1)
+  const ledgerProvider = creditAccount?.paymentProvider ?? null
+  if (ledgerProvider && ledgerProvider !== 'creem' && ledgerProvider !== 'waffo') {
+    throw new Error('app.ai.jobs.error.unavailable')
+  }
   const isCreemUser = !!userRecord?.creemCreditAccountId
-  const useCreemCredits = isCreemUser && resolveCheckoutProvider('one_time') === 'creem'
+  const useCreemCredits = ledgerProvider === 'creem' || (!ledgerProvider && isCreemUser && activeProvider === 'creem')
+  const useWaffoCredits = ledgerProvider === 'waffo' || (!ledgerProvider && activeProvider === 'waffo')
+  const shouldScreenWithWaffo = ledgerProvider === 'waffo' || activeProvider === 'waffo'
+  let waffoModerationId: string | null = null
+
+  if (shouldScreenWithWaffo && chargeCredits > 0) {
+    const promptForModeration = input.prompt?.trim() || `[${featureKey}] generation request`
+    const moderation = await screenPromptWithWaffo(promptForModeration)
+    waffoModerationId = moderation.requestId
+  }
 
   // ── Creem 双轨: Moderation → Creem Debit ──
   if (useCreemCredits && chargeCredits > 0) {
@@ -258,6 +275,7 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
         status: feature.kind === 'video_single' ? 'validating' : 'reserved',
         creemDebitId: creemDebitTxn?.id ?? null,
         creemModerationId: moderation.id,
+        waffoModerationId,
       }).returning()
       await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
         bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
@@ -288,6 +306,7 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
     const [job] = await tx.insert(aiJobs).values({ id, userId, requestKey, featureKey,
       modelVersion: run.version, credits: chargeCredits, input: storedInput,
       creditBreakdown: { subscription, bonus, purchased },
+      waffoModerationId,
       status: feature.kind === 'video_single' ? 'validating' : 'reserved' }).returning()
     await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
       bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,

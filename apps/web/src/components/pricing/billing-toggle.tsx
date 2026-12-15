@@ -64,7 +64,7 @@ export function BillingToggle({
         role="tablist"
         aria-label={labels.sectionLabel ?? "Billing period"}
         aria-labelledby={labels.sectionLabel ? sectionId : undefined}
-        className="flex w-full items-stretch rounded-full border border-border bg-muted/80 p-1 shadow-sm"
+        className="flex w-full items-stretch rounded-full border border-border bg-background/90 p-1 shadow-sm"
       >
         {PERIODS.map((value) => {
           const isSelected = period === value;
@@ -84,20 +84,13 @@ export function BillingToggle({
                 "relative flex flex-1 cursor-pointer flex-col items-center justify-center gap-1 rounded-full px-2 py-2.5 text-base font-medium transition-colors sm:flex-row sm:gap-1.5 sm:px-4",
                 "min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
                 isSelected
-                  ? "bg-primary font-semibold text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:bg-card/60 hover:text-foreground"
+                  ? "bg-card font-semibold text-foreground shadow-md"
+                  : "text-muted-foreground hover:bg-card/40 hover:text-foreground"
               )}
             >
               <span className="text-center leading-tight">{getPeriodLabel(value)}</span>
               {isAnnual ? (
-                <span
-                  className={cn(
-                    "shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold leading-none",
-                    isSelected
-                      ? "bg-primary-foreground/20 text-primary-foreground"
-                      : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                  )}
-                >
+                <span className="shrink-0 rounded-full bg-emerald-500/15 px-2 py-0.5 text-xs font-semibold leading-none text-emerald-700 dark:text-emerald-400">
                   {annualSaveLabel}
                 </span>
               ) : null}

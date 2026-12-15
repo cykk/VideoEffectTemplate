@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Inter } from "next/font/google";
 import { AppShell } from "@/components/layout/app-shell";
 import { ClientProviders } from "@/components/providers/client-providers";
@@ -7,6 +8,7 @@ import { BRAND_CONFIG } from "@markless/shared/src/lib/config/brand";
 import { getDictionary } from "@markless/shared/src/i18n";
 import { defaultLocale } from "@markless/shared/src/i18n/types";
 import { getMetadataBaseUrl, getMetadataSiteName, buildBrandedMetadataTitle } from "@/lib/metadata";
+import { FirstTouchCapture } from "@/components/analytics/first-touch-capture";
 import "./globals.css";
 
 const inter = Inter({
@@ -47,6 +49,9 @@ export default function RootLayout({
     <html lang={defaultLocale} className={inter.variable} suppressHydrationWarning>
       <body className="antialiased workspace-theme" suppressHydrationWarning>
         <ClientProviders>
+          <Suspense fallback={null}>
+            <FirstTouchCapture />
+          </Suspense>
           <PublicBrandProvider supportEmail={BRAND_CONFIG.supportEmail} siteDomain={BRAND_CONFIG.siteDomain}>
             <AppShell>{children}</AppShell>
           </PublicBrandProvider>

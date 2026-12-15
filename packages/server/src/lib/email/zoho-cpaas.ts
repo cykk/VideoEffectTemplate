@@ -1,7 +1,7 @@
 /**
  * Zoho CPaaS (formerly ZeptoMail) Email API Integration
  *
- * 事务性邮件服务（如 Magic Link 登录验证）
+ * 事务性邮件服务（如邮箱验证码登录）
  *
  * 配置指南：
  * 1. 登录 Zoho CPaaS: https://cpaas.zoho.com/
@@ -24,7 +24,7 @@
  */
 
 import { getEmailDictionary } from '@markless/shared/src/emails/dictionary';
-import { renderMagicLinkEmail } from './renderer';
+import { renderOtpCodeEmail } from './renderer';
 import { BRAND_CONFIG } from "@markless/shared/src/lib/config/brand";
 import { getEnv } from "@markless/shared/src/lib/config/env";
 
@@ -39,9 +39,14 @@ interface CpaasMailResponse {
     message: string;
 }
 
-interface CpaasMailError {
-    code: string;
-    message: string;
+interface CpaasErrorResponse {
+    error?: {
+        code?: unknown;
+        message?: unknown;
+        details?: unknown;
+    };
+    code?: unknown;
+    message?: unknown;
     details?: unknown;
 }
 
@@ -61,8 +66,17 @@ interface SendEmailOptions {
 
 
 // Retry Configuration
-const MAX_RETRIES = 3;
-const RETRY_DELAYS = [1000, 2000, 4000]; // 1s, 2s, 4s
+// The caller (sign-in code request) waits for the result, so keep retries short.
+const MAX_RETRIES = 2;
+const RETRY_DELAYS = [500];
+
+/** Error from the provider API; carries the HTTP status so 4xx is not retried. */
+class CpaasApiError extends Error {
+    constructor(message: string, readonly status: number) {
+        super(message);
+        this.name = "CpaasApiError";
+    }
+}
 
 function sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
@@ -91,6 +105,37 @@ function isRetryableError(error: unknown): boolean {
     if (hasStatus(error) && error.status >= 400 && error.status < 500) return false;
 
     return true;
+}
+
+function maskEmail(email: string): string {
+    const [localPart, domain] = email.split("@");
+    if (!localPart || !domain) return "[redacted]";
+    return `${localPart.slice(0, 1)}***@${domain}`;
+}
+
+function cleanDiagnostic(value: unknown): string | null {
+    if (typeof value !== "string" || !value.trim()) return null;
+    return value
+        .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[redacted-email]")
+        .replace(/Zoho-enczapikey\s+\S+/gi, "Zoho-enczapikey [redacted]")
+        .slice(0, 300);
+}
+
+function parseCpaasError(value: unknown): { code: string | null; message: string | null } {
+    if (!value || typeof value !== "object") return { code: null, message: null };
+    const response = value as CpaasErrorResponse;
+    const nested = response.error && typeof response.error === "object" ? response.error : response;
+    const details = Array.isArray(nested.details) ? nested.details : [];
+    const detail = details.find((item): item is { code?: unknown; message?: unknown } =>
+        Boolean(item) && typeof item === "object",
+    );
+    const code = typeof detail?.code === "string" ? detail.code
+        : typeof nested.code === "string" ? nested.code : null;
+    const detailMessage = typeof detail?.message === "string" ? detail.message : null;
+    const message = [detailMessage, typeof nested.message === "string" ? nested.message : null]
+        .filter((part): part is string => Boolean(part))
+        .join("; ");
+    return { code, message: cleanDiagnostic(message) };
 }
 
 
@@ -152,7 +197,7 @@ async function sendEmailInternal(options: SendEmailOptions): Promise<void> {
         ...(textbody && { textbody }),
     };
 
-    console.log(`[Zoho CPaaS] Sending email to ${to}...`);
+    console.log(`[Zoho CPaaS] Sending email to ${maskEmail(to)}...`);
 
     try {
         const response = await fetch(CPAAS_API_ENDPOINT, {
@@ -167,34 +212,48 @@ async function sendEmailInternal(options: SendEmailOptions): Promise<void> {
 
         const responseText = await response.text();
 
-        let data: CpaasMailResponse | CpaasMailError;
+        let data: unknown;
         try {
             data = JSON.parse(responseText);
         } catch {
-            throw new Error(
-                `Zoho CPaaS API returned non-JSON response (${response.status}): ${responseText.substring(0, 200)}`
+            const responseSummary = cleanDiagnostic(responseText);
+            const requestId = response.headers.get("x-request-id")
+                ?? response.headers.get("x-zohocpaas-request-id");
+            console.error("[Zoho CPaaS] Non-JSON API response", {
+                status: response.status,
+                contentType: response.headers.get("content-type"),
+                requestId: cleanDiagnostic(requestId),
+                body: responseSummary,
+            });
+            throw new CpaasApiError(
+                `Zoho CPaaS API returned non-JSON response (${response.status}): ${responseSummary ?? "[empty response]"}`,
+                response.status,
             );
         }
 
         if (!response.ok) {
-            const error = data as CpaasMailError;
+            const providerError = parseCpaasError(data);
+            const requestId = response.headers.get("x-request-id")
+                ?? response.headers.get("x-zohocpaas-request-id");
             console.error('[Zoho CPaaS] API Error:', {
                 status: response.status,
-                code: error.code,
-                message: error.message,
+                code: providerError.code,
+                message: providerError.message,
+                requestId: cleanDiagnostic(requestId),
             });
-            throw new Error(
-                `Zoho CPaaS API error (${response.status}): ${error.message || response.statusText} (${error.code || 'NO_CODE'})`
+            throw new CpaasApiError(
+                `Zoho CPaaS API error (${response.status})${providerError.code ? `: ${providerError.code}` : ""}${providerError.message ? ` ${providerError.message}` : ""}`,
+                response.status,
             );
         }
 
         const successData = data as CpaasMailResponse;
         console.log('[Zoho CPaaS] Email sent successfully:', {
-            to,
+            to: maskEmail(to),
             request_id: successData.data[0]?.request_id,
         });
     } catch (error) {
-        if (error instanceof Error && error.message.includes('Zoho CPaaS API error')) {
+        if (error instanceof CpaasApiError) {
             throw error;
         }
         throw new Error(
@@ -208,8 +267,7 @@ async function sendEmailInternal(options: SendEmailOptions): Promise<void> {
 /**
  * Send email via Zoho CPaaS with automatic retry
  *
- * Exponential backoff: 1s → 2s → 4s
- * Retries on network errors and 5xx; stops on 4xx.
+ * One retry after 500ms. Retries on network errors, 5xx and 429; stops on other 4xx.
  */
 export async function sendEmail(options: SendEmailOptions): Promise<void> {
     let lastError: Error | null = null;
@@ -244,18 +302,19 @@ export async function sendEmail(options: SendEmailOptions): Promise<void> {
 }
 
 /**
- * Send Magic Link authentication email
+ * Send the sign-in verification code email.
+ * The code is in the subject so it is visible in the notification preview.
  */
-export async function sendMagicLinkEmail(
+export async function sendOtpEmail(
     email: string,
-    magicLinkUrl: string
+    code: string
 ): Promise<void> {
     const locale = "en";
-    const { html, text } = await renderMagicLinkEmail(email, magicLinkUrl, locale);
-    const copy = getEmailDictionary(locale).magicLink;
+    const { html, text } = await renderOtpCodeEmail(email, code, locale);
+    const copy = getEmailDictionary(locale).otpCode;
     await sendEmail({
         to: email,
-        subject: copy.subject,
+        subject: copy.subject.replace('{code}', code),
         htmlbody: html,
         textbody: text,
         replyTo: BRAND_CONFIG.supportEmail ? {

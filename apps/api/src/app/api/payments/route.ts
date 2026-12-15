@@ -11,7 +11,7 @@ import {
   type UserPricingTier
 } from "@markless/shared/src/lib/products/config"
 import { db } from "@markless/server/src/lib/db/client"
-import { userSubscriptions } from "@markless/server/src/lib/db/schema"
+import { userSubscriptions, userCredits } from "@markless/server/src/lib/db/schema"
 import { and, eq, inArray } from "drizzle-orm"
 import { SUBSCRIPTION_STATUS } from "@markless/shared/src/constants/subscription"
 import type { CheckoutResult } from "@markless/shared/src/lib/payments/core/payment-types"
@@ -74,6 +74,13 @@ export async function POST(req: NextRequest) {
       return respErr("no auth, please sign-in", 401)
     }
 
+    const activeProvider = resolveCheckoutProvider(product.type)
+    const [creditAccount] = await db.select({ paymentProvider: userCredits.paymentProvider })
+      .from(userCredits).where(eq(userCredits.userId, userId)).limit(1)
+    if (creditAccount?.paymentProvider && creditAccount.paymentProvider !== activeProvider) {
+      return respErr('app.payments.checkout.error.providerMismatch', 409)
+    }
+
     // 获取用户当前订阅等级（用于差异化定价）
     let userPricingTier: UserPricingTier = 'free'
 
@@ -112,7 +119,6 @@ export async function POST(req: NextRequest) {
 
     // 使用支付服务创建支付会话（自动降级）
     const paymentService = getPaymentService()
-    const activeProvider = resolveCheckoutProvider(product.type)
     if (activeProvider === 'waffo') getWaffoProduct(product.id, product.type, userPricingTier)
     if (activeProvider === 'creem' && product.type === 'subscription') {
       const [waffoSubscription] = await db.select().from(userSubscriptions).where(and(

@@ -22,6 +22,7 @@ export const aiJobs = pgTable('ai_jobs', {
   // Creem Gen AI 合规字段
   creemDebitId: text('creem_debit_id'),       // Creem Customer Credits 扣款交易ID (txn_xxx)
   creemModerationId: text('creem_moderation_id'), // Creem Moderation 审核结果ID (mod_xxx)
+  waffoModerationId: text('waffo_moderation_id'),
 }, table => [
   uniqueIndex('ai_jobs_user_request').on(table.userId, table.requestKey),
   uniqueIndex('ai_jobs_prediction').on(table.predictionId),

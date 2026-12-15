@@ -113,6 +113,7 @@ export class SubscriptionService {
             subscriptionId: reactivatedSubscription.id,
             description: "SUBSCRIPTION_REACTIVATED",
             metadata: {
+              provider: subscription.provider,
               subscription_id: reactivatedSubscription.id,
               plan_id: planId,
               interval,
@@ -193,6 +194,7 @@ export class SubscriptionService {
           subscriptionId: subscription.id,
           description: "SUBSCRIPTION_CREDITS_GRANTED",
           metadata: {
+            provider,
             subscription_id: subscription.id,
             plan_id: planId,
             interval,
@@ -335,6 +337,7 @@ export class SubscriptionService {
             subscriptionId: subscription.id,
             description: "SUBSCRIPTION_RENEWAL_CREDITS",
             metadata: {
+              provider: subscription.provider,
               subscription_id: subscription.id,
               plan_id: planToUse,
               interval: intervalToUse,
@@ -953,6 +956,7 @@ export class SubscriptionService {
               subscriptionId: subscriptionRecord.id,
               description: "SUBSCRIPTION_UPGRADE_CARRYOVER_GRANT",
               metadata: {
+                provider: currentSubscription.provider,
                 subscription_id: subscriptionRecord.id,
                 old_plan_id: currentSubscription.planId,
                 new_plan_id: newPlanId,

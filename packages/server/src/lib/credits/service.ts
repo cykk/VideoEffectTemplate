@@ -112,6 +112,14 @@ export class CreditService {
                 throw new Error("Credit account not found after creation")
             }
 
+            const metadataProvider = metadata?.provider
+            const paymentProvider = metadataProvider === "creem" || metadataProvider === "waffo"
+                ? metadataProvider
+                : null
+            if (paymentProvider && account.paymentProvider && account.paymentProvider !== paymentProvider) {
+                throw new Error("Credit account is locked to a different payment provider")
+            }
+
             const newTotalBalance = account.totalBalance + amount
             const transaction: NewCreditTransaction = {
                 id: nanoid(),
@@ -152,6 +160,7 @@ export class CreditService {
                 const [updatedAccount] = await dbClient
                     .update(userCredits)
                     .set({
+                        ...(paymentProvider && !account.paymentProvider && { paymentProvider }),
                         ...(source === "subscription" && {
                             subscriptionCredits: sql`${userCredits.subscriptionCredits} + ${amount}`,
                         }),
@@ -185,6 +194,7 @@ export class CreditService {
             const [updatedAccount] = await dbClient
                 .update(userCredits)
                 .set({
+                    ...(paymentProvider && !account.paymentProvider && { paymentProvider }),
                     ...(source === "subscription" && {
                         subscriptionCredits: sql`${userCredits.subscriptionCredits} + ${amount}`,
                     }),

@@ -17,8 +17,14 @@ export async function POST(request: NextRequest) {
   try {
     const event = parseWaffoEvent(raw)
     if (event.mode !== config.mode || event.storeId !== config.storeId) return NextResponse.json({ ok: false }, { status: 400 })
+    if (!event.data.orderId || !event.data.currency) {
+      console.info('[Waffo] Acknowledging verified event outside the supported order flow', {
+        eventType: event.eventType, eventId: event.eventId,
+      })
+      return NextResponse.json({ ok: true })
+    }
     await receiveWaffoEvent(event)
-    if (getEnv('WAFFO_OPERATIONS_ENABLED') === 'true') {
+    if (config.operationsEnabled) {
       let timer: ReturnType<typeof setTimeout>
       try { await Promise.race([
         tasks.trigger('billing-process-waffo-inbox', {}, { idempotencyKey: `waffo:${event.mode}:${event.storeId}:${event.eventType}:${event.eventId}` }),

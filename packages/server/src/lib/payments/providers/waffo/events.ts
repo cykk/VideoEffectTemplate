@@ -28,10 +28,13 @@ export function verifyWaffoSignature(raw: string, header: string, publicKey: str
 }
 
 export function parseWaffoEvent(raw: string): WaffoEvent {
-  const event = JSON.parse(raw) as WaffoEvent
-  if (!event || !event.eventType || !event.eventId || !event.storeId || !['test', 'prod'].includes(event.mode)
-    || !Number.isFinite(Date.parse(event.timestamp)) || !event.data?.orderId || !event.data.currency) throw new Error('Invalid Waffo event')
-  return event
+  const event: unknown = JSON.parse(raw)
+  if (!event || typeof event !== 'object' || Array.isArray(event)) throw new Error('Invalid Waffo event')
+  const candidate = event as Partial<WaffoEvent>
+  if (!candidate.eventType || !candidate.eventId || !candidate.storeId || !['test', 'prod'].includes(candidate.mode as string)
+    || !candidate.timestamp || !Number.isFinite(Date.parse(candidate.timestamp))
+    || !candidate.data || typeof candidate.data !== 'object' || Array.isArray(candidate.data)) throw new Error('Invalid Waffo event')
+  return candidate as WaffoEvent
 }
 
 /** Exact decimal conversion: never round mismatching prices into equality. */

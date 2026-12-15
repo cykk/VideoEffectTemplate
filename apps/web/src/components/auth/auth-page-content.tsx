@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { AuthModalDictionary } from "@markless/shared/src/i18n/types";
@@ -20,7 +20,11 @@ export function AuthPageContent({ mode }: AuthPageContentProps) {
     const searchParams = useSearchParams();
     const returnTo = searchParams.get("returnTo");
     const modalDictionary = dictionary.tools.authModal as AuthModalDictionary;
+    // 验证码步骤只保留步骤自己的标题，隐藏页面头部和注册切换
     const [isSuccess, setIsSuccess] = useState(false);
+    const handleStepChange = useCallback((step: "email" | "code") => {
+        setIsSuccess(step === "code");
+    }, []);
 
     const homeHref = locale === "en" ? "/" : `/${locale}`;
     const alternateAuthHref =
@@ -93,9 +97,7 @@ export function AuthPageContent({ mode }: AuthPageContentProps) {
                             dictionary={modalDictionary}
                             isModal={true}
                             mode={mode}
-                            onSuccess={() => {
-                                setIsSuccess(true);
-                            }}
+                            onStepChange={handleStepChange}
                         />
 
                         {!isSuccess && (

@@ -2,38 +2,33 @@ import { Heading, Section, Text } from '@react-email/components';
 import * as React from 'react';
 import { getEmailDictionary } from '@markless/shared/src/emails/dictionary';
 import type { Locale } from '@markless/shared/src/i18n/types';
-import { BRAND_CONFIG } from '@markless/shared/src/lib/config/brand';
 import { getWebBaseUrl } from '@markless/shared/src/lib/config/urls';
-import { EmailButton } from './components/email-button';
 import { EmailFooter } from './components/email-footer';
 import { EmailHeader } from './components/email-header';
 import { EmailLayout } from './components/email-layout';
-import { EmailWarning } from './components/email-warning';
 import { emailColors } from './email-theme';
 
-export interface MagicLinkEmailProps {
-    magicLinkUrl: string;
+export interface OtpCodeEmailProps {
+    code: string;
     userEmail: string;
     appUrl?: string;
     locale?: Locale;
 }
 
-export function MagicLinkEmail({
-    magicLinkUrl,
+export function OtpCodeEmail({
+    code,
     userEmail,
     appUrl = getWebBaseUrl(),
     locale = 'en',
-}: MagicLinkEmailProps) {
-    const copy = getEmailDictionary(locale).magicLink;
+}: OtpCodeEmailProps) {
+    const copy = getEmailDictionary(locale).otpCode;
 
     return (
-        <EmailLayout preview={copy.preview}>
+        <EmailLayout preview={copy.preview.replace('{code}', code)}>
             <EmailHeader appUrl={appUrl} locale={locale} />
 
             <Section style={styles.content}>
                 <Heading style={styles.title}>{copy.title}</Heading>
-
-                <Text style={styles.text}>{copy.greeting}</Text>
 
                 <Text style={styles.text}>
                     {copy.requestPrefix}
@@ -41,17 +36,14 @@ export function MagicLinkEmail({
                     {copy.requestSuffix}
                 </Text>
 
-                <EmailButton href={magicLinkUrl}>{copy.button}</EmailButton>
+                <Section style={styles.codeBox}>
+                    <Text style={styles.code}>{code}</Text>
+                </Section>
 
-                <Text style={styles.smallText}>{copy.copyLink}</Text>
-
-                <Text style={styles.link}>{magicLinkUrl}</Text>
-
-                <EmailWarning>
-                    {copy.warningPrefix}{' '}
-                    <strong>{copy.warningDuration}</strong>
-                    {copy.warningSuffix}
-                </EmailWarning>
+                <Text style={styles.smallText}>
+                    {copy.expiryPrefix} <strong>{copy.expiryDuration}</strong>
+                    {copy.expirySuffix}
+                </Text>
 
                 <Text style={styles.footerText}>{copy.ignoreNotice}</Text>
             </Section>
@@ -81,19 +73,25 @@ const styles = {
         color: emailColors.muted,
         margin: '0 0 24px 0',
     },
+    codeBox: {
+        borderRadius: '12px',
+        border: `1px solid ${emailColors.border}`,
+        padding: '8px 0',
+        margin: '0 0 24px 0',
+    },
+    code: {
+        fontSize: '36px',
+        fontWeight: 700,
+        letterSpacing: '10px',
+        color: emailColors.foreground,
+        textAlign: 'center' as const,
+        margin: '12px 0',
+    },
     smallText: {
         fontSize: '14px',
         color: emailColors.muted,
         textAlign: 'center' as const,
-        margin: '24px 0',
-    },
-    link: {
-        fontSize: '13px',
-        color: emailColors.muted,
-        wordBreak: 'break-all' as const,
-        textAlign: 'center' as const,
-        margin: '24px 0',
-        display: 'block',
+        margin: '0 0 24px 0',
     },
     footerText: {
         fontSize: '14px',
@@ -102,10 +100,9 @@ const styles = {
     },
 };
 
-MagicLinkEmail.PreviewProps = {
-    magicLinkUrl:
-        `${BRAND_CONFIG.siteUrl}/api/auth/magic-link/verify?token=example_token_123456`,
+OtpCodeEmail.PreviewProps = {
+    code: '482910',
     userEmail: 'user@example.com',
-} as MagicLinkEmailProps;
+} as OtpCodeEmailProps;
 
-export default MagicLinkEmail;
+export default OtpCodeEmail;

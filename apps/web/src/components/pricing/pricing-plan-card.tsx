@@ -132,9 +132,8 @@ export function PricingPlanCard({
         className={cn(
           "relative flex h-full cursor-pointer flex-col rounded-2xl border-2 p-6 shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-md",
           getTierCardSurfaceClass(planTier),
-          isSelected &&
-            "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
-          !isSelected && "hover:ring-1 hover:ring-primary/20",
+          isSelected && "ring-2 ring-inset ring-primary/30",
+          !isSelected && "hover:ring-1 hover:ring-inset hover:ring-primary/20",
           className
         )}
       >

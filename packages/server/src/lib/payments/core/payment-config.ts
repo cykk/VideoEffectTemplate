@@ -1,9 +1,11 @@
 import type { ProviderConfig } from './payment-types'
+import type { CheckoutProvider } from '../provider-registry'
+import { isActivePaymentProvider } from '../provider-registry'
 import { getEnv } from '@markless/shared/src/lib/config/env'
 
 /** 支付配置 */
 export interface PaymentConfig {
-  activeProvider: 'creem' | 'waffo'
+  activeProvider: CheckoutProvider
   /** 提供商配置 */
   providers: {
     creem: ProviderConfig
@@ -14,7 +16,10 @@ export interface PaymentConfig {
     merchantId?: string
     privateKey?: string
     webhookPublicKey?: string
+    storeId?: string
+    operationsEnabled: boolean
     products: Record<string, string>
+    subscriptions: Record<string, string>
     taxCategory: string
   }
 
@@ -33,16 +38,21 @@ export interface PaymentConfig {
 
 /** 获取支付配置 */
 export function getPaymentConfig(): PaymentConfig {
-  const activeProvider = (getEnv('PAYMENT_PROVIDER', 'creem') || 'creem').toLowerCase()
-  if (activeProvider !== 'creem' && activeProvider !== 'waffo') {
+  const activeProvider = (getEnv('PAYMENT_PROVIDER', 'creem') || 'creem').trim().toLowerCase()
+  if (!isActivePaymentProvider(activeProvider)) {
     throw new Error(`Unsupported PAYMENT_PROVIDER: ${activeProvider}`)
   }
 
   const waffoMerchantId = getEnv('WAFFO_MERCHANT_ID')
   const waffoPrivateKey = getEnv('WAFFO_PRIVATE_KEY')
   const waffoWebhookPublicKey = getEnv('WAFFO_WEBHOOK_PUBLIC_KEY')
+  const waffoStoreId = getEnv('WAFFO_STORE_ID')
+  const waffoOperationsEnabled = getEnv('WAFFO_OPERATIONS_ENABLED') === 'true'
   const waffoProducts = parseProductMap(getEnv('WAFFO_PACKS'))
-  const waffoEnabled = getEnv('WAFFO_ENABLED') === 'true' && Boolean(waffoMerchantId && waffoPrivateKey)
+  const waffoSubscriptions = parseProductMap(getEnv('WAFFO_SUBSCRIPTIONS'))
+  const waffoEnabled = getEnv('WAFFO_ENABLED') === 'true' && Boolean(
+    waffoMerchantId && waffoPrivateKey && waffoWebhookPublicKey && waffoStoreId && waffoOperationsEnabled,
+  )
 
   const stripeApiKey = getEnv('STRIPE_SECRET_KEY')
   const stripeEnabled =
@@ -76,7 +86,10 @@ export function getPaymentConfig(): PaymentConfig {
       merchantId: waffoMerchantId,
       privateKey: waffoPrivateKey,
       webhookPublicKey: waffoWebhookPublicKey,
+      storeId: waffoStoreId,
+      operationsEnabled: waffoOperationsEnabled,
       products: waffoProducts,
+      subscriptions: waffoSubscriptions,
       taxCategory: getEnv('WAFFO_TAX_CATEGORY', 'digital_goods') || 'digital_goods',
     },
     retry: {

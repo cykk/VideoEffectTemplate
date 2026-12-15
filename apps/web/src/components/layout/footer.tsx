@@ -31,6 +31,7 @@ export function Footer({
     const signupHref = currentLocale === "en" ? "/signup" : `/${currentLocale}/signup`;
     const privacyHref = currentLocale === "en" ? "/privacy" : `/${currentLocale}/privacy`;
     const termsHref = currentLocale === "en" ? "/terms" : `/${currentLocale}/terms`;
+    const cookiesHref = currentLocale === "en" ? "/cookies" : `/${currentLocale}/cookies`;
 
     return (
         <footer className="bg-gradient-to-b from-card to-primary/[0.03] border-t border-border/50">
@@ -115,6 +116,11 @@ export function Footer({
                             <li>
                                 <Link href={termsHref} className={footerLinkClassName}>
                                     <span>{dictionary.termsOfService}</span>
+                                </Link>
+                            </li>
+                            <li>
+                                <Link href={cookiesHref} className={footerLinkClassName}>
+                                    <span>{dictionary.cookies}</span>
                                 </Link>
                             </li>
                         </ul>
