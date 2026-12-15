@@ -15,7 +15,7 @@ import { useLocale } from "@/hooks";
 import { WorkspaceChromeHeader } from "./workspace-chrome-header";
 import { WorkspaceSidebarChrome } from "./workspace-sidebar-chrome";
 import { WorkspaceStudioPanel } from "./studio/workspace-studio-panel";
-import { SHOWCASE_ITEMS } from "@/components/home/raindance/showcase-config";
+import { SHOWCASE_ITEMS } from "@/components/workspace/showcase-config";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 
 interface WorkspaceShellProps {
@@ -65,7 +65,12 @@ export function WorkspaceShell({
           chromeDictionary={chromeHeaderDictionary}
           onOpenMobileNav={() => setMobileNavOpen(true)}
         />
-        <main className="min-h-0 flex-1 overflow-hidden bg-workspace">
+        <main
+          className={cn(
+            "min-h-0 flex-1 bg-workspace",
+            isStudioRoute ? "overflow-hidden" : "overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent",
+          )}
+        >
           {isStudioRoute ? (
             <div className="grid h-full min-h-0 grid-cols-1 gap-4 overflow-y-auto p-4 lg:grid-cols-[2fr_3fr] lg:overflow-hidden">
               <div className="flex min-h-[600px] flex-col overflow-hidden lg:min-h-0">{children}</div>

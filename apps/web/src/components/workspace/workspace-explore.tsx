@@ -1,8 +1,8 @@
 "use client";
 
 import type { WorkspaceHomeDictionary } from "@markless/shared/src/i18n/types";
-import { ShowcaseCarousel } from "@/components/home/raindance/showcase-carousel";
-import { SHOWCASE_ITEMS } from "@/components/home/raindance/showcase-config";
+import { ShowcaseCarousel } from "@/components/workspace/showcase-carousel";
+import { SHOWCASE_ITEMS } from "@/components/workspace/showcase-config";
 
 interface WorkspaceExploreProps {
   dictionary: WorkspaceHomeDictionary["explore"];

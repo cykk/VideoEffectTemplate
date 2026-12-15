@@ -18,8 +18,9 @@ interface PricingPlanCardProps {
   processingLabel?: string;
   popularLabel?: string;
   popular?: boolean;
-  isSelected?: boolean;
+  isEmphasized?: boolean;
   onSelect?: () => void;
+  onCardMouseEnter?: () => void;
   isCurrentPlan?: boolean;
   isLoading?: boolean;
   onCtaClick?: () => void;
@@ -39,8 +40,9 @@ export function PricingPlanCard({
   processingLabel,
   popularLabel,
   popular = false,
-  isSelected = false,
+  isEmphasized = false,
   onSelect,
+  onCardMouseEnter,
   isCurrentPlan = false,
   isLoading = false,
   onCtaClick,
@@ -49,7 +51,7 @@ export function PricingPlanCard({
   checkoutDisabled = false,
   className,
 }: PricingPlanCardProps) {
-  const isPrimaryCta = popular && !isCurrentPlan && !checkoutDisabled;
+  const isPrimaryCta = isEmphasized && !isCurrentPlan && !checkoutDisabled;
   const isCtaDisabled = isLoading || isCurrentPlan || checkoutDisabled;
   const handleCtaClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -66,13 +68,9 @@ export function PricingPlanCard({
     !isCurrentPlan &&
       !isPrimaryCta &&
       !checkoutDisabled &&
-      cn(
-        "border border-border bg-card text-foreground shadow-none",
-        "group-hover:border-primary group-hover:bg-primary/5 group-hover:text-primary",
-        "hover:border-primary hover:bg-primary/5 hover:text-primary"
-      ),
+      "border border-border bg-card text-foreground shadow-none hover:border-border hover:bg-muted/40",
     checkoutDisabled &&
-      "cursor-not-allowed border-border bg-muted text-muted-foreground/70 hover:border-border hover:bg-muted hover:text-muted-foreground/70 group-hover:border-border group-hover:bg-muted group-hover:text-muted-foreground/70"
+      "cursor-not-allowed border-border bg-muted text-muted-foreground/70 hover:border-border hover:bg-muted hover:text-muted-foreground/70"
   );
 
   const ctaButton = (
@@ -106,9 +104,10 @@ export function PricingPlanCard({
 
       <div
       onClick={onSelect}
+      onMouseEnter={onCardMouseEnter}
       className={cn(
-        "group relative flex h-full cursor-pointer flex-col rounded-2xl border bg-card p-6 shadow-sm transition-[border-color,box-shadow] duration-200",
-        isSelected
+        "relative flex h-full cursor-pointer flex-col rounded-2xl border bg-card p-6 shadow-sm transition-[border-color,box-shadow] duration-200",
+        isEmphasized
           ? "border-2 border-primary bg-card"
           : "border-2 border-border hover:border-border hover:shadow-md",
         className
@@ -116,8 +115,12 @@ export function PricingPlanCard({
     >
       <div className="mb-5 text-center">
         <h3 className="text-2xl font-bold text-foreground">{name}</h3>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        {description ? (
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
+        ) : null}
       </div>
+
+      <PricingPriceDisplay pricing={pricing} freeNote={freeNote} className="mb-5 py-2" />
 
       <div className="mb-5" onClick={(event) => event.stopPropagation()}>
         {ctaHref && !isCurrentPlan ? (
@@ -128,8 +131,6 @@ export function PricingPlanCard({
           ctaButton
         )}
       </div>
-
-      <PricingPriceDisplay pricing={pricing} freeNote={freeNote} className="py-4" />
 
       <ul className="mt-2 flex-1 space-y-3 text-left">
         {features.map((feature) => (

@@ -193,9 +193,9 @@ function generatePricingConfig(locale: Locale): PricingConfig {
   const billingCycles = getLocalizedBillingCycles(locale);
   const tiers = generateCreditTiers();
   const planCopy = [
-    { tierId: 'tier4', id: 'basic', name: 'Basic', description: 'A simple plan for getting started with AI video creation.', popular: false },
-    { tierId: 'tier5', id: 'pro', name: 'Pro', description: 'More credits for regular AI video creation.', popular: true },
-    { tierId: 'tier6', id: 'ultra', name: 'Ultra', description: 'The largest credit allowance for frequent AI video creation.', popular: false },
+    { tierId: 'tier4', id: 'basic', name: 'Basic', description: '', popular: false },
+    { tierId: 'tier5', id: 'pro', name: 'Pro', description: '', popular: true },
+    { tierId: 'tier6', id: 'ultra', name: 'Ultra', description: '', popular: false },
   ] as const;
   const plans = planCopy.flatMap(({ tierId, id, name, description, popular }) => {
     const tier = tiers.find((item) => item.id === tierId);

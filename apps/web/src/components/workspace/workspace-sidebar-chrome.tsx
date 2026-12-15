@@ -26,10 +26,21 @@ import { WorkspaceSidebarToggleIcon } from "./workspace-sidebar-toggle-icon";
 
 const HOVER_DELAY_MS = 150;
 
+/** 与 Zeovid tools-sidebar 一致的选中/默认态 */
+const sidebarNavItemActiveClass = "bg-indigo-500/10 text-indigo-400 shadow-sm";
+const sidebarNavItemIdleClass =
+  "text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400 hover:shadow-sm";
+const sidebarNavIconActiveClass = "text-indigo-400";
+const sidebarNavIconIdleClass = "text-neutral-500";
+
+function sidebarNavIconClass(active: boolean, sizeClass = "size-5") {
+  return cn(sizeClass, "shrink-0", active ? sidebarNavIconActiveClass : sidebarNavIconIdleClass);
+}
+
 /** 与 Home 等侧栏菜单项相同的尺寸与排版（无默认/hover 背景） */
 function sidebarNavItemLayoutClass(collapsed: boolean) {
   return cn(
-    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
     collapsed && "justify-center px-2",
   );
 }
@@ -376,12 +387,10 @@ function NavRow({
         title={collapsed ? label : undefined}
         className={cn(
           sidebarNavItemLayoutClass(collapsed),
-          active
-            ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']"
-            : "text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400",
+          active ? sidebarNavItemActiveClass : sidebarNavItemIdleClass,
         )}
       >
-        <Icon className="size-5 shrink-0" aria-hidden="true" />
+        <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
         {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
         {!collapsed && item.badge ? <NavBadge badge={item.badge} dictionary={dictionary} /> : null}
       </Link>
@@ -404,8 +413,8 @@ function NavRow({
       }}
       onMouseLeave={onGroupLeave}
       className={cn(
-        "group/row flex cursor-pointer items-center gap-1 rounded-xl transition-colors",
-        active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "hover:bg-indigo-500/10",
+        "group/row flex cursor-pointer items-center gap-1 rounded-xl transition-all",
+        active ? sidebarNavItemActiveClass : "hover:bg-indigo-500/10 hover:shadow-sm",
       )}
     >
       {defaultHref ? (
@@ -414,23 +423,23 @@ function NavRow({
           onClick={onNavigate}
           title={collapsed ? label : undefined}
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-            active ? "text-indigo-300" : "text-neutral-400 transition-colors group-hover/row:text-indigo-400",
+            "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+            active ? "text-indigo-400" : "text-neutral-400 group-hover/row:text-indigo-400",
             collapsed && "justify-center px-2",
           )}
         >
-          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
           {!collapsed ? <span className="flex-1 truncate text-left">{label}</span> : null}
         </Link>
       ) : (
         <span
           className={cn(
-            "flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm font-medium",
-            active ? "text-indigo-300" : "text-neutral-400",
+            "flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all",
+            active ? "text-indigo-400" : "text-neutral-400",
             collapsed && "justify-center px-2",
           )}
         >
-          <Icon className="size-5 shrink-0" aria-hidden="true" />
+          <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
           {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
         </span>
       )}
@@ -441,7 +450,12 @@ function NavRow({
               <NavBadge badge={item.badge} dictionary={dictionary} />
             </span>
           ) : null}
-          <span className="flex pr-2 text-neutral-400 transition-colors group-hover/row:text-indigo-400">
+          <span
+            className={cn(
+              "flex pr-2 transition-colors",
+              active ? "text-indigo-400" : "text-neutral-400 group-hover/row:text-indigo-400",
+            )}
+          >
             <ChevronRight className="size-4" aria-hidden="true" />
           </span>
         </>
@@ -491,11 +505,11 @@ function MobileNav({
               href={buildWorkspacePath(item.path, locale)}
               onClick={onNavigate}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
-                active ? "relative bg-indigo-500/15 text-indigo-300 before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-indigo-500 before:content-['']" : "text-neutral-400",
+                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+                active ? sidebarNavItemActiveClass : sidebarNavItemIdleClass,
               )}
             >
-              <Icon className="size-5 shrink-0" aria-hidden="true" />
+              <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
               {label}
             </Link>
           );
@@ -507,9 +521,9 @@ function MobileNav({
           const Icon = group.icon;
           return (
             <AccordionItem key={group.id} value={group.id} className="border-studio-border/50">
-              <AccordionTrigger className="rounded-xl px-3 py-2 text-sm font-medium text-neutral-400 hover:bg-indigo-500/10 hover:text-indigo-400 hover:no-underline">
+              <AccordionTrigger className="rounded-xl px-3 py-2 text-sm font-medium text-neutral-400 transition-all hover:bg-indigo-500/10 hover:text-indigo-400 hover:shadow-sm hover:no-underline">
                 <span className="flex items-center gap-3">
-                  <Icon className="size-5 text-neutral-400" aria-hidden="true" />
+                  <Icon className={sidebarNavIconClass(false)} aria-hidden="true" />
                   {labelForGroup(group.labelKey)}
                 </span>
               </AccordionTrigger>

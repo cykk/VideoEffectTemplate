@@ -236,6 +236,7 @@ export interface ToolsSidebarDictionary {
         imageToVideo: string;
         musicVideo: string;
         videoExtend: string;
+        pricing: string;
     };
     expand: string;
     collapse: string;
@@ -2506,10 +2507,16 @@ export interface VideoExtendHomeDictionary {
         empty: string;
         publicVisibility: { label: string; info: string; upgradeAria: string };
     };
+    creditInfo: { cost: string; credits: string };
     cta: { extend: string; uploading: string; uploadProgress: string; submitting: string; credits: string; cost: string; creditsLabel: string };
     status: { validating: string; generating: string; assembling: string; ready: string; failed: string };
     result: { title: string; download: string; again: string; videoAlt: string };
     errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; draftUnavailable: string };
+    gates: {
+        auth: { title: string; description: string };
+        inApp: { title: string; description: string; copyLink: string; copied: string };
+        credits: { title: string; description: string; balance: string; pack: string; packVideos: string; popular: string; pay: string; redirecting: string; confirming: string; pending: string };
+    };
 }
 
 export interface MusicVideoHomeDictionary {

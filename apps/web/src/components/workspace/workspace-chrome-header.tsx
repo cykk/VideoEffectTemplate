@@ -2,16 +2,16 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, Zap } from "lucide-react";
+import { Menu } from "lucide-react";
 import type { HeaderDictionary, Locale, WorkspaceChromeHeaderDictionary } from "@markless/shared/src/i18n/types";
 import { AuthButtons } from "@/components/header/auth-buttons";
+import { CreditDisplay } from "@/components/header/credit-display";
 import { LogoMark } from "@/components/ui/logo";
 import { AuthModal } from "@/components/tools/auth-modal";
 import { UserMenu } from "@/components/layout/user-menu";
 import { useAuthAction } from "@/hooks/use-auth-action";
 import { useLocale } from "@/hooks";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
-import { formatAppNumber } from "@/lib/formatters";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { AppUpgradeDialog } from "@/components/pricing/app-upgrade-dialog";
 
@@ -60,19 +60,10 @@ export function WorkspaceChromeHeader({
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {!loading && bootstrap?.authenticated ? (
               <>
-                <button
-                  type="button"
-                  onClick={() => setPricingOpen(true)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-platform-cta px-3 py-1.5 text-sm font-semibold text-platform-cta-foreground transition-colors hover:bg-platform-cta-hover"
-                  title={fullDictionary.pages.membership.page.header.manageCreditsTitle}
-                >
-                  <Zap className="size-4 fill-white/20" aria-hidden="true" />
-                  <span className="tabular-nums">{formatAppNumber(credits, locale)}</span>
-                </button>
-                <TopUpButton
-                  label={chromeDictionary.topUp}
-                  promo={chromeDictionary.topUpPromo}
-                  onClick={() => setPricingOpen(true)}
+                <CreditDisplay
+                  credits={credits}
+                  locale={locale}
+                  onRequestPricing={() => setPricingOpen(true)}
                 />
                 <UserMenu
                   dictionary={headerDictionary}
@@ -103,24 +94,7 @@ export function WorkspaceChromeHeader({
         onModeChange={setAuthMode}
         dictionary={fullDictionary.tools.authModal}
       />
-      <AppUpgradeDialog open={pricingOpen} onOpenChange={setPricingOpen} entrySurface="workspace_chrome_header" />
+      <AppUpgradeDialog open={pricingOpen} onOpenChange={setPricingOpen} entrySurface="workspace_chrome_header_credits" />
     </>
-  );
-}
-
-function TopUpButton({ label, promo, onClick }: { label: string; promo: string; onClick: () => void }) {
-  return (
-    <div className="relative hidden sm:block">
-      <span className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-md bg-pink-500 px-1.5 py-0.5 text-[9px] font-bold uppercase text-white shadow-sm">
-        {promo}
-      </span>
-      <button
-        type="button"
-        onClick={onClick}
-        className="cursor-pointer rounded-full bg-platform-cta px-4 py-2 text-sm font-semibold text-platform-cta-foreground shadow-md transition-colors hover:bg-platform-cta-hover"
-      >
-        {label}
-      </button>
-    </div>
   );
 }

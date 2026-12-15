@@ -142,7 +142,8 @@
         "raindance": "RainDance",
         "imageToVideo": "Image to Video",
         "musicVideo": "AI Music Video Maker",
-        "videoExtend": "AI Video Extender"
+        "videoExtend": "AI Video Extender",
+        "pricing": "Pricing"
       },
       "expand": "Expand sidebar",
       "collapse": "Collapse sidebar",
@@ -303,7 +304,7 @@
           "clickUpload": "Click or drag to upload"
         },
         "creditInfo": {
-          "cost": "Cost",
+          "cost": "Credits required",
           "credits": "credits"
         },
         "generate": {
@@ -977,32 +978,32 @@
           },
           "basic": {
             "name": "Basic",
-            "description": "A simple plan for getting started with AI video creation.",
+            "description": "",
             "cta": "Subscribe now",
             "features": [
-              "300 credits each month",
-              "Use credits for enabled AI jobs",
-              "View your balance and job history"
+              "{credits} credits/month",
+              "Up to 60 videos/month",
+              "Access to all models"
             ]
           },
           "pro": {
             "name": "Pro",
-            "description": "More credits for regular AI video creation.",
+            "description": "",
             "cta": "Subscribe now",
             "features": [
-              "800 credits each month",
-              "Use credits for enabled AI jobs",
-              "View your balance and job history"
+              "{credits} credits/month",
+              "Up to 160 videos/month",
+              "Access to all models"
             ]
           },
           "ultra": {
             "name": "Ultra",
-            "description": "The largest credit allowance for frequent AI video creation.",
+            "description": "",
             "cta": "Subscribe now",
             "features": [
-              "2,000 credits each month",
-              "Use credits for enabled AI jobs",
-              "View your balance and job history"
+              "{credits} credits/month",
+              "Up to 400 videos/month",
+              "Access to all models"
             ]
           }
         }
@@ -2920,6 +2921,10 @@
         "placeholder": "Describe what you want to create.",
         "hint": "Leave blank to continue the current scene naturally."
       },
+      "creditInfo": {
+        "cost": "Credits required",
+        "credits": "credits"
+      },
       "cta": {
         "extend": "Create",
         "uploading": "Uploading video…",
@@ -2951,6 +2956,30 @@
         "network": "We could not connect. Check your connection and try again.",
         "generic": "Something went wrong. Please try again.",
         "draftUnavailable": "Your video could not be saved for sign-in. Keep this page open and try again, or choose the video again."
+      },
+      "gates": {
+        "auth": {
+          "title": "Sign in to extend your video",
+          "description": "Your video and settings are saved. Sign in and we will continue where you left off."
+        },
+        "inApp": {
+          "title": "Sign in with email in this browser",
+          "description": "Google sign-in is blocked inside this app. Use email, or open this page in your phone browser.",
+          "copyLink": "Copy page link",
+          "copied": "Link copied"
+        },
+        "credits": {
+          "title": "Add credits to extend your video",
+          "description": "This extension uses {credits} credits. Your draft is saved and we will start right after payment.",
+          "balance": "Your balance: {credits} credits",
+          "pack": "{credits} credits",
+          "packVideos": "About {videos} extensions",
+          "popular": "Most popular",
+          "pay": "Pay {price}",
+          "redirecting": "Opening checkout…",
+          "confirming": "Confirming your payment…",
+          "pending": "Your payment is still processing. Your credits will appear shortly."
+        }
       }
     },
     "raindanceHome": {
@@ -3658,9 +3687,9 @@
           "tier4_monthly": "Basic ($15 monthly)",
           "tier4_yearly": "Basic ($144 yearly)",
           "tier5_monthly": "Pro ($29 monthly)",
-          "tier5_yearly": "Pro ($278.40 yearly)",
+          "tier5_yearly": "Pro ($276 yearly)",
           "tier6_monthly": "Ultra ($59 monthly)",
-          "tier6_yearly": "Ultra ($566.40 yearly)"
+          "tier6_yearly": "Ultra ($540 yearly)"
         }
       },
       "status": {

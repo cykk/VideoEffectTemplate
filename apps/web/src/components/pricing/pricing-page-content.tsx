@@ -16,7 +16,7 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
     const faqItems = dictionary.faqs.slice(0, 6);
 
     return (
-        <div className="min-h-screen overflow-x-hidden bg-gradient-to-b from-primary/10 via-background to-background">
+        <div className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-gradient-to-b from-primary/10 via-background to-background">
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div className="space-y-0">
                     <section className="pb-10 pt-16 text-center">
@@ -37,6 +37,7 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
                         </h2>
                         <PricingSubscriptionGrid
                             dictionary={dictionary.subscriptionGrid}
+                            includeFreePlan={false}
                             isAuthenticated={isAuthenticated}
                             isBootstrapLoading={bootstrapLoading}
                             subscriptionPlanId={bootstrap?.subscription?.planId ?? null}

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, LoaderCircle } from "lucide-react";
 import type { ImageToVideoTaskCardDictionary } from "@markless/shared/src/i18n/types";
-import { fetchPlaybackUrl, videoDownloadUrl } from "@/components/home/raindance/lib/raindance-api";
+import { fetchPlaybackUrl, videoDownloadUrl } from "@/lib/ai-jobs-client";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import type { WorkspaceJobRow } from "./workspace-job-types";
 

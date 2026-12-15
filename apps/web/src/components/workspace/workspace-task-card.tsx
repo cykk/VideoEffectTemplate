@@ -2,7 +2,7 @@
 
 import { Download, LoaderCircle } from "lucide-react";
 import { cn } from "@markless/shared/src/lib/utils";
-import { videoDownloadUrl } from "@/components/home/raindance/lib/raindance-api";
+import { videoDownloadUrl } from "@/lib/ai-jobs-client";
 import type { WorkspaceJobRow } from "./workspace-job-types";
 import { isTerminalJobStatus } from "./workspace-job-types";
 

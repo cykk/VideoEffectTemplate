@@ -14,7 +14,7 @@ import { useAuthAction, type PostAuthIntent } from "@/hooks/use-auth-action";
 import { useLocale } from "@/hooks";
 import { formatAppCurrency, formatAppNumber } from "@/lib/formatters";
 
-const BASE_UNIT_PRICE = 0.1;
+const BASE_UNIT_PRICE = 0.078;
 const PENDING_CHECKOUT_KEY = "pending-credit-package-checkout";
 
 interface CreditPacksPanelProps {

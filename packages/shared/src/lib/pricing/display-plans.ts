@@ -54,7 +54,7 @@ export function isLowerDisplayPlan(
 }
 
 const ONE_TIME_PRODUCT_BY_TIER: Partial<Record<string, string>> = {
-  tier4: "credit_pack_1000",
+  tier4: "credit_pack_500",
   tier5: "credit_pack_2000",
 };
 
@@ -223,7 +223,18 @@ export function resolveSubscriptionPlanFeatures(
     return features;
   }
 
-  return features.map((feature, index) => index === 0
-    ? enDictionary.app.billing.catalog.feature.monthlyCredits.replace("{credits}", String(monthlyCredits))
-    : feature);
+  return features.map((feature, index) => {
+    if (index !== 0 || monthlyCredits === null) {
+      return feature;
+    }
+
+    if (feature.includes("{credits}")) {
+      return feature.replace(/\{credits\}/g, String(monthlyCredits));
+    }
+
+    return enDictionary.app.billing.catalog.feature.monthlyCredits.replace(
+      "{credits}",
+      String(monthlyCredits)
+    );
+  });
 }

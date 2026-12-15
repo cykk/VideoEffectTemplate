@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronDown, Crown, Info, LoaderCircle, Play, Trash2, Upload, Zap } from "lucide-react";
+import { ChevronDown, Crown, Info, LoaderCircle, Play, Trash2, Upload } from "lucide-react";
 import type { Locale, VideoExtendHomeDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Label } from "@/components/ui/label";
@@ -13,6 +13,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Slider } from "@/components/ui/slider";
 import { Textarea } from "@/components/ui/textarea";
 import { AuthModal } from "@/components/tools/auth-modal";
+import { AppUpgradeDialog } from "@/components/pricing/app-upgrade-dialog";
 import { workspaceControlStyles } from "@/components/workspace/workspace-control-styles";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { resolveDisplayedCredits } from "@/lib/ai-pricing";
@@ -27,6 +28,7 @@ import {
   type VideoExtensionModel,
 } from "./video-extend-api";
 import { VideoExtensionConfigSkeleton } from "./video-extension-config-skeleton";
+import { WorkspaceCreditCostLine } from "@/components/workspace/workspace-credit-cost-line";
 import {
   deleteVideoExtensionDraft,
   readVideoExtensionDraft,
@@ -71,6 +73,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const [modelsLoadError, setModelsLoadError] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
+  const [creditsGateOpen, setCreditsGateOpen] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const selectionSequence = useRef(0);
   const resumeAttempted = useRef(false);
@@ -246,7 +249,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     if (process.env.NEXT_PUBLIC_AI_CREDITS_DISABLED !== 'true' && user?.credits !== undefined && user.credits < credits) {
       requestKeyRef.current = null;
       void deleteVideoExtensionDraft().catch(() => undefined);
-      setPageError(dictionary.errors.credits);
+      setCreditsGateOpen(true);
       return;
     }
     setBusy(true);
@@ -308,9 +311,12 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         setAuthMode("signin");
         setAuthModalOpen(true);
       }
+      if (code === "credits") {
+        setCreditsGateOpen(true);
+        return;
+      }
       const messages: Record<string, string> = {
         auth: dictionary.errors.auth,
-        credits: dictionary.errors.credits,
         tooLarge: dictionary.upload.tooLarge,
         invalid: dictionary.upload.invalid,
         unavailable: dictionary.errors.unavailable,
@@ -719,19 +725,13 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
               {pageError ? (
                 <div className="rounded-lg border border-rose-300/15 bg-rose-300/5 px-3 py-2.5 text-sm text-rose-100" role="alert">
                   {pageError}
-                  {pageError === dictionary.errors.credits ? (
-                    <Link className="ml-2 underline underline-offset-2" href={buildWorkspacePath("/membership/credits", locale)}>
-                      {dictionary.errors.creditsLink}
-                    </Link>
-                  ) : null}
                 </div>
               ) : null}
-              {estimatedCredits !== null ? (
-                <div className="flex items-center gap-2 text-sm text-neutral-300">
-                  <Zap className="size-4 fill-platform-cta/10 text-platform-cta" aria-hidden="true" />
-                  <span>{dictionary.cta.cost}: <span className="font-semibold">{estimatedCredits} {dictionary.cta.creditsLabel}</span></span>
-                </div>
-              ) : null}
+              <WorkspaceCreditCostLine
+                costLabel={dictionary.creditInfo.cost}
+                creditsLabel={dictionary.creditInfo.credits}
+                amount={estimatedCredits}
+              />
               <button
                 type="button"
                 className={cn(
@@ -761,6 +761,12 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         onModeChange={setAuthMode}
         locale={locale}
         dictionary={fullDictionary.tools.authModal}
+      />
+      <AppUpgradeDialog
+        open={creditsGateOpen}
+        onOpenChange={setCreditsGateOpen}
+        defaultTab="creditPacks"
+        entrySurface="video_extend_credits_gate"
       />
     </section>
   );

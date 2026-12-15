@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { defaultLocale } from "@markless/shared/src/i18n";
 import type { PricingPeriod } from "@markless/shared/src/lib/pricing/i18n-config";
-import { getProductById, type SubscriptionProduct } from "@markless/shared/src/lib/products/config";
+import { getProductById, getUserPricingTier, type SubscriptionProduct } from "@markless/shared/src/lib/products/config";
 import {
   DISPLAY_PLAN_TIERS,
   ONE_TIME_DISPLAY_TIERS,
@@ -20,6 +20,7 @@ import {
 } from "@markless/shared/src/lib/pricing/display-plans";
 import { toastErrorOptions } from "@markless/shared/src/lib/toast-options";
 import { BillingToggle } from "@/components/pricing/billing-toggle";
+import { CreditPacksPanel } from "@/components/pricing/credit-packs-panel";
 import { PricingPlanCard } from "@/components/pricing/pricing-plan-card";
 import { SubscriptionChangeConfirmModal } from "@/components/pricing/subscription-change-confirm-modal";
 import type { SubscriptionUpgradeSuccessSummary } from "@/components/pricing/subscription-upgrade-success-modal";
@@ -89,6 +90,8 @@ export function PricingSubscriptionGrid({
     initialPeriod ?? "yearly"
   );
   const [selectedPlanId, setSelectedPlanId] = useState<DisplayPlanId>("pro");
+  const [hoveredPlanId, setHoveredPlanId] = useState<DisplayPlanId | null>(null);
+  const emphasizedPlanId = hoveredPlanId ?? selectedPlanId;
   const [loadingPlanId, setLoadingPlanId] = useState<DisplayPlanId | null>(null);
   const [pendingUpgradeProduct, setPendingUpgradeProduct] =
     useState<SubscriptionProduct | null>(null);
@@ -324,16 +327,26 @@ export function PricingSubscriptionGrid({
         />
       </div>
 
+      {isOneTimePeriod ? (
+        <div className={cn("mx-auto max-w-lg", gridClassName)}>
+          <CreditPacksPanel
+            entrySurface={entrySurface}
+            onRequestAuth={onRequestAuth}
+            isAuthenticated={isAuthenticated}
+            isBootstrapLoading={bootstrapLoading}
+            userPricingTier={getUserPricingTier(subscriptionPlanId ?? null)}
+          />
+        </div>
+      ) : (
       <div
         className={cn(
           "grid gap-x-6 gap-y-8",
-          isOneTimePeriod
-            ? "mx-auto max-w-3xl grid-cols-1 md:grid-cols-2"
-            : includeFreePlan
+          includeFreePlan
               ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
               : "mx-auto max-w-5xl grid-cols-1 md:grid-cols-3",
           gridClassName
         )}
+        onMouseLeave={() => setHoveredPlanId(null)}
       >
         {visiblePlans.map((plan) => {
           const subscriptionCopy = dictionary.plans[plan.id];
@@ -430,8 +443,9 @@ export function PricingSubscriptionGrid({
                 !isOneTimePeriod && plan.popular ? dictionary.mostPopular : undefined
               }
               popular={!isOneTimePeriod && !!plan.popular}
-              isSelected={selectedPlanId === plan.id}
+              isEmphasized={emphasizedPlanId === plan.id}
               onSelect={() => setSelectedPlanId(plan.id)}
+              onCardMouseEnter={() => setHoveredPlanId(plan.id)}
               isCurrentPlan={isCurrentPlan}
               isLoading={loadingPlanId === plan.id}
               checkoutDisabled={bootstrapLoading || isUnavailable}
@@ -457,6 +471,7 @@ export function PricingSubscriptionGrid({
           );
         })}
       </div>
+      )}
 
       {currentSubscriptionProduct && pendingUpgradeProduct ? (
         <SubscriptionChangeConfirmModal

@@ -6,7 +6,7 @@ import { apiFetch } from "@markless/shared/src/lib/http/client";
 import type { Locale, WorkspaceCreationsDictionary, WorkspaceStudioDictionary } from "@markless/shared/src/i18n/types";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
-import { fetchPlaybackUrl, videoDownloadUrl } from "@/components/home/raindance/lib/raindance-api";
+import { fetchPlaybackUrl, videoDownloadUrl } from "@/lib/ai-jobs-client";
 import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
 import { isTerminalJobStatus } from "@/components/workspace/workspace-job-types";
 import { STUDIO_JOB_CREATED_EVENT } from "./studio-events";

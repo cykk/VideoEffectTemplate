@@ -5,7 +5,7 @@ import { Check, ChevronDown, ChevronUp, Copy, Download, Pencil, RefreshCcw, Zoom
 import { toast } from "sonner";
 import type { ImageToVideoTaskCardDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
-import { fetchPlaybackUrl, videoDownloadUrl } from "@/components/home/raindance/lib/raindance-api";
+import { fetchPlaybackUrl, videoDownloadUrl } from "@/lib/ai-jobs-client";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { WorkspaceJobRow } from "./workspace-job-types";
 import { isTerminalJobStatus } from "./workspace-job-types";

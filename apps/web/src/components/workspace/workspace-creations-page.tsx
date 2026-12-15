@@ -86,7 +86,7 @@ export function WorkspaceCreationsPage({ locale, dictionary }: WorkspaceCreation
   ];
 
   return (
-    <div className="h-full overflow-y-auto px-4 py-6 sm:px-6">
+    <div className="px-4 py-6 sm:px-6">
       <h1 className="text-2xl font-semibold text-neutral-50">{dictionary.title}</h1>
       <p className="mt-1 text-sm text-neutral-400">{dictionary.description}</p>
 
