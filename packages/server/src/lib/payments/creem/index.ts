@@ -82,21 +82,24 @@ export class CreemClient {
     requestId,
     productId,
     customerEmail,
+    customerId,
     successUrl,
     metadata,
   }: {
     requestId?: string;
     productId: string;
     customerEmail: string;
+    customerId?: string;
     successUrl?: string;
     metadata?: Record<string, unknown>;
   }): Promise<CreemCheckoutResponse> {
+    const customer: Record<string, string> = { email: customerEmail };
+    if (customerId) customer.id = customerId;
+
     return this.post<CreemCheckoutResponse>("/v1/checkouts", {
       request_id: requestId,
       product_id: productId,
-      customer: {
-        email: customerEmail,
-      },
+      customer,
       success_url: successUrl,
       metadata: metadata || {},
     }, "checkout creation");
@@ -159,6 +162,20 @@ export class CreemClient {
         "x-api-key": this.config.apiKey,
       },
       body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Creem ${action} failed: ${response.status} ${await this.readError(response)}`);
+    }
+
+    return (await response.json()) as TResponse;
+  }
+
+  async get<TResponse>(path: string, action: string): Promise<TResponse> {
+    const response = await fetch(`${this.getBaseUrl()}${path}`, {
+      headers: {
+        "x-api-key": this.config.apiKey,
+      },
     });
 
     if (!response.ok) {

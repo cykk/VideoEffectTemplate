@@ -9,4 +9,3 @@ export { PricingPriceDisplay } from "./pricing-price-display";
 export { PricingPlanCard } from "./pricing-plan-card";
 export { PricingSubscriptionGrid } from "./pricing-subscription-grid";
 export { AppUpgradeDialog } from "./app-upgrade-dialog";
-export { CreditPacksPanel } from "./credit-packs-panel";

@@ -18,6 +18,10 @@ export const aiJobs = pgTable('ai_jobs', {
   completedAt: timestamp('completed_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+
+  // Creem Gen AI 合规字段
+  creemDebitId: text('creem_debit_id'),       // Creem Customer Credits 扣款交易ID (txn_xxx)
+  creemModerationId: text('creem_moderation_id'), // Creem Moderation 审核结果ID (mod_xxx)
 }, table => [
   uniqueIndex('ai_jobs_user_request').on(table.userId, table.requestKey),
   uniqueIndex('ai_jobs_prediction').on(table.predictionId),

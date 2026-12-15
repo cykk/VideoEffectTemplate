@@ -4,12 +4,16 @@ import { nanoid } from 'nanoid'
 import { db } from '@markless/server/src/lib/db/client'
 import { aiJobs } from '@markless/server/src/lib/db/schema/ai-jobs'
 import { creditTransactions, userCredits } from '@markless/server/src/lib/db/schema/credits'
+import { users } from '@markless/server/src/lib/db/schema/users'
 import { userSubscriptions } from '@markless/server/src/lib/db/schema/subscriptions'
 import { CreditService } from '@markless/server/src/lib/credits/service'
 import { getEnv } from '@markless/shared/src/lib/config/env'
 import { buildWebhookUrl } from '@markless/shared/src/lib/config/urls'
 import { requestReplicatePrediction, type ReplicateRequestError } from '@markless/server/src/lib/replicate/request'
 import { getReplicatePrediction } from '@markless/server/src/lib/replicate/request'
+import { screenPrompt } from '@markless/server/src/lib/payments/creem/moderation'
+import { debitAccount as creemDebitAccount, reverseTransaction as creemReverseTransaction } from '@markless/server/src/lib/payments/creem/credits'
+import { resolveCheckoutProvider } from '@markless/server/src/lib/payments/routing'
 import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
 import { calculateAiFeatureCredits, getAiFeature, resolveAiFeatureRun, validateAiFeatureOptions } from './features'
 import { persistAiOutput } from './output'
@@ -189,6 +193,85 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   const chargeCredits = process.env.AI_CREDITS_DISABLED === 'true'
     ? 0
     : calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
+
+  // 检查用户是否通过 Creem 支付（有 Creem 钱包）
+  const [userRecord] = await db.select({
+    creemCreditAccountId: users.creemCreditAccountId,
+  }).from(users).where(eq(users.id, userId))
+  const isCreemUser = !!userRecord?.creemCreditAccountId
+  const useCreemCredits = isCreemUser && resolveCheckoutProvider('one_time') === 'creem'
+
+  // ── Creem 双轨: Moderation → Creem Debit ──
+  if (useCreemCredits && chargeCredits > 0) {
+    // 获取用于审核的 prompt（video_single 可能没有 prompt）
+    const promptForModeration = (input.prompt?.trim()) || `[${featureKey}] generation request`
+
+    // 1. Moderation API 审核
+    const moderation = await screenPrompt(promptForModeration, userId)
+    if (moderation.decision === 'deny') {
+      throw new Error('app.ai.jobs.error.moderation_denied')
+    }
+    if (moderation.decision === 'flag') {
+      throw new Error('app.ai.jobs.error.moderation_flagged')
+    }
+
+    // 2. 在本地 DB 创建 job 记录 + 本地积分同步扣除
+    return db.transaction(async tx => {
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
+      const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
+      if (existing) return { job: existing, created: false }
+
+      // 本地积分检查 + 扣除（保持 UI 余额同步）
+      await CreditService.getOrCreateUserCredits(userId, tx)
+      const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, userId)).for('update')
+      if (!account || account.totalBalance < chargeCredits) throw new Error('app.ai.jobs.error.credits')
+      let remaining = chargeCredits
+      const subscription = Math.min(account.subscriptionCredits, remaining); remaining -= subscription
+      const bonus = Math.min(account.bonusCredits, remaining); remaining -= bonus
+      const purchased = Math.min(account.purchasedCredits, remaining); remaining -= purchased
+      if (remaining !== 0) throw new Error('app.ai.jobs.error.credits')
+
+      const id = nanoid()
+
+      // 3. Creem Debit（带 moderation_id）
+      let creemDebitTxn: { id: string } | null = null
+      try {
+        creemDebitTxn = await creemDebitAccount(userRecord.creemCreditAccountId!, {
+          amount: String(chargeCredits),
+          reference: `ai:${id}`,
+          idempotencyKey: `ai:reserve:${id}`,
+          moderationId: moderation.id,
+        })
+      } catch (err: unknown) {
+        const errMsg = err instanceof Error ? err.message : String(err)
+        if (errMsg.includes('insufficient_balance')) {
+          throw new Error('app.ai.jobs.error.credits')
+        }
+        throw new Error(`app.ai.jobs.error.creem_debit_failed`)
+      }
+
+      // 4. 写入 job 记录 + 本地积分扣除
+      const [job] = await tx.insert(aiJobs).values({
+        id, userId, requestKey, featureKey,
+        modelVersion: run.version, credits: chargeCredits, input: storedInput,
+        creditBreakdown: { subscription, bonus, purchased },
+        status: feature.kind === 'video_single' ? 'validating' : 'reserved',
+        creemDebitId: creemDebitTxn?.id ?? null,
+        creemModerationId: moderation.id,
+      }).returning()
+      await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
+        bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
+        totalBalance: account.totalBalance - chargeCredits, totalSpent: account.totalSpent + chargeCredits,
+        updatedAt: new Date() }).where(eq(userCredits.userId, userId))
+      await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
+        source: 'usage', balanceAfter: account.totalBalance - chargeCredits,
+        idempotencyKey: `ai:reserve:${id}`, metadata: { jobId: id, featureKey, breakdown: job.creditBreakdown, creemDebitId: creemDebitTxn?.id } })
+
+      return { job, created: true }
+    })
+  }
+
+  // ── 本地积分扣除（非 Creem 用户 / 其他支付平台） ──
   return db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
     const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
@@ -233,6 +316,53 @@ export async function releaseAiJob(id: string, reason: string,
       || job.createdAt > new Date(Date.now() - 10 * 60000))) {
       throw new Error('Job is not eligible for manual release')
     }
+
+    // ── Creem 双轨: 通过 Creem API 撤销交易 + 本地积分退还 ──
+    if (job.creemDebitId) {
+      const [userRecord] = await tx.select({
+        creemCreditAccountId: users.creemCreditAccountId,
+      }).from(users).where(eq(users.id, job.userId))
+
+      // Creem 撤销（best-effort，不阻塞本地状态更新）
+      if (userRecord?.creemCreditAccountId) {
+        try {
+          await creemReverseTransaction(userRecord.creemCreditAccountId, job.creemDebitId)
+        } catch (err) {
+          console.error('[AI jobs] Creem reverse transaction failed', {
+            jobId: id, debitId: job.creemDebitId, error: err instanceof Error ? err.message : String(err),
+          })
+        }
+      }
+
+      // 本地积分也同步退还（保持 UI 余额一致）
+      await CreditService.getOrCreateUserCredits(job.userId, tx)
+      const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, job.userId)).for('update')
+      const activeSubscriptions = await tx.select().from(userSubscriptions).where(and(eq(userSubscriptions.userId, job.userId),
+        eq(userSubscriptions.status, 'active'), gt(userSubscriptions.currentPeriodEnd, new Date())))
+      const latestGrant = activeSubscriptions.reduce<Date | null>((latest, subscription) =>
+        subscription.lastCreditGrantAt && (!latest || subscription.lastCreditGrantAt > latest)
+          ? subscription.lastCreditGrantAt : latest, null)
+      const sameGrantPeriod = latestGrant !== null && latestGrant <= job.createdAt &&
+        activeSubscriptions.some(subscription => subscription.currentPeriodStart <= job.createdAt)
+      const restoredSubscription = sameGrantPeriod ? job.creditBreakdown.subscription : 0
+      const restored = restoredSubscription + job.creditBreakdown.bonus + job.creditBreakdown.purchased
+      const [updated] = await tx.update(aiJobs).set({ status: 'failed', errorCode: reason,
+        completedAt: new Date(), updatedAt: new Date() }).where(eq(aiJobs.id, id)).returning()
+      if (restored > 0) {
+        const balance = account.totalBalance + restored
+        await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits + restoredSubscription,
+          bonusCredits: account.bonusCredits + job.creditBreakdown.bonus,
+          purchasedCredits: account.purchasedCredits + job.creditBreakdown.purchased,
+          totalBalance: balance, totalSpent: Math.max(0, account.totalSpent - restored), updatedAt: new Date() })
+          .where(eq(userCredits.userId, job.userId))
+        await tx.insert(creditTransactions).values({ id: nanoid(), userId: job.userId, type: 'adjustment',
+          amount: restored, source: 'usage', balanceAfter: balance, idempotencyKey: `ai:release:${id}`,
+          metadata: { jobId: id, reason, review, creemReversed: true, expiredSubscriptionCredits: job.creditBreakdown.subscription - restoredSubscription } })
+      }
+      return updated
+    }
+
+    // ── 本地积分退还（非 Creem 用户） ──
     await CreditService.getOrCreateUserCredits(job.userId, tx)
     const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, job.userId)).for('update')
     const activeSubscriptions = await tx.select().from(userSubscriptions).where(and(eq(userSubscriptions.userId, job.userId),

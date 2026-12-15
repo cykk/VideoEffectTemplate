@@ -575,36 +575,48 @@
   },
   "pages": {
     "pricing": {
-      "title": "Simple, Transparent Pricing",
+      "title": "Plans & Pricing",
       "plansSectionTitle": "Choose Your Plan",
-      "subtitle": "Choose a monthly or yearly plan, or purchase credits when you need them.",
-      "description": "Choose a monthly or yearly plan, or purchase credits when you need them.",
-      "faqTitle": "Frequently Asked Questions",
+      "subtitle": "Monthly or yearly credits for Basic, Pro, or Ultra—plus one-time packs. All plans include every model.",
+      "description": "",
+      "faqTitle": "FAQs",
       "faqSubtitle": "",
       "faqs": [
         {
-          "question": "Can I create an account for free?",
-          "answer": "Yes. Creating an account does not require a credit card. A credit balance is needed to run paid AI jobs."
+          "question": "Can I try Reeloop before buying credits?",
+          "answer": "Yes. Every new account receives free credits so you can try out the tools and see how they work before making a purchase."
         },
         {
           "question": "How are credits used?",
-          "answer": "Each enabled AI feature shows its credit cost before you submit a job. Credits are reserved when a job starts and eligible credits are returned if it fails."
+          "answer": "Each job shows its credit cost before you start. Credits are reserved when the job begins and returned automatically if it fails."
+        },
+        {
+          "question": "What factors affect how many credits a job costs?",
+          "answer": "The cost depends on the AI model, output duration, and resolution you choose. Higher resolution or longer videos use more credits. You always see the exact cost before confirming."
         },
         {
           "question": "What is the difference between Monthly, Yearly, and One-Time plans?",
-          "answer": "Monthly plans add credits each billing cycle. Yearly plans are billed annually and add credits monthly. One-time credit packs do not renew."
+          "answer": "Monthly plans are billed each month and add credits right away. Yearly plans are billed once upfront at a lower per-month price, and your credits are delivered in monthly installments throughout the year. One-time credit packs are a single purchase with no recurring commitment, and the credits never expire."
+        },
+        {
+          "question": "Do subscribers get a discount on credit packs?",
+          "answer": "Yes. Active subscribers receive 20% off all one-time credit packs, so combining a plan with packs gives you the best value."
         },
         {
           "question": "Do unused credits expire?",
-          "answer": "Purchased credits do not expire. Subscription credits refresh each grant period and are available while the plan remains active."
+          "answer": "Credits from one-time packs never expire. Subscription credits refresh each billing cycle, so we recommend using them before the cycle ends to get the most value."
         },
         {
-          "question": "Can I cancel my subscription at any time?",
-          "answer": "Yes. You can cancel a Monthly or Yearly plan at any time. The plan remains active until the end of the paid billing period."
+          "question": "What happens if my video generation fails?",
+          "answer": "The credits are returned to your balance automatically. You are only charged for successful generations."
         },
         {
-          "question": "What happens when I use all my credits?",
-          "answer": "You can buy a one-time credit pack or choose a recurring plan. Jobs that cost more than your available balance cannot start."
+          "question": "Can I request a refund?",
+          "answer": "If your purchased credits have not been used, you can request a refund by contacting support@reeloop.app with your account and order details."
+        },
+        {
+          "question": "If I close the browser during generation, will I lose my result?",
+          "answer": "No. Generation continues on our servers. When it finishes, the result will be waiting for you in your workspace the next time you open Reeloop."
         }
       ],
       "subscriptionChangeModal": {
@@ -905,7 +917,7 @@
         },
         "oneTimePayment": {
           "title": "One-Time Payment",
-          "description": "Purchased credits do not expire. Choose a pack that fits your usage.",
+          "description": "",
           "closeAriaLabel": "Close purchase dialog",
           "processing": "Processing...",
           "buyNow": "BUY NOW",
@@ -944,23 +956,33 @@
         },
         "oneTimePlans": {
           "basic": {
-            "name": "1,000 credits",
-            "description": "A flexible one-time credit balance.",
+            "name": "500 credits",
+            "description": "",
             "cta": "Buy now",
             "features": [
-              "1,000 credits added to your account",
-              "Purchased credits do not expire",
-              "Use credits for enabled AI jobs"
+              "Credits do not expire",
+              "Up to {videos} videos",
+              "Access to all models"
             ]
           },
           "pro": {
             "name": "2,000 credits",
-            "description": "A popular one-time credit pack.",
+            "description": "",
             "cta": "Buy now",
             "features": [
-              "2,000 credits added to your account",
-              "Purchased credits do not expire",
-              "Use credits for enabled AI jobs"
+              "Credits do not expire",
+              "Up to {videos} videos",
+              "Access to all models"
+            ]
+          },
+          "ultra": {
+            "name": "5,000 credits",
+            "description": "",
+            "cta": "Buy now",
+            "features": [
+              "Credits do not expire",
+              "Up to {videos} videos",
+              "Access to all models"
             ]
           }
         },
@@ -1166,19 +1188,19 @@
     },
     "privacy": {
       "title": "Privacy Policy",
-      "subtitle": "How MP3ToText collects, uses, and protects personal information",
-      "description": "Learn what information MP3ToText collects when you upload media and generate transcripts or AI outputs, how we use it, and what privacy rights you may have.",
-      "lastUpdated": "Last updated: August 6, 2026",
+      "subtitle": "How Reeloop collects, uses, and protects personal information",
+      "description": "Learn what information Reeloop collects when you use our AI video generation and extension features, how we use it, and what privacy rights you may have.",
+      "lastUpdated": "Last updated: December 15, 2026",
       "legalSummary": {
         "title": "Privacy at a Glance",
         "items": [
-          "This policy applies to https://mp3totext.io, https://api.mp3totext.io, and related MP3ToText services.",
-          "We process your uploads only to deliver transcripts, summaries, exports, and related features you request.",
+          "This policy applies to https://reeloop.app, https://api.reeloop.app, and related Reeloop services.",
+          "We process your prompts and inputs only to generate AI video outputs and deliver features you request.",
           "We do not sell your personal information.",
-          "We do not use your uploaded content to train general-purpose AI models for public use.",
-          "Guest transcription content is processed to deliver results but is not retained for long-term storage.",
-          "Registered users may request deletion of account-associated data by emailing support@mp3totext.io.",
-          "Privacy requests: support@mp3totext.io"
+          "We do not use your content or prompts to train general-purpose AI models for public use.",
+          "User prompts are transmitted to our payment processor Creem (acting as merchant of record) for content moderation screening before AI generation.",
+          "Registered users may request deletion of account-associated data by emailing support@reeloop.app.",
+          "Privacy requests: support@reeloop.app"
         ]
       },
       "sections": [
@@ -1186,8 +1208,8 @@
           "id": "scope-of-this-privacy-policy",
           "title": "Scope of This Privacy Policy",
           "paragraphs": [
-            "This Privacy Policy describes how MP3ToText (\"we\", \"us\", or \"our\") handles personal information when you use our website, API, and related services.",
-            "This includes when you create or use an account, upload audio or video, submit media links, generate transcripts or AI outputs, contact support, purchase paid features, or otherwise interact with the Service.",
+            "This Privacy Policy describes how Reeloop (\"we\", \"us\", or \"our\") handles personal information when you use our website, API, and related services.",
+            "This includes when you create or use an account, submit prompts or source videos, generate AI video outputs, contact support, purchase credits or subscriptions, or otherwise interact with the Service.",
             "This Privacy Policy does not apply to third-party websites, applications, products, or services that may be linked from or integrated with the Service. Those third parties are governed by their own privacy policies."
           ]
         },
@@ -1198,10 +1220,9 @@
             "We may collect personal information in the categories below."
           ],
           "items": [
-            "Account and identity information, such as email address, authentication identifiers, account settings, and subscription status.",
-            "Guest and session information, such as anonymous session identifiers, browser or device tokens, local storage values, and usage limits applied to unauthenticated use.",
-            "Content you submit, including uploaded audio, video, transcript source files, submitted media links, file names, file types, file sizes, durations, language metadata, prompts, instructions, templates, transcripts, summaries, mind maps, subtitles, user edits, and exported outputs.",
-            "Payment and transaction information, such as plan type, billing status, purchase history, invoice records, transaction identifiers, and limited payment-related metadata provided by payment processors. We do not store full payment card numbers on our servers.",
+            "Account and identity information, such as email address, display name, authentication identifiers (including OAuth provider data), account settings, and subscription status.",
+            "Content you submit, including text prompts, instructions, source videos, generated video outputs, file names, file types, file sizes, durations, and metadata associated with your AI generation requests.",
+            "Payment and transaction information, such as plan type, credit balance, billing status, purchase history, invoice records, transaction identifiers, and limited payment-related metadata provided by our payment processors (Creem and Waffo). We do not store full payment card numbers on our servers.",
             "Device, usage, and log information, such as IP address, browser type, device type, operating system, language settings, referring URLs, timestamps, feature usage, diagnostics, and security events.",
             "Communications and support information, such as emails, support tickets, and other messages you send to us.",
             "Cookie and similar technology data used for authentication, security, preferences, and Service functionality."
@@ -1211,8 +1232,8 @@
           "id": "how-we-collect-information",
           "title": "How We Collect Information",
           "paragraphs": [
-            "We collect information directly from you when you create an account, upload files, submit media links, purchase a plan, generate outputs, communicate with us, or otherwise use the Service.",
-            "We also collect information automatically when you use the Service and may receive information from third-party service providers that help us operate the Service, such as authentication, payment, infrastructure, communications, and AI processing vendors."
+            "We collect information directly from you when you create an account, submit prompts, upload source videos, purchase credits or a subscription, generate outputs, communicate with us, or otherwise use the Service.",
+            "We also collect information automatically when you use the Service and may receive information from third-party service providers that help us operate the Service, such as authentication, payment, infrastructure, communications, content moderation, and AI processing vendors."
           ]
         },
         {
@@ -1220,9 +1241,10 @@
           "title": "How We Use Information",
           "items": [
             "Provide, operate, maintain, and improve the Service.",
-            "Process uploaded files and media links and generate transcripts and AI-assisted outputs you request.",
-            "Authenticate users, manage accounts, and enforce usage limits for guest and registered use.",
-            "Deliver paid features, subscriptions, transcription minutes, invoices, and downloads.",
+            "Process your prompts and source videos and generate AI video outputs you request.",
+            "Screen prompts for content policy compliance before initiating AI generation (see Content Moderation section below).",
+            "Authenticate users, manage accounts, and enforce usage limits and credit balances.",
+            "Deliver paid features, subscriptions, credit packs, invoices, and downloads.",
             "Communicate with you about account activity, transactions, support matters, updates, and notices.",
             "Monitor usage, troubleshoot issues, and improve reliability, performance, and security.",
             "Detect, investigate, and prevent fraud, abuse, security incidents, and harmful activity.",
@@ -1231,30 +1253,22 @@
           ]
         },
         {
-          "id": "anonymous-and-guest-use",
-          "title": "Anonymous and Guest Use",
+          "id": "content-moderation-and-creem",
+          "title": "Content Moderation and Prompt Screening",
           "paragraphs": [
-            "Certain features may be available without creating an account. When you use the Service as a guest, we may use cookies, anonymous session identifiers, browser storage, or similar mechanisms to deliver transcription results during your active session, apply free-tier limits, and protect the Service from abuse.",
-            "Guest transcription content—including uploaded media, transcripts, summaries, mind maps, and related outputs—is processed only to provide the Service you request. We do not retain guest transcription content for long-term storage, account history, marketing, or model training. Guest content is deleted after processing is complete and the applicable guest session ends, except for minimal technical logs retained for security, abuse prevention, and legal compliance as described in this Policy.",
-            "If you clear browser data, close your session, or lose access to a guest result link or token, you may no longer be able to retrieve prior guest outputs. Create an account if you need persistent access to your work."
-          ]
-        },
-        {
-          "id": "media-links-and-third-party-content",
-          "title": "Media Links and Third-Party Content",
-          "paragraphs": [
-            "If you submit a link to audio or video hosted on a third-party platform, we may resolve, retrieve, or process that link and related metadata so we can transcribe the underlying media.",
-            "You are responsible for ensuring that you have the rights and permissions needed to submit, access, and transcribe that content. Third-party platforms may impose their own terms, restrictions, and privacy practices, which we do not control."
+            "Before an AI generation request is processed, the text prompt you submit and an anonymized user identifier are transmitted to Creem, our payment processor acting as merchant of record, via its Moderation API. Creem screens the prompt for compliance with applicable content policies.",
+            "If the prompt passes moderation screening, the generation proceeds normally. If the prompt is flagged as non-compliant, the generation request is blocked and no credits are consumed. We do not send source video files or generated output files to Creem for moderation — only the text prompt and a user identifier are transmitted.",
+            "This moderation step is required to comply with Creem's Gen AI compliance requirements for platforms that offer AI-generated content. For more information about how Creem handles moderation data, please refer to Creem's own privacy policy."
           ]
         },
         {
           "id": "ai-processing-and-generated-content",
           "title": "AI Processing and Generated Content",
           "paragraphs": [
-            "A core part of the Service involves processing media and text through automated systems and authorized third-party AI, speech-to-text, or language service providers acting on our instructions.",
-            "When you use features such as transcription, summary generation, mind map generation, subtitle generation, or similar tools, your submitted content and related instructions may be processed by our systems and approved service providers solely to generate the outputs you request.",
-            "Unless we are required by law or you provide separate consent, we do not use your uploaded content to train general-purpose artificial intelligence models for public or commercial reuse. Our service providers process content under contractual restrictions appropriate to the Service.",
-            "Generated outputs may contain errors, omissions, inaccurate interpretations, or formatting issues. You are responsible for reviewing and validating outputs before relying on them."
+            "A core part of the Service involves processing prompts and video inputs through automated systems and authorized third-party AI model providers acting on our instructions.",
+            "When you use features such as AI Video Extender, video generation, or similar tools, your prompts, source videos, and related instructions may be processed by our systems and approved service providers (including Replicate, which hosts models such as Seedance and Gemini) solely to generate the outputs you request.",
+            "Unless we are required by law or you provide separate consent, we do not use your content or prompts to train general-purpose artificial intelligence models for public or commercial reuse. Our service providers process content under contractual restrictions appropriate to the Service.",
+            "Generated video outputs may contain visual artifacts, inconsistencies, or unexpected results. You are responsible for reviewing outputs before relying on them or distributing them."
           ]
         },
         {
@@ -1264,8 +1278,8 @@
             "If you are located in the European Economic Area, Switzerland, or the United Kingdom, we process personal information under one or more of the following legal bases."
           ],
           "items": [
-            "Contract, where processing is necessary to provide the Service you requested, including guest processing, account creation, media processing, output generation, billing, and support.",
-            "Legitimate interests, where necessary for service improvement, fraud prevention, security, abuse detection, and business operations, provided those interests are not overridden by your rights.",
+            "Contract, where processing is necessary to provide the Service you requested, including account creation, AI video generation, credit management, billing, and support.",
+            "Legitimate interests, where necessary for service improvement, content moderation, fraud prevention, security, abuse detection, and business operations, provided those interests are not overridden by your rights.",
             "Consent, where required by applicable law, such as for optional marketing communications.",
             "Legal obligation, where processing is necessary to comply with applicable law, regulation, court order, or lawful request."
           ]
@@ -1277,12 +1291,13 @@
             "We do not sell your personal information. We may share personal information with the categories of recipients below only as reasonably necessary to operate the Service, complete transactions, comply with law, or protect legitimate interests."
           ],
           "items": [
-            "Cloud hosting, storage, CDN, and infrastructure providers.",
-            "Authentication and identity providers.",
-            "Payment processors and billing providers.",
+            "Cloud hosting, storage (including Cloudflare R2 for video storage), CDN, and infrastructure providers.",
+            "Authentication and identity providers (Better Auth, OAuth providers).",
+            "Payment processors and billing providers (Creem as merchant of record, Waffo).",
+            "Content moderation services (Creem Moderation API — receives prompt text and user identifier for content policy screening).",
+            "AI model and inference providers (Replicate, hosting models such as Seedance and Gemini).",
             "Monitoring, diagnostics, and error-reporting providers.",
             "Customer support and communications vendors.",
-            "AI, speech-to-text, and language model service providers.",
             "Security, fraud-prevention, and abuse-detection providers.",
             "Professional advisors, auditors, insurers, and legal counsel.",
             "Regulators, courts, law enforcement, or other authorities where required by law.",
@@ -1294,7 +1309,8 @@
           "title": "Service Providers and Subprocessors",
           "paragraphs": [
             "We use carefully selected service providers to help us operate the Service. These providers may process personal information on our behalf only for the purposes described in this Privacy Policy and subject to appropriate contractual safeguards.",
-            "Depending on the features you use, processing may involve providers in categories such as cloud storage, content delivery, authentication, payment processing, email delivery, speech-to-text or AI inference, and security monitoring. We may update providers over time as the Service evolves."
+            "Key subprocessors include: Creem (payment processing and content moderation — receives prompt text and user identifier), Waffo (payment processing), Replicate (AI model inference — receives prompts and source video data), Cloudflare (infrastructure and R2 video storage), and Better Auth-compatible OAuth providers (authentication).",
+            "We may update providers over time as the Service evolves."
           ]
         },
         {
@@ -1310,17 +1326,17 @@
           "title": "Data Retention",
           "paragraphs": [
             "We retain personal information only for as long as reasonably necessary for the purposes described in this Privacy Policy, including to provide the Service, maintain security, comply with legal obligations, resolve disputes, and enforce our agreements.",
-            "Guest transcription content is not retained for long-term storage. It is deleted after processing is complete and the applicable guest session ends, except for limited security, diagnostic, or compliance logs that do not include the full content of your uploads where feasible.",
-            "For registered accounts, uploaded files and generated outputs may be retained while your account is active and for a reasonable period afterward so you can access history, receive support, recover from errors, prevent abuse, or meet legal obligations. You may request deletion of account-associated data by contacting support@mp3totext.io, subject to applicable law and operational requirements.",
-            "Billing and transaction records may be retained for tax, accounting, audit, and compliance purposes. Logs and diagnostics may be retained for limited periods for security and reliability purposes."
+            "Generated video files are stored on Cloudflare R2 and retained while your account is active. You may delete individual generations from your account dashboard. Upon account deletion, associated video files are removed after a reasonable wind-down period.",
+            "Billing and transaction records may be retained for tax, accounting, audit, and compliance purposes. Logs and diagnostics may be retained for limited periods for security and reliability purposes.",
+            "Moderation request logs (prompt text and screening results transmitted to Creem) are subject to Creem's own data retention practices as described in their privacy policy."
           ]
         },
         {
           "id": "cookies-and-similar-technologies",
           "title": "Cookies and Similar Technologies",
           "paragraphs": [
-            "We use cookies and similar technologies that are necessary to operate the Service, keep users signed in, maintain sessions, secure accounts, apply guest usage limits, remember preferences, and prevent abuse.",
-            "MP3ToText does not currently provide a separate cookie consent banner or preference center. Where cookies are not strictly necessary for the Service to function, you may limit them through your browser settings. Disabling certain cookies or storage may affect sign-in, guest transcription access, or other functionality."
+            "We use cookies and similar technologies that are necessary to operate the Service, keep users signed in, maintain sessions, secure accounts, remember preferences, and prevent abuse.",
+            "Reeloop does not currently provide a separate cookie consent banner or preference center. Where cookies are not strictly necessary for the Service to function, you may limit them through your browser settings. Disabling certain cookies or storage may affect sign-in or other functionality."
           ]
         },
         {
@@ -1335,7 +1351,7 @@
           "id": "your-privacy-rights",
           "title": "Your Privacy Rights",
           "paragraphs": [
-            "Depending on where you live, you may have rights under applicable privacy laws. We may need to verify your identity before processing your request. To submit a request, contact support@mp3totext.io."
+            "Depending on where you live, you may have rights under applicable privacy laws. We may need to verify your identity before processing your request. To submit a request, contact support@reeloop.app."
           ],
           "items": [
             "Access personal information we hold about you.",
@@ -1362,25 +1378,14 @@
           "title": "Children's Privacy",
           "paragraphs": [
             "The Service is not directed to children under 13, and we do not knowingly collect personal information from children under 13 without legally valid authorization.",
-            "If you believe a child has provided personal information to us in violation of applicable law, please contact support@mp3totext.io, and we will take appropriate steps."
-          ]
-        },
-        {
-          "id": "sensitive-and-regulated-data",
-          "title": "Sensitive and Regulated Data",
-          "paragraphs": [
-            "Unless we explicitly state otherwise in writing, the Service is not designed for highly sensitive, classified, or heavily regulated data environments."
-          ],
-          "items": [
-            "You should not upload protected health information, payment card data, government secrets, highly sensitive biometric data, or similarly regulated content unless you have independently determined that doing so is lawful and appropriate and that the Service is suitable for your intended use.",
-            "If you choose to upload sensitive or regulated data, you remain responsible for compliance with applicable privacy, security, and sector-specific obligations."
+            "If you believe a child has provided personal information to us in violation of applicable law, please contact support@reeloop.app, and we will take appropriate steps."
           ]
         },
         {
           "id": "third-party-services",
           "title": "Third-Party Services",
           "paragraphs": [
-            "The Service may contain links to, rely on, or integrate with third-party services for infrastructure, authentication, payments, storage, communications, and AI processing.",
+            "The Service may contain links to, rely on, or integrate with third-party services for infrastructure, authentication, payments, storage, content moderation, communications, and AI processing.",
             "We are not responsible for the privacy, security, or business practices of third parties, and their services are governed by their own terms and privacy policies."
           ]
         },
@@ -1396,29 +1401,28 @@
       "contactInformation": {
         "title": "Contact Information",
         "paragraphs": [
-          "If you have questions, requests, or concerns about this Privacy Policy or our privacy practices, please contact MP3ToText using the details below.",
-          "To exercise privacy rights or submit a privacy-related request, email support@mp3totext.io. We will review legitimate requests and respond in accordance with applicable law."
+          "To exercise privacy rights or submit a privacy-related request, email support@reeloop.app. We will review legitimate requests and respond in accordance with applicable law."
         ],
         "items": [
-          "MP3ToText",
-          "Email: support@mp3totext.io"
+          "Reeloop",
+          "Email: support@reeloop.app"
         ]
       }
     },
     "terms": {
       "title": "Terms of Service",
-      "subtitle": "Terms for using MP3 to Text",
-      "description": "Read the terms that govern your access to MP3 to Text and the rules that apply when you upload media, generate transcripts, summaries, or mind maps, and use related AI features.",
-      "lastUpdated": "Last updated: August 6, 2026",
+      "subtitle": "Terms for using Reeloop",
+      "description": "Read the terms that govern your access to Reeloop and the rules that apply when you generate AI videos, use the AI Video Extender, purchase credits, and use related features.",
+      "lastUpdated": "Last updated: December 15, 2026",
       "legalSummary": {
         "title": "Key Terms at a Glance",
         "items": [
-          "MP3 to Text provides audio and video transcription and optional AI-generated summaries, mind maps, subtitles, and related outputs through https://mp3totext.io and related services, including https://api.mp3totext.io.",
+          "Reeloop provides AI video generation and extension tools through https://reeloop.app and related services, including https://api.reeloop.app.",
           "By using the Service, you agree to these Terms and our Privacy Policy.",
-          "Guest use may be available with usage limits and without long-term storage of transcription content. Create an account if you need persistent access to your work.",
-          "You are responsible for having the legal rights and permissions to upload, link to, process, and use the content you submit.",
-          "AI-generated outputs may contain mistakes or omissions and must be reviewed before you rely on them for business, legal, medical, financial, compliance, or other high-impact decisions.",
-          "Paid plans, usage limits, renewal terms, and purchase conditions are disclosed at checkout or before the relevant paid feature is activated."
+          "You are responsible for the prompts and inputs you submit. All prompts are screened for content policy compliance before AI generation begins.",
+          "Generations that violate content policy will be blocked, and credits will not be consumed for blocked requests.",
+          "AI-generated video outputs may contain visual artifacts or unexpected results and must be reviewed before you rely on them or distribute them.",
+          "Paid plans, credit packs, usage limits, and purchase conditions are disclosed at checkout or before the relevant paid feature is activated."
         ]
       },
       "sections": [
@@ -1434,44 +1438,34 @@
           "id": "the-service",
           "title": "The Service",
           "paragraphs": [
-            "MP3 to Text provides tools for converting audio and video into text and may also provide optional AI-assisted outputs such as summaries, mind maps, subtitles, exports, and related workflow features through our website, application interfaces, and related infrastructure.",
-            "Certain features may be available without an account, subject to usage limits and other restrictions described in these Terms and on the Service.",
-            "We may add, remove, change, improve, suspend, or discontinue any part of the Service at any time. We do not guarantee that every feature will always be available, that any feature will remain unchanged, that processing will meet a specific accuracy level, or that the Service will meet every use case or language requirement."
+            "Reeloop provides AI-powered tools for generating and extending video content, including the AI Video Extender and other video generation features powered by third-party AI models (such as Seedance 2.5 and Gemini Omni) through our website, application interfaces, and related infrastructure.",
+            "We may add, remove, change, improve, suspend, or discontinue any part of the Service at any time. We do not guarantee that every feature will always be available, that any feature will remain unchanged, that generation quality will meet a specific standard, or that the Service will meet every use case."
           ]
         },
         {
           "id": "accounts",
           "title": "Accounts",
           "paragraphs": [
-            "Some features may require you to create an account or authenticate through an approved sign-in method. You agree to provide accurate, current, and complete information and to keep your account credentials secure.",
+            "You must create an account to use the Service. You may authenticate through email or an approved OAuth sign-in method via Better Auth. You agree to provide accurate, current, and complete information and to keep your account credentials secure.",
             "You are responsible for activity that occurs under your account except to the extent caused by our breach of these Terms or our failure to maintain reasonable security controls. You must notify us promptly if you believe your account has been accessed without authorization."
           ]
         },
         {
-          "id": "guest-and-unauthenticated-use",
-          "title": "Guest and Unauthenticated Use",
+          "id": "user-content-and-prompts",
+          "title": "User Content and Prompts",
           "paragraphs": [
-            "You may use certain features of the Service without creating an account. Guest access may rely on browser cookies, local storage, anonymous session identifiers, or similar mechanisms to deliver results during an active session and enforce free-tier limits.",
-            "Guest transcription content is provided for immediate use and is not retained for long-term storage, account history, or later retrieval after processing is complete and the applicable guest session ends, except as described in our Privacy Policy.",
-            "You are responsible for exporting, copying, or otherwise saving any guest output you wish to keep. If you clear browser data, lose access to a guest result link or token, or return after a guest session has ended, you may no longer be able to access prior guest outputs.",
-            "Create a registered account if you need persistent access to transcripts, files, billing features, or account history."
+            "You retain ownership of the prompts, source videos, instructions, and other content you submit to the Service, subject to the rights you grant us in these Terms.",
+            "You grant Reeloop a limited, non-exclusive, worldwide, revocable license to host, copy, transmit, store, process, display, and otherwise use your content only as reasonably necessary to operate the Service, generate requested outputs, screen content for policy compliance, maintain security, prevent abuse, troubleshoot issues, enforce these Terms, and comply with applicable law. We do not claim ownership of your content.",
+            "You are solely responsible for the prompts and inputs you provide. You represent and warrant that your prompts and inputs do not violate applicable law, infringe the rights of others, or contain content that is harmful, deceptive, or otherwise prohibited under these Terms or our content policies."
           ]
         },
         {
-          "id": "media-links-and-third-party-platforms",
-          "title": "Media Links and Third-Party Platforms",
+          "id": "content-moderation",
+          "title": "Content Moderation and Policy Compliance",
           "paragraphs": [
-            "If you submit a link to audio or video hosted on a third-party platform, you represent and warrant that you have the rights and permissions needed to access, submit, and transcribe that content.",
-            "Third-party platforms may impose their own terms, technical restrictions, geographic limitations, and privacy practices. We do not control third-party services and do not guarantee that linked content will remain available, accessible, or lawful to process.",
-            "You are solely responsible for ensuring that your use of linked content complies with applicable law and the rights of content owners, speakers, and other affected parties."
-          ]
-        },
-        {
-          "id": "user-content",
-          "title": "User Content",
-          "paragraphs": [
-            "You retain ownership of the files, recordings, links, transcripts, prompts, instructions, and other content you submit to the Service, subject to the rights you grant us in these Terms.",
-            "You grant MP3 to Text a limited, non-exclusive, worldwide, revocable license to host, copy, transmit, store, process, display, and otherwise use your content only as reasonably necessary to operate the Service, generate requested outputs, maintain security, prevent abuse, troubleshoot issues, enforce these Terms, and comply with applicable law. We do not claim ownership of your content."
+            "All prompts submitted for AI generation are screened for content policy compliance before the generation process begins. This screening is performed through Creem's Moderation API, where your prompt text and an anonymized user identifier are evaluated against applicable content policies.",
+            "If your prompt is flagged as non-compliant, the generation request will be blocked and no credits will be consumed. Repeated violations of content policy may result in account suspension or termination.",
+            "We reserve the right to refuse, block, or remove any content that violates our content policies, these Terms, or applicable law. Content policies may be updated from time to time, and continued use of the Service constitutes acceptance of the current policies."
           ]
         },
         {
@@ -1481,69 +1475,50 @@
             "You may use the Service only for lawful purposes and in compliance with these Terms and all applicable laws and regulations."
           ],
           "items": [
-            "You must have all rights, permissions, licenses, and consents necessary to upload, link to, and process your content, including any necessary consent from recorded individuals where required by law.",
-            "You must not upload or process content that infringes the intellectual property, privacy, publicity, confidentiality, or other rights of any person or entity.",
-            "You must not use the Service to commit fraud, harassment, abuse, impersonation, deception, unlawful surveillance, or illegal recording or wiretapping.",
+            "You must not submit prompts or inputs designed to generate content that is illegal, harmful, abusive, hateful, sexually explicit involving minors, deceptive, or that violates the rights of others.",
+            "You must not use the Service to generate deepfakes, non-consensual intimate imagery, or content that impersonates real individuals without their consent.",
+            "You must not use the Service to commit fraud, harassment, abuse, impersonation, deception, or any other unlawful activity.",
             "You must not introduce malware, attempt to disrupt the Service, interfere with system integrity, or try to gain unauthorized access to accounts, systems, or networks.",
-            "You must not reverse engineer, scrape, overload, or exploit the Service beyond the rights expressly allowed by applicable law."
+            "You must not reverse engineer, scrape, overload, or exploit the Service beyond the rights expressly allowed by applicable law.",
+            "You must not attempt to circumvent content moderation or policy screening mechanisms."
           ]
         },
         {
           "id": "ai-output-disclaimer",
           "title": "AI Output Disclaimer",
           "paragraphs": [
-            "Transcripts, summaries, mind maps, subtitles, and other outputs generated or assisted by AI may contain errors, omissions, hallucinations, formatting problems, or inaccurate interpretations.",
-            "You are solely responsible for reviewing, editing, and validating any output before relying on it. The Service is not legal, medical, financial, accounting, compliance, employment, or other professional advice, and it should not be used as the sole basis for high-impact decisions."
+            "Videos and other outputs generated by AI may contain visual artifacts, inconsistencies, unintended content, or unexpected results. AI generation is probabilistic and results are not guaranteed to match your expectations.",
+            "You are solely responsible for reviewing, editing, and validating any output before relying on it or distributing it. The Service does not provide legal, medical, financial, or other professional advice, and AI-generated content should not be used as the sole basis for high-impact decisions."
           ]
         },
         {
-          "id": "sensitive-and-regulated-data",
-          "title": "Sensitive and Regulated Data",
+          "id": "payment-credits-and-subscriptions",
+          "title": "Payment, Credits, and Subscriptions",
           "paragraphs": [
-            "Unless we explicitly state otherwise in writing, the Service is not designed for processing highly sensitive, classified, export-controlled, or heavily regulated data environments."
+            "The Service uses a credits-based system. Credits are consumed each time you generate or extend a video. You may purchase credits through credit packs or subscription plans."
           ],
           "items": [
-            "Do not upload protected health information, biometric identifiers, government secrets, payment card data, or other highly sensitive data unless you have independently confirmed that your use is lawful and appropriate.",
-            "If you choose to upload sensitive information, you do so at your own risk and remain responsible for compliance with all applicable privacy, security, and sector-specific obligations."
-          ]
-        },
-        {
-          "id": "payment-plans-and-credits",
-          "title": "Payment, Plans, and Transcription Minutes",
-          "paragraphs": [
-            "Some features of the Service are paid. If you purchase a plan, minutes of transcription, or another paid feature, you agree to pay the disclosed fees and any applicable taxes."
-          ],
-          "items": [
-            "Pricing, feature limits, quotas, renewal terms, and usage rules are presented at checkout or before activation of the relevant feature.",
-            "Payments may be processed by third-party payment providers. Billing, renewal, cancellation, and receipt details may be managed through the payment provider or account settings made available to you.",
+            "Pricing, credit amounts, feature limits, and renewal terms are presented at checkout or before activation of the relevant feature.",
+            "Payments are processed by Creem (acting as merchant of record) and Waffo. Billing, renewal, cancellation, and receipt details may be managed through the payment provider or your account settings.",
             "Recurring subscriptions continue until cancelled in accordance with the billing terms shown at the time of purchase.",
-            "Unless otherwise required by law or expressly stated at purchase, payments are non-refundable.",
-            "We may suspend access to paid features if charges are declined, reversed, disputed in bad faith, or otherwise not successfully completed."
+            "Credits are non-transferable and have no cash value. Unless otherwise required by law or expressly stated at purchase, payments are non-refundable.",
+            "We may suspend access to paid features if charges are declined, reversed, disputed in bad faith, or otherwise not successfully completed.",
+            "Unused credits from subscription plans may expire as described in the plan terms at the time of purchase."
           ]
         },
         {
-          "id": "free-features-and-trial-access",
-          "title": "Free Features and Trial Access",
+          "id": "video-storage",
+          "title": "Video Storage",
           "paragraphs": [
-            "We may offer free usage, introductory quotas, temporary access, previews, guest access, or trials. These offerings may be limited, changed, or withdrawn at any time.",
-            "If a free, guest, or trial feature includes capped processing, truncated output, daily limits, or locked premium content, those limitations are part of the feature design and not a defect in the Service.",
-            "Guest and trial outputs may not remain available after processing is complete or after the applicable session ends. You are responsible for saving any output you wish to keep."
-          ]
-        },
-        {
-          "id": "account-data-and-deletion",
-          "title": "Account Data and Deletion",
-          "paragraphs": [
-            "If you create an account, we may retain uploaded files, transcripts, summaries, mind maps, billing records, and related account data while your account is active and for a reasonable period afterward, as described in our Privacy Policy.",
-            "You may stop using the Service at any time. You may request closure of your account or deletion of account-associated content by contacting support@mp3totext.io, subject to applicable law, fraud prevention, backup, billing, and operational requirements.",
-            "Deletion requests may not be reversible. Certain records, such as payment, tax, security, or compliance logs, may be retained as permitted or required by law."
+            "Generated videos are stored on Cloudflare R2 infrastructure. We retain generated videos while your account is active and for a reasonable period afterward.",
+            "We do not guarantee permanent storage of generated content. You are responsible for downloading and saving any outputs you wish to keep. We may implement storage limits or retention periods and will provide reasonable notice before removing stored content."
           ]
         },
         {
           "id": "intellectual-property",
           "title": "Intellectual Property",
           "paragraphs": [
-            "The Service, including its software, interface design, branding, visual assets, code, documentation, and underlying technology, is owned by MP3 to Text or its licensors and is protected by intellectual property and other applicable laws.",
+            "The Service, including its software, interface design, branding, visual assets, code, documentation, and underlying technology, is owned by Reeloop or its licensors and is protected by intellectual property and other applicable laws.",
             "Except for the limited right to use the Service under these Terms, no right, title, or interest in the Service or our intellectual property is transferred to you."
           ]
         },
@@ -1558,7 +1533,7 @@
           "id": "third-party-services",
           "title": "Third-Party Services",
           "paragraphs": [
-            "The Service may rely on or integrate with third-party providers for infrastructure, storage, authentication, payments, communications, AI models, and other functionality.",
+            "The Service relies on and integrates with third-party providers for AI model inference (Replicate), cloud storage (Cloudflare R2), authentication (Better Auth), payment processing (Creem, Waffo), content moderation (Creem), and other functionality.",
             "We are not responsible for third-party products or services, and your use of them may be subject to separate terms and privacy policies."
           ]
         },
@@ -1566,14 +1541,14 @@
           "id": "privacy",
           "title": "Privacy",
           "paragraphs": [
-            "Our handling of personal information is described in our Privacy Policy, available at https://mp3totext.io/privacy. By using the Service, you acknowledge that we may collect, use, retain, and disclose information as described there."
+            "Our handling of personal information is described in our Privacy Policy, available at https://reeloop.app/privacy. By using the Service, you acknowledge that we may collect, use, retain, and disclose information as described there."
           ]
         },
         {
           "id": "copyright-complaints",
           "title": "Copyright Complaints",
           "paragraphs": [
-            "If you believe content made available through the Service infringes your copyright or other intellectual property rights, please send a detailed notice to support@mp3totext.io so that we can review and respond appropriately under applicable law.",
+            "If you believe content made available through the Service infringes your copyright or other intellectual property rights, please send a detailed notice to support@reeloop.app so that we can review and respond appropriately under applicable law.",
             "Your notice should include, at a minimum: identification of the copyrighted work claimed to have been infringed; identification of the material claimed to be infringing and information reasonably sufficient to permit us to locate it; your contact information; a statement that you have a good-faith belief that use of the material is not authorized by the copyright owner, its agent, or the law; a statement, under penalty of perjury where applicable, that the information in the notice is accurate and that you are authorized to act on behalf of the copyright owner; and your physical or electronic signature.",
             "We may remove or restrict access to material that we reasonably believe infringes intellectual property rights and may suspend or terminate accounts of repeat infringers where appropriate."
           ]
@@ -1582,8 +1557,8 @@
           "id": "suspension-and-termination",
           "title": "Suspension and Termination",
           "paragraphs": [
-            "We may suspend, restrict, or terminate your access to the Service, in whole or in part, if you violate these Terms, create legal or security risk, abuse the Service, fail to pay applicable fees, or if we are required to do so by law.",
-            "You may stop using the Service at any time. You may also request account closure as described in the Account Data and Deletion section.",
+            "We may suspend, restrict, or terminate your access to the Service, in whole or in part, if you violate these Terms, violate content policies, create legal or security risk, abuse the Service, fail to pay applicable fees, or if we are required to do so by law.",
+            "You may stop using the Service at any time. You may also request account closure by contacting support@reeloop.app.",
             "Sections that by their nature should survive termination will survive, including provisions relating to intellectual property, disclaimers, liability limitations, indemnification, disputes, and general legal terms."
           ]
         },
@@ -1591,37 +1566,32 @@
           "id": "disclaimers",
           "title": "Disclaimers",
           "paragraphs": [
-            "To the fullest extent permitted by applicable law, the Service is provided on an \"as is\" and \"as available\" basis.",
-            "We disclaim all warranties of any kind, whether express, implied, statutory, or otherwise, including implied warranties of merchantability, fitness for a particular purpose, title, non-infringement, accuracy, and availability. We do not warrant that the Service will be uninterrupted, secure, error-free, or suitable for your intended use."
+            "The Service is provided \"as is\" and \"as available\" without warranties of any kind, whether express, implied, statutory, or otherwise, including implied warranties of merchantability, fitness for a particular purpose, accuracy, completeness, non-infringement, and quiet enjoyment.",
+            "We do not warrant that the Service will be uninterrupted, error-free, secure, timely, or free of harmful components, or that AI-generated outputs will be accurate, suitable for your intended purpose, or free from objectionable content.",
+            "To the fullest extent permitted by applicable law, we disclaim all warranties not expressly set forth in these Terms."
           ]
         },
         {
           "id": "limitation-of-liability",
           "title": "Limitation of Liability",
           "paragraphs": [
-            "To the fullest extent permitted by applicable law, MP3 to Text and its affiliates, officers, employees, contractors, licensors, suppliers, and service providers will not be liable for any indirect, incidental, consequential, special, exemplary, or punitive damages, or for any loss of profits, revenue, business, goodwill, use, or data, arising from or related to the Service or these Terms.",
-            "To the fullest extent permitted by applicable law, our total aggregate liability for all claims arising out of or relating to the Service or these Terms will not exceed the greater of the amount you paid us for the Service during the twelve months preceding the event giving rise to the claim or USD $100. Nothing in these Terms limits liability that cannot be limited under applicable law."
+            "To the maximum extent permitted by applicable law, Reeloop, its affiliates, officers, employees, agents, partners, and licensors will not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or any loss of profits, data, goodwill, or business opportunity, arising out of or in connection with the Service, even if advised of the possibility of such damages.",
+            "Our total cumulative liability for all claims arising out of or relating to these Terms or the Service will not exceed the greater of (a) the amounts you paid to us in the twelve (12) months before the claim arose or (b) one hundred US dollars (USD $100).",
+            "These limitations apply regardless of the theory of liability and even if any limited remedy fails of its essential purpose. Some jurisdictions do not allow certain limitations, so some of the above may not apply to you."
           ]
         },
         {
           "id": "indemnification",
           "title": "Indemnification",
           "paragraphs": [
-            "To the fullest extent permitted by applicable law, you agree to defend, indemnify, and hold harmless MP3 to Text and its affiliates, personnel, licensors, and service providers from and against claims, liabilities, damages, judgments, losses, costs, and expenses, including reasonable attorneys' fees, arising out of or related to your content, your use of the Service, your violation of these Terms, or your violation of any law or third-party rights."
-          ]
-        },
-        {
-          "id": "governing-law",
-          "title": "Governing Law",
-          "paragraphs": [
-            "These Terms are governed by applicable law, subject to mandatory consumer protection rules that may apply in the jurisdiction where you reside."
+            "You agree to indemnify, defend, and hold harmless Reeloop, its affiliates, officers, directors, employees, agents, and licensors from any claims, liabilities, damages, losses, and expenses (including reasonable legal fees) arising out of or relating to your use of the Service, your content or prompts, your violation of these Terms or content policies, or your violation of any rights of a third party."
           ]
         },
         {
           "id": "dispute-resolution",
           "title": "Dispute Resolution",
           "paragraphs": [
-            "If a dispute arises, you agree to first contact us at support@mp3totext.io and attempt to resolve the matter informally in good faith.",
+            "If a dispute arises, you agree to first contact us at support@reeloop.app and attempt to resolve the matter informally in good faith.",
             "If informal resolution is not successful, disputes will be resolved in the courts or forums that have lawful jurisdiction, unless applicable law requires a different process."
           ]
         },
@@ -1646,12 +1616,12 @@
       "contactInformation": {
         "title": "Contact Information",
         "paragraphs": [
-          "If you have questions about these Terms, billing matters, copyright notices, or other legal notices related to the Service, please contact MP3 to Text using the details below.",
+          "If you have questions about these Terms, billing matters, copyright notices, or other legal notices related to the Service, please contact Reeloop using the details below.",
           "We will review legitimate legal and support inquiries and respond within a commercially reasonable time."
         ],
         "items": [
-          "MP3 to Text",
-          "Email: support@mp3totext.io"
+          "Reeloop",
+          "Email: support@reeloop.app"
         ]
       }
     },
@@ -2955,6 +2925,7 @@
         "unavailable": "Video extension is not available right now.",
         "network": "We could not connect. Check your connection and try again.",
         "generic": "Something went wrong. Please try again.",
+        "moderationDenied": "Your prompt was flagged as violating content policy. Please revise and try again.",
         "draftUnavailable": "Your video could not be saved for sign-in. Keep this page open and try again, or choose the video again."
       },
       "gates": {

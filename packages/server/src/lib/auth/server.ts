@@ -4,8 +4,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { db } from "@markless/server/src/lib/db/client";
 import {
     sendMagicLinkEmail,
-    isConfigured as isZeptoMailConfigured
-} from "@markless/server/src/lib/email/zeptomail";
+    isConfigured as isCpaasConfigured
+} from "@markless/server/src/lib/email/zoho-cpaas";
 import { checkMagicLinkRateLimit, formatResetTime } from "@markless/server/src/lib/auth/rate-limit";
 import { BRAND_CONFIG } from "@markless/shared/src/lib/config/brand";
 import { getWebBaseUrl } from "@markless/shared/src/lib/config/urls";
@@ -160,16 +160,16 @@ export const auth = betterAuth({
                 }
 
                 // Email service check
-                if (isZeptoMailConfigured()) {
+                if (isCpaasConfigured()) {
                     try {
                         await sendMagicLinkEmail(email, url);
-                        console.log(`[Better Auth] ✅ Magic link sent to ${email} via ZeptoMail (${rateLimitResult.remaining} requests remaining)`);
+                        console.log(`[Better Auth] ✅ Magic link sent to ${email} via Zoho CPaaS (${rateLimitResult.remaining} requests remaining)`);
                     } catch (error) {
                         console.error('[Better Auth] ❌ Failed to send magic link email:', error);
                         throw error;
                     }
                 } else {
-                    console.error('[Better Auth] ❌ ZeptoMail is not configured. Please set ZEPTOMAIL_API_KEY and ZEPTOMAIL_FROM_EMAIL.');
+                    console.error('[Better Auth] ❌ Zoho CPaaS is not configured. Please set ZOHO_CPAAS_API_KEY and ZOHO_CPAAS_FROM_EMAIL.');
                     throw new Error('Email service not configured');
                 }
             },

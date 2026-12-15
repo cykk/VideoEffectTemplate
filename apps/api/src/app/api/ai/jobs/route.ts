@@ -76,12 +76,22 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true, job })
   } catch (error) {
     const message = error instanceof Error ? error.message : ''
-    const known = ['app.ai.jobs.error.unavailable', 'app.ai.jobs.error.invalid', 'app.ai.jobs.error.credits', 'app.ai.jobs.error.pending']
+    const known = [
+      'app.ai.jobs.error.unavailable', 'app.ai.jobs.error.invalid', 'app.ai.jobs.error.credits', 'app.ai.jobs.error.pending',
+      'app.ai.jobs.error.moderation_denied', 'app.ai.jobs.error.moderation_flagged', 'app.ai.jobs.error.creem_debit_failed',
+    ]
     if (message === 'app.ai.jobs.error.pending') {
       const job = await getAiJobByRequestKey(session.user.id, body.requestKey)
       if (job) return NextResponse.json({ ok: true, job }, { status: 202 })
     }
+    const status = message === known[2] ? 402
+      : message === 'app.ai.jobs.error.moderation_denied' ? 451
+      : message === 'app.ai.jobs.error.moderation_flagged' ? 503
+      : message === 'app.ai.jobs.error.creem_debit_failed' ? 502
+      : message === known[1] ? 400
+      : message === known[0] ? 503
+      : 202
     return NextResponse.json({ ok: false, error: known.includes(message) ? message : 'app.ai.jobs.error.pending' },
-      { status: message === known[2] ? 402 : message === known[1] ? 400 : message === known[0] ? 503 : 202 })
+      { status })
   }
 }

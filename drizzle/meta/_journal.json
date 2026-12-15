@@ -85,6 +85,13 @@
       "when": 1792554046660,
       "tag": "20261021034046_next_cargill",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797292800000,
+      "tag": "20261215000000_creem_genai_compliance",
+      "breakpoints": true
     }
   ]
 }

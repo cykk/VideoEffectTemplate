@@ -1124,6 +1124,8 @@ export interface PricingOneTimePlanCopy {
 
 export interface PricingSubscriptionGridDictionary {
     billingToggle: {
+        sectionLabel?: string;
+        hint?: string;
         oneTime: string;
         monthly: string;
         annual: string;
@@ -1152,6 +1154,7 @@ export interface PricingSubscriptionGridDictionary {
     oneTimePlans: {
         basic: PricingOneTimePlanCopy;
         pro: PricingOneTimePlanCopy;
+        ultra: PricingOneTimePlanCopy;
     };
     plans: {
         free: PricingSubscriptionPlanCopy & {
@@ -2511,7 +2514,7 @@ export interface VideoExtendHomeDictionary {
     cta: { extend: string; uploading: string; uploadProgress: string; submitting: string; credits: string; cost: string; creditsLabel: string };
     status: { validating: string; generating: string; assembling: string; ready: string; failed: string };
     result: { title: string; download: string; again: string; videoAlt: string };
-    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; draftUnavailable: string };
+    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; moderationDenied: string; draftUnavailable: string };
     gates: {
         auth: { title: string; description: string };
         inApp: { title: string; description: string; copyLink: string; copied: string };

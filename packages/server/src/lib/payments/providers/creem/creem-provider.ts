@@ -4,6 +4,7 @@ import { getPaymentSuccessBaseUrl } from '@markless/shared/src/lib/config/urls'
 import { getEnv } from '@markless/shared/src/lib/config/env'
 import { defaultLocale } from '@markless/shared/src/i18n/types'
 import { newCreemClient } from '@markless/server/src/lib/payments/creem'
+import { ensureCreemCustomer } from '@markless/server/src/lib/payments/creem/customer'
 
 /**
  * Creem 支付提供商
@@ -34,6 +35,9 @@ export class CreemProvider implements IPaymentProvider {
   }
 
   async createCheckout(params: CheckoutParams): Promise<CheckoutResult> {
+    // 确保用户在 Creem 平台上有客户身份和钱包
+    const { customerId } = await ensureCreemCustomer(params.userId)
+
     // 获取产品映射
     const products = this.getProductMapping(params.productType)
 
@@ -100,6 +104,7 @@ export class CreemProvider implements IPaymentProvider {
       productId: providerProductId,
       requestId: params.requestId,
       customerEmail: params.customerEmail,
+      customerId,
       successUrl: successUrl.toString(),
       metadata,
     })

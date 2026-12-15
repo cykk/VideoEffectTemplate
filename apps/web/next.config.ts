@@ -1,10 +1,32 @@
 import type { NextConfig } from "next";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
+const appDir = path.dirname(fileURLToPath(import.meta.url));
+const monorepoRoot = path.join(appDir, "../..");
 const nextDistDir = process.env.NEXT_DIST_DIR?.trim() || ".next";
+
+const moduleSearchPaths = [
+  path.join(appDir, "node_modules"),
+  path.join(monorepoRoot, "node_modules"),
+  "node_modules",
+];
 
 const nextConfig: NextConfig = {
   distDir: nextDistDir,
+  outputFileTracingRoot: monorepoRoot,
   transpilePackages: ["@markless/shared"],
+  webpack: (config) => {
+    config.resolve.modules = [
+      ...moduleSearchPaths,
+      ...(config.resolve.modules ?? []),
+    ];
+    config.resolveLoader.modules = [
+      ...moduleSearchPaths,
+      ...(config.resolveLoader.modules ?? []),
+    ];
+    return config;
+  },
   devIndicators: {
     position: "bottom-right",
   },

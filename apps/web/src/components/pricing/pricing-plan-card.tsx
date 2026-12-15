@@ -6,7 +6,10 @@ import Link from "next/link";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Button } from "@/components/ui/button";
 import { PricingPriceDisplay } from "@/components/pricing/pricing-price-display";
-import type { PricingDisplayValues } from "@markless/shared/src/lib/pricing/display-plans";
+import type {
+  DisplayPlanId,
+  PricingDisplayValues,
+} from "@markless/shared/src/lib/pricing/display-plans";
 
 interface PricingPlanCardProps {
   name: string;
@@ -18,9 +21,9 @@ interface PricingPlanCardProps {
   processingLabel?: string;
   popularLabel?: string;
   popular?: boolean;
-  isEmphasized?: boolean;
+  planTier: DisplayPlanId;
+  isSelected?: boolean;
   onSelect?: () => void;
-  onCardMouseEnter?: () => void;
   isCurrentPlan?: boolean;
   isLoading?: boolean;
   onCtaClick?: () => void;
@@ -28,6 +31,33 @@ interface PricingPlanCardProps {
   ctaHref?: string;
   checkoutDisabled?: boolean;
   className?: string;
+}
+
+function getTierCardSurfaceClass(planTier: DisplayPlanId): string {
+  switch (planTier) {
+    case "pro":
+      return "border-primary bg-primary/5";
+    case "ultra":
+      return "border-indigo-400 bg-card";
+    case "basic":
+    case "free":
+    default:
+      return "border-border bg-card";
+  }
+}
+
+function getTierCtaClass(planTier: DisplayPlanId): string {
+  switch (planTier) {
+    case "pro":
+      return "bg-cta text-cta-foreground shadow-sm hover:bg-cta-hover";
+    case "ultra":
+      return "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90";
+    case "basic":
+      return "border border-primary/25 bg-primary/10 text-primary shadow-none hover:bg-primary/15";
+    case "free":
+    default:
+      return "border border-border bg-card text-foreground shadow-none hover:bg-muted/40";
+  }
 }
 
 export function PricingPlanCard({
@@ -40,9 +70,9 @@ export function PricingPlanCard({
   processingLabel,
   popularLabel,
   popular = false,
-  isEmphasized = false,
+  planTier,
+  isSelected = false,
   onSelect,
-  onCardMouseEnter,
   isCurrentPlan = false,
   isLoading = false,
   onCtaClick,
@@ -51,7 +81,6 @@ export function PricingPlanCard({
   checkoutDisabled = false,
   className,
 }: PricingPlanCardProps) {
-  const isPrimaryCta = isEmphasized && !isCurrentPlan && !checkoutDisabled;
   const isCtaDisabled = isLoading || isCurrentPlan || checkoutDisabled;
   const handleCtaClick = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -63,12 +92,8 @@ export function PricingPlanCard({
     isCurrentPlan &&
       "cursor-default border border-border bg-muted text-muted-foreground hover:border-border hover:bg-muted hover:text-muted-foreground",
     !isCurrentPlan &&
-      isPrimaryCta &&
-      "bg-cta text-cta-foreground shadow-sm hover:bg-cta-hover",
-    !isCurrentPlan &&
-      !isPrimaryCta &&
       !checkoutDisabled &&
-      "border border-border bg-card text-foreground shadow-none hover:border-border hover:bg-muted/40",
+      getTierCtaClass(planTier),
     checkoutDisabled &&
       "cursor-not-allowed border-border bg-muted text-muted-foreground/70 hover:border-border hover:bg-muted hover:text-muted-foreground/70"
   );
@@ -103,47 +128,57 @@ export function PricingPlanCard({
       ) : null}
 
       <div
-      onClick={onSelect}
-      onMouseEnter={onCardMouseEnter}
-      className={cn(
-        "relative flex h-full cursor-pointer flex-col rounded-2xl border bg-card p-6 shadow-sm transition-[border-color,box-shadow] duration-200",
-        isEmphasized
-          ? "border-2 border-primary bg-card"
-          : "border-2 border-border hover:border-border hover:shadow-md",
-        className
-      )}
-    >
-      <div className="mb-5 text-center">
-        <h3 className="text-2xl font-bold text-foreground">{name}</h3>
-        {description ? (
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{description}</p>
-        ) : null}
-      </div>
-
-      <PricingPriceDisplay pricing={pricing} freeNote={freeNote} className="mb-5 py-2" />
-
-      <div className="mb-5" onClick={(event) => event.stopPropagation()}>
-        {ctaHref && !isCurrentPlan ? (
-          <Button asChild className={ctaClassName}>
-            <Link href={ctaHref} onClick={onCtaNavigate}>{ctaLabel}</Link>
-          </Button>
-        ) : (
-          ctaButton
+        onClick={onSelect}
+        className={cn(
+          "relative flex h-full cursor-pointer flex-col rounded-2xl border-2 p-6 shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-md",
+          getTierCardSurfaceClass(planTier),
+          isSelected &&
+            "ring-2 ring-primary/25 ring-offset-2 ring-offset-background",
+          !isSelected && "hover:ring-1 hover:ring-primary/20",
+          className
         )}
-      </div>
+      >
+        <div className="mb-5 text-center">
+          <h3 className="text-2xl font-bold text-foreground">{name}</h3>
+          {description ? (
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {description}
+            </p>
+          ) : null}
+        </div>
 
-      <ul className="mt-2 flex-1 space-y-3 text-left">
-        {features.map((feature) => (
-          <li key={feature} className="flex items-start gap-3">
-            <Check
-              className="mt-0.5 size-4 shrink-0 text-primary"
-              aria-hidden="true"
-            />
-            <span className="text-sm leading-relaxed text-muted-foreground">{feature}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
+        <PricingPriceDisplay
+          pricing={pricing}
+          freeNote={freeNote}
+          className="mb-5 py-2"
+        />
+
+        <div className="mb-5" onClick={(event) => event.stopPropagation()}>
+          {ctaHref && !isCurrentPlan ? (
+            <Button asChild className={ctaClassName}>
+              <Link href={ctaHref} onClick={onCtaNavigate}>
+                {ctaLabel}
+              </Link>
+            </Button>
+          ) : (
+            ctaButton
+          )}
+        </div>
+
+        <ul className="mt-2 flex-1 space-y-3 text-left">
+          {features.map((feature) => (
+            <li key={feature} className="flex items-start gap-3">
+              <Check
+                className="mt-0.5 size-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
+              <span className="text-sm leading-relaxed text-muted-foreground">
+                {feature}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

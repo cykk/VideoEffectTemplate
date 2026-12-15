@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { getUserPricingTier } from "@markless/shared/src/lib/products/config";
 import { getDisplayPlanIdFromSubscriptionPlanId } from "@markless/shared/src/lib/pricing/display-plans";
 import type { PricingPeriod } from "@markless/shared/src/lib/pricing/i18n-config";
 import { cn } from "@markless/shared/src/lib/utils";
@@ -12,7 +11,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PricingSubscriptionGrid } from "@/components/pricing/pricing-subscription-grid";
-import { CreditPacksPanel } from "@/components/pricing/credit-packs-panel";
 import {
   SubscriptionUpgradeSuccessModal,
   type SubscriptionUpgradeSuccessSummary,
@@ -56,7 +54,6 @@ export function AppUpgradeDialog({
       : bootstrap?.subscription?.interval === "year"
         ? "yearly"
         : undefined);
-  const userPricingTier = getUserPricingTier(subscriptionPlanId);
   const currentPlanId = subscriptionPlanId
     ? getDisplayPlanIdFromSubscriptionPlanId(subscriptionPlanId)
     : undefined;
@@ -118,12 +115,17 @@ export function AppUpgradeDialog({
                 showInlineAuthModal={false}
               />
             ) : (
-              <CreditPacksPanel
+              <PricingSubscriptionGrid
+                dictionary={dictionary.pages.pricing.subscriptionGrid}
                 entrySurface={entrySurface}
+                embedded
+                includeFreePlan={false}
+                fixedPeriod="one-time"
                 onRequestAuth={handleRequestAuth}
                 isAuthenticated={isAuthenticated}
                 isBootstrapLoading={bootstrapLoading}
-                userPricingTier={userPricingTier}
+                subscriptionPlanId={subscriptionPlanId}
+                showInlineAuthModal={false}
               />
             )}
           </div>

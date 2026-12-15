@@ -133,6 +133,7 @@ export async function submitVideoExtension(input: {
   if (response.status === 401) throw new Error('auth')
   if (response.status === 402) throw new Error('credits')
   if (response.status === 400) throw new Error('invalid')
+  if (response.status === 451) throw new Error('moderation_denied')
   throw new Error('unavailable')
 }
 

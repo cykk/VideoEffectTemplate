@@ -18,4 +18,8 @@ export const users = pgTable("users", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .defaultNow()
     .notNull(), // 资料更新时间
+
+  // Creem Gen AI 合规字段
+  creemCustomerId: text("creem_customer_id"), // Creem 平台客户ID (cust_xxx)
+  creemCreditAccountId: text("creem_credit_account_id"), // Creem Customer Credits 钱包ID (cca_xxx)
 });

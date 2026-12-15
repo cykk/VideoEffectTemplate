@@ -12,15 +12,16 @@ import {
   getCheckoutProductId,
   getDisplayPlanIdFromSubscriptionPlanId,
   getDisplayPricingValues,
+  getOneTimeCreditsForTier,
   getRepresentativeAnnualDiscountPercent,
   getSubscriptionMonthlyCredits,
   isLowerDisplayPlan,
+  resolveOneTimePackFeatures,
   resolveSubscriptionPlanFeatures,
   type DisplayPlanId,
 } from "@markless/shared/src/lib/pricing/display-plans";
 import { toastErrorOptions } from "@markless/shared/src/lib/toast-options";
 import { BillingToggle } from "@/components/pricing/billing-toggle";
-import { CreditPacksPanel } from "@/components/pricing/credit-packs-panel";
 import { PricingPlanCard } from "@/components/pricing/pricing-plan-card";
 import { SubscriptionChangeConfirmModal } from "@/components/pricing/subscription-change-confirm-modal";
 import type { SubscriptionUpgradeSuccessSummary } from "@/components/pricing/subscription-upgrade-success-modal";
@@ -63,6 +64,7 @@ interface PricingSubscriptionGridProps {
   isBootstrapLoading?: boolean;
   subscriptionPlanId?: string | null;
   initialPeriod?: PricingPeriod;
+  fixedPeriod?: PricingPeriod;
   currentCredits?: number | null;
   showInlineAuthModal?: boolean;
 }
@@ -83,15 +85,14 @@ export function PricingSubscriptionGrid({
   isBootstrapLoading = false,
   subscriptionPlanId = null,
   initialPeriod,
+  fixedPeriod,
   currentCredits = null,
   showInlineAuthModal = true,
 }: PricingSubscriptionGridProps) {
   const [selectedPeriod, setSelectedPeriod] = useState<PricingPeriod>(
-    initialPeriod ?? "yearly"
+    fixedPeriod ?? initialPeriod ?? "yearly"
   );
   const [selectedPlanId, setSelectedPlanId] = useState<DisplayPlanId>("pro");
-  const [hoveredPlanId, setHoveredPlanId] = useState<DisplayPlanId | null>(null);
-  const emphasizedPlanId = hoveredPlanId ?? selectedPlanId;
   const [loadingPlanId, setLoadingPlanId] = useState<DisplayPlanId | null>(null);
   const [pendingUpgradeProduct, setPendingUpgradeProduct] =
     useState<SubscriptionProduct | null>(null);
@@ -115,7 +116,12 @@ export function PricingSubscriptionGrid({
   } = useAuthAction();
   const bootstrapLoading = isBootstrapLoading;
   const annualDiscountPercent = getRepresentativeAnnualDiscountPercent();
-  const isOneTimePeriod = selectedPeriod === "one-time";
+  const effectivePeriod = fixedPeriod ?? selectedPeriod;
+  const isOneTimePeriod = effectivePeriod === "one-time";
+  const userPricingTier = useMemo(
+    () => getUserPricingTier(subscriptionPlanId ?? null),
+    [subscriptionPlanId]
+  );
   const currentSubscriptionProduct = useMemo(() => {
     const currentProduct = subscriptionPlanId ? getProductById(subscriptionPlanId) : null;
     return currentProduct?.type === "subscription" ? currentProduct : null;
@@ -163,24 +169,29 @@ export function PricingSubscriptionGrid({
   };
 
   useEffect(() => {
+    if (fixedPeriod) {
+      setSelectedPeriod(fixedPeriod);
+      return;
+    }
+
     if (initialPeriod) {
       setSelectedPeriod(initialPeriod);
     }
-  }, [initialPeriod]);
+  }, [fixedPeriod, initialPeriod]);
 
   useEffect(() => {
     if (!isOneTimePeriod) {
       return;
     }
 
-    if (selectedPlanId !== "basic" && selectedPlanId !== "pro") {
-      setSelectedPlanId("basic");
+    if (selectedPlanId === "free") {
+      setSelectedPlanId("pro");
     }
   }, [isOneTimePeriod, selectedPlanId]);
 
   const handlePaidPlanSelect = useCallback(
     async (planId: DisplayPlanId, tierId: string) => {
-      const productId = getCheckoutProductId(tierId, selectedPeriod);
+      const productId = getCheckoutProductId(tierId, effectivePeriod);
 
       if (bootstrapLoading) {
         toast.error(dictionary.status.checkoutNotReady, toastErrorOptions);
@@ -226,8 +237,7 @@ export function PricingSubscriptionGrid({
       checkoutResumeUrl,
       locale,
       openLogin,
-      selectedPeriod,
-      subscriptionPlanId,
+      effectivePeriod,
     ]
   );
 
@@ -318,40 +328,33 @@ export function PricingSubscriptionGrid({
 
   return (
     <>
-      <div className={cn(embedded ? "mb-8" : "mb-10", billingToggleClassName)}>
-        <BillingToggle
-          period={selectedPeriod}
-          onPeriodChange={setSelectedPeriod}
-          annualDiscountPercent={annualDiscountPercent}
-          labels={dictionary.billingToggle}
-        />
-      </div>
-
-      {isOneTimePeriod ? (
-        <div className={cn("mx-auto max-w-lg", gridClassName)}>
-          <CreditPacksPanel
-            entrySurface={entrySurface}
-            onRequestAuth={onRequestAuth}
-            isAuthenticated={isAuthenticated}
-            isBootstrapLoading={bootstrapLoading}
-            userPricingTier={getUserPricingTier(subscriptionPlanId ?? null)}
+      {fixedPeriod ? null : (
+        <div className={cn(embedded ? "mb-8" : "mb-10", billingToggleClassName)}>
+          <BillingToggle
+            period={selectedPeriod}
+            onPeriodChange={setSelectedPeriod}
+            annualDiscountPercent={annualDiscountPercent}
+            labels={dictionary.billingToggle}
           />
         </div>
-      ) : (
+      )}
+
       <div
+        key={effectivePeriod}
+        role="tabpanel"
+        aria-label={dictionary.billingToggle.sectionLabel ?? "Pricing plans"}
         className={cn(
-          "grid gap-x-6 gap-y-8",
-          includeFreePlan
-              ? "grid-cols-1 md:grid-cols-2 xl:grid-cols-4"
-              : "mx-auto max-w-5xl grid-cols-1 md:grid-cols-3",
+          "grid gap-x-6 gap-y-8 animate-in fade-in-0 duration-200",
+          isOneTimePeriod || !includeFreePlan
+            ? "mx-auto max-w-5xl grid-cols-1 md:grid-cols-3"
+            : "grid-cols-1 md:grid-cols-2 xl:grid-cols-4",
           gridClassName
         )}
-        onMouseLeave={() => setHoveredPlanId(null)}
       >
         {visiblePlans.map((plan) => {
           const subscriptionCopy = dictionary.plans[plan.id];
           const oneTimeCopy =
-            plan.id === "basic" || plan.id === "pro"
+            plan.id === "basic" || plan.id === "pro" || plan.id === "ultra"
               ? dictionary.oneTimePlans?.[plan.id]
               : null;
           const planCopy = isOneTimePeriod && oneTimeCopy ? oneTimeCopy : subscriptionCopy;
@@ -366,27 +369,31 @@ export function PricingSubscriptionGrid({
                 amount: 0,
                 periodSuffix: priceLabels.perMonth,
               }
-            : getDisplayPricingValues(plan.tierId!, selectedPeriod, priceLabels);
+            : getDisplayPricingValues(plan.tierId!, effectivePeriod, priceLabels, {
+                userPricingTier,
+              });
 
           if (!pricing) {
             return null;
           }
 
-          const baseFeatures =
-            isOneTimePeriod && oneTimeCopy?.features?.length
-              ? oneTimeCopy.features
-              : subscriptionCopy?.features ?? [];
-          const features =
-            !isFree && !isOneTimePeriod && plan.tierId
-              ? resolveSubscriptionPlanFeatures(
-                  baseFeatures,
-                  getSubscriptionMonthlyCredits(plan.tierId, selectedPeriod)
+          const subscriptionFeatures = subscriptionCopy?.features ?? [];
+          const displayFeatures =
+            isOneTimePeriod && oneTimeCopy && plan.tierId
+              ? resolveOneTimePackFeatures(
+                  oneTimeCopy.features,
+                  getOneTimeCreditsForTier(plan.tierId)
                 )
-              : baseFeatures;
-          const displayFeatures = features;
-          const targetProductId = !isFree && !isOneTimePeriod
-            ? getCheckoutProductId(plan.tierId!, selectedPeriod)
-            : null;
+              : !isFree && !isOneTimePeriod && plan.tierId
+                ? resolveSubscriptionPlanFeatures(
+                    subscriptionFeatures,
+                    getSubscriptionMonthlyCredits(plan.tierId, effectivePeriod)
+                  )
+                : subscriptionFeatures;
+          const targetProductId =
+            !isFree && !isOneTimePeriod && plan.tierId
+              ? getCheckoutProductId(plan.tierId, effectivePeriod)
+              : null;
           const targetProduct = targetProductId ? getProductById(targetProductId) : null;
 
           const isCurrentPlan =
@@ -439,13 +446,11 @@ export function PricingSubscriptionGrid({
               freeNote={isFree ? dictionary.price.noCreditCardRequired : undefined}
               ctaLabel={ctaLabel}
               processingLabel={dictionary.processing}
-              popularLabel={
-                !isOneTimePeriod && plan.popular ? dictionary.mostPopular : undefined
-              }
-              popular={!isOneTimePeriod && !!plan.popular}
-              isEmphasized={emphasizedPlanId === plan.id}
+              popularLabel={plan.popular ? dictionary.mostPopular : undefined}
+              popular={!!plan.popular}
+              planTier={plan.id}
+              isSelected={selectedPlanId === plan.id}
               onSelect={() => setSelectedPlanId(plan.id)}
-              onCardMouseEnter={() => setHoveredPlanId(plan.id)}
               isCurrentPlan={isCurrentPlan}
               isLoading={loadingPlanId === plan.id}
               checkoutDisabled={bootstrapLoading || isUnavailable}
@@ -471,7 +476,6 @@ export function PricingSubscriptionGrid({
           );
         })}
       </div>
-      )}
 
       {currentSubscriptionProduct && pendingUpgradeProduct ? (
         <SubscriptionChangeConfirmModal

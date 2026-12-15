@@ -322,6 +322,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         unavailable: dictionary.errors.unavailable,
         network: dictionary.errors.network,
         rateLimited: dictionary.errors.network,
+        moderation_denied: dictionary.errors.moderationDenied ?? "Your prompt was flagged as violating content policy. Please revise and try again.",
       };
       setPageError(messages[code] ?? dictionary.errors.generic);
     } finally {

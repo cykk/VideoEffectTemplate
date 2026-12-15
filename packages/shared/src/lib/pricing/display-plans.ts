@@ -5,6 +5,7 @@ import {
   subscriptionPlans,
   type CreditPackage,
   type SubscriptionProduct,
+  type UserPricingTier,
 } from "@markless/shared/src/lib/products/config";
 import type { PricingPeriod } from "@markless/shared/src/lib/pricing/i18n-config";
 import enDictionary from "@markless/shared/src/i18n/locales/en.json";
@@ -26,7 +27,8 @@ export const DISPLAY_PLAN_TIERS: DisplayPlanTierMapping[] = [
 
 export const ONE_TIME_DISPLAY_TIERS: DisplayPlanTierMapping[] = [
   { id: "basic", tierId: "tier4" },
-  { id: "pro", tierId: "tier5" },
+  { id: "pro", tierId: "tier5", popular: true },
+  { id: "ultra", tierId: "tier6" },
 ];
 
 const DISPLAY_PLAN_RANK: Record<DisplayPlanId, number> = {
@@ -56,6 +58,7 @@ export function isLowerDisplayPlan(
 const ONE_TIME_PRODUCT_BY_TIER: Partial<Record<string, string>> = {
   tier4: "credit_pack_500",
   tier5: "credit_pack_2000",
+  tier6: "credit_pack_5000",
 };
 
 export interface PricingDisplayValues {
@@ -136,6 +139,39 @@ export function getRepresentativeAnnualDiscountPercent(): number {
   return Math.max(0, Math.round((savings / monthlyAnnualized) * 100));
 }
 
+/** Aligned with subscription plan copy (e.g. 300 credits → 60 videos/month). */
+export const PRICING_CREDITS_PER_VIDEO = 5;
+
+export function getMaxVideosForCredits(credits: number): number {
+  return Math.floor(credits / PRICING_CREDITS_PER_VIDEO);
+}
+
+export function getOneTimeCreditsForTier(tierId: string): number | null {
+  return getOneTimePackage(tierId)?.credits ?? null;
+}
+
+export function resolveOneTimePackFeatures(
+  features: string[],
+  credits: number | null
+): string[] {
+  if (credits === null) {
+    return features;
+  }
+
+  const videos = getMaxVideosForCredits(credits);
+
+  return features.map((feature) => {
+    let line = feature;
+    if (line.includes("{credits}")) {
+      line = line.replace(/\{credits\}/g, credits.toLocaleString("en-US"));
+    }
+    if (line.includes("{videos}")) {
+      line = line.replace(/\{videos\}/g, videos.toLocaleString("en-US"));
+    }
+    return line;
+  });
+}
+
 export function getDisplayPricingValues(
   tierId: string,
   period: PricingPeriod,
@@ -145,8 +181,31 @@ export function getDisplayPricingValues(
     billedYearly: string;
     billedOneTimeYearly: string;
     oneTimeUnavailable: string;
-  }
+  },
+  options?: { userPricingTier?: UserPricingTier }
 ): PricingDisplayValues | null {
+  if (period === "one-time") {
+    const oneTimePackage = getOneTimePackage(tierId);
+    if (!oneTimePackage) {
+      return {
+        amount: 0,
+        periodSuffix: "",
+        billingNote: labels.oneTimeUnavailable,
+        unavailable: true,
+      };
+    }
+
+    const userPlan = options?.userPricingTier ?? "free";
+    const amount = oneTimePackage.pricing[userPlan];
+    const listPrice = oneTimePackage.pricing.free;
+
+    return {
+      amount,
+      periodSuffix: "",
+      originalAmount: amount < listPrice ? listPrice : undefined,
+    };
+  }
+
   const plans = getTierPlans(tierId);
   if (!plans) {
     return null;
@@ -159,24 +218,6 @@ export function getDisplayPricingValues(
     return {
       amount: monthly.price,
       periodSuffix: labels.perMonth,
-    };
-  }
-
-  if (period === "one-time") {
-    const oneTimePackage = getOneTimePackage(tierId);
-    if (!oneTimePackage) {
-      return {
-        amount: 0,
-        periodSuffix: "",
-        billingNote: labels.oneTimeUnavailable,
-        unavailable: true,
-      };
-    }
-
-    return {
-      amount: oneTimePackage.price,
-      periodSuffix: "",
-      billingNote: labels.billedOneTimeYearly,
     };
   }
 

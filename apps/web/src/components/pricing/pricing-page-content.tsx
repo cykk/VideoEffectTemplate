@@ -13,7 +13,7 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
     const { bootstrap, bootstrapLoading, creditsData, isAuthenticated } =
         useAuthenticatedUserCredits();
 
-    const faqItems = dictionary.faqs.slice(0, 6);
+    const faqItems = dictionary.faqs;
 
     return (
         <div className="h-full min-h-0 overflow-x-hidden overflow-y-auto bg-gradient-to-b from-primary/10 via-background to-background">
@@ -23,9 +23,11 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
                         <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
                             {dictionary.title}
                         </h1>
-                        <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-                            {dictionary.description}
-                        </p>
+                        {dictionary.description ? (
+                            <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
+                                {dictionary.description}
+                            </p>
+                        ) : null}
                     </section>
 
                     <section className="pb-20" aria-labelledby="pricing-plans-heading">
