@@ -70,11 +70,7 @@
             "ALIYUN_MT_ACCESS_KEY_ID",
             "ALIYUN_MT_ACCESS_KEY_SECRET",
             "ALIYUN_MT_REGION_ID",
-            "ALIYUN_MT_ENDPOINT",
-            "APPSUMO_REDEMPTION_ENABLED",
-            "APPSUMO_TIER1_CREDITS",
-            "APPSUMO_MAX_CODES_PER_USER",
-            "APPSUMO_BATCH_ID"
+            "ALIYUN_MT_ENDPOINT"
           ],
           "overrides": {
             "NEXT_PUBLIC_WEB_URL": "https://web.marklessdev.online",
@@ -216,10 +212,6 @@
             "ALIYUN_MT_ACCESS_KEY_SECRET",
             "ALIYUN_MT_REGION_ID",
             "ALIYUN_MT_ENDPOINT",
-            "APPSUMO_REDEMPTION_ENABLED",
-            "APPSUMO_TIER1_CREDITS",
-            "APPSUMO_MAX_CODES_PER_USER",
-            "APPSUMO_BATCH_ID",
             "R2_HEALTHCHECK_KEY"
           ]
         },

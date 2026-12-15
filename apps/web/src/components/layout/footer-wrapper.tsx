@@ -12,7 +12,7 @@ export function FooterWrapper() {
     const pathname = usePathname();
     const { locale, dictionary } = useLocale();
 
-    const isAuthPage = pathname.includes("/login") || pathname.includes("/signup") || pathname.startsWith("/redeem");
+    const isAuthPage = pathname.includes("/login") || pathname.includes("/signup");
 
     const cleanPath = pathname.replace(localePattern, "/");
     const isAppPage =

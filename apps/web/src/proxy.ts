@@ -32,10 +32,6 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308);
   }
 
-  if (pathname === "/redeem" || pathname.startsWith("/redeem/")) {
-    return withContentLanguage(NextResponse.next(), defaultLocale);
-  }
-
   if (pathname.startsWith("/en/") || pathname === "/en") {
     const pathWithoutLocale = pathname.replace(/^\/en/, "") || "/";
     const url = request.nextUrl.clone();
@@ -57,6 +53,6 @@ export function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!admin|api|redeem(?:/.*)?$|_next/static|_next/image|favicon.ico|icon\\.svg|icon\\.png|apple-icon\\.png|og-image\\.png|sitemap\\.xml|robots\\.txt|llms\\.txt|startupranking1371684721257210\\.html$|\\.well-known|model-logo|model-video|marketing|images|videos|blog/covers|blog/default-cover\\.svg).*)",
+    "/((?!admin|api|_next/static|_next/image|favicon.ico|icon\\.svg|icon\\.png|apple-icon\\.png|og-image\\.png|sitemap\\.xml|robots\\.txt|llms\\.txt|startupranking1371684721257210\\.html$|\\.well-known|model-logo|model-video|marketing|images|videos|blog/covers|blog/default-cover\\.svg).*)",
   ],
 };

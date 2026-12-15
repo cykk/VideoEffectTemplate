@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import { Sparkles, Clock, Plus, Minus, AlertCircle, Zap } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { CreditsRechargeButton } from "@/components/settings/credits-recharge-button";
 import { useApiResource } from "@/hooks/use-api-resource";
 import { useLocale } from "@/hooks/use-locale";
@@ -76,18 +74,6 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
       <div className="mb-6 sm:mb-8">
         <h1 className="text-2xl font-bold text-foreground mb-2">{dict.title}</h1>
         <p className="text-base text-muted-foreground">{dict.description}</p>
-      </div>
-
-      <div className="rounded-xl border border-border bg-card p-6 mb-8 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">{dict.appsumo.title}</h2>
-            <p className="mt-1 text-sm text-muted-foreground">{dict.appsumo.description}</p>
-          </div>
-          <Button asChild variant="outline" className="min-h-11 shrink-0">
-            <Link href="/redeem">{dict.appsumo.cta}</Link>
-          </Button>
-        </div>
       </div>
 
       <div className="rounded-xl border border-border bg-card p-6 mb-8 shadow-sm">

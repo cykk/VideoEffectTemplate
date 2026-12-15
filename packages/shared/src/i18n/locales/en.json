@@ -1757,41 +1757,6 @@
       "subtitle": "Create your account",
       "description": "Create an account to manage credits, billing, and AI jobs."
     },
-    "redeem": {
-      "title": "Redeem your code",
-      "subtitle": "",
-      "description": "",
-      "metadataTitle": "Redeem your code",
-      "metadataDescription": "Redeem your partner code and add credits to your account.",
-      "form": {
-        "codeLabel": "Redemption code",
-        "codePlaceholder": "AS-TRNV-XXXXX-XXXXX",
-        "submit": "Redeem code",
-        "submitGuest": "Continue",
-        "submitting": "Redeeming..."
-      },
-      "footnote": "{credits} credits included with your code",
-      "progress": "Redeemed {count} of {maxCodes} codes",
-      "stackLimitReached": "This account has already redeemed a code.",
-      "auth": {
-        "createAccount": "Create account"
-      },
-      "success": {
-        "title": "{credits} credits added",
-        "balance": "New balance: {balance} credits",
-        "cta": "Start Creating",
-        "redeemAnother": "Redeem another code"
-      },
-      "errors": {
-        "emptyCode": "Enter your redemption code",
-        "invalidCode": "This redemption code is invalid",
-        "alreadyRedeemed": "This redemption code has already been used",
-        "revoked": "This redemption code is no longer valid",
-        "stackLimit": "This account has already redeemed a code.",
-        "rateLimited": "Too many attempts. Please try again later.",
-        "generic": "Something went wrong. Please try again."
-      }
-    },
     "profile": {
       "title": "User Profile",
       "subtitle": "View and manage your user information",
@@ -1893,11 +1858,6 @@
           "recharge": {
             "title": "Buy Credits",
             "placeholder": "TODO: Add recharge options from pricing page"
-          },
-          "appsumo": {
-            "title": "AppSumo redemption",
-            "description": "Redeem your AppSumo lifetime deal code to add credits.",
-            "cta": "Redeem code"
           }
         },
         "plansTab": {

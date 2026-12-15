@@ -1866,11 +1866,6 @@ export interface MembershipPageComponentDictionary {
             title: string;
             placeholder: string;
         };
-        appsumo: {
-            title: string;
-            description: string;
-            cta: string;
-        };
     };
     plansTab: {
         title: string;
@@ -2217,39 +2212,6 @@ export interface AdminBlogsDictionary extends PageDictionary {
     edit: AdminBlogEditDictionary;
 }
 
-export interface RedeemPageDictionary extends PageDictionary {
-    metadataTitle: string;
-    metadataDescription: string;
-    form: {
-        codeLabel: string;
-        codePlaceholder: string;
-        submit: string;
-        submitGuest: string;
-        submitting: string;
-    };
-    footnote: string;
-    progress: string;
-    stackLimitReached: string;
-    auth: {
-        createAccount: string;
-    };
-    success: {
-        title: string;
-        balance: string;
-        cta: string;
-        redeemAnother: string;
-    };
-    errors: {
-        emptyCode: string;
-        invalidCode: string;
-        alreadyRedeemed: string;
-        revoked: string;
-        stackLimit: string;
-        rateLimited: string;
-        generic: string;
-    };
-}
-
 export interface LinksPageDictionary extends PageDictionary {
     badgesHeading: string;
     badgesAriaLabel: string;
@@ -2282,7 +2244,6 @@ export interface PagesDictionary {
     cookies: CookiesPageDictionary;
     login: PageDictionary;
     signup: PageDictionary;
-    redeem: RedeemPageDictionary;
     profile: ProfilePageDictionary;
     membership: MembershipPageDictionary;
     orders: OrdersPageDictionary;
