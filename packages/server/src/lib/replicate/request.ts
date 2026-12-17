@@ -5,6 +5,8 @@ const REPLICATE_API_BASE = "https://api.replicate.com/v1";
 export interface ReplicateRequestError extends Error {
   status?: number;
   retryAfter?: number;
+  /** 原始响应正文，仅用于脱敏分类，禁止直接写入日志或返回给用户。 */
+  body?: string;
 }
 
 export interface ReplicateRequestOptions {
@@ -74,9 +76,10 @@ export async function requestReplicatePrediction<T>(
     const errorText = await response.text();
     const retryAfter = response.status === 429 ? parseRetryAfter(response, errorText) : undefined;
     const error = new Error(
-      `Replicate prediction failed (${response.status}): ${errorText}`
+      `Replicate prediction failed (${response.status})`
     ) as ReplicateRequestError;
     error.status = response.status;
+    error.body = errorText;
     if (retryAfter !== undefined) {
       error.retryAfter = retryAfter;
     }
@@ -96,7 +99,8 @@ export async function requestReplicatePrediction<T>(
     }
 
     if (options.logPrefix) {
-      console.error(`${options.logPrefix} Request failed:`, response.status, errorText);
+      // 不输出原始正文：其中可能回显带签名的输入链接，请用 summarizeReplicateError 获取脱敏摘要
+      console.error(`${options.logPrefix} Request failed:`, response.status);
     }
     throw error;
   }
@@ -110,4 +114,14 @@ export async function getReplicatePrediction<T>(id: string): Promise<T> {
   });
   if (!response.ok) throw new Error(`Replicate prediction lookup failed (${response.status})`);
   return response.json() as Promise<T>;
+}
+
+export async function cancelReplicatePrediction(id: string): Promise<void> {
+  if (!/^[A-Za-z0-9_-]+$/.test(id)) throw new Error('Invalid prediction ID')
+  const response = await fetch(`${REPLICATE_API_BASE}/predictions/${id}/cancel`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${getReplicateToken()}` },
+    signal: AbortSignal.timeout(12000),
+  })
+  if (!response.ok) throw new Error(`Replicate prediction cancellation failed (${response.status})`)
 }

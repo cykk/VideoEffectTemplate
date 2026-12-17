@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LoaderCircle, Music2, Sparkles, Upload } from "lucide-react";
 import type { Locale, MusicVideoHomeDictionary } from "@markless/shared/src/i18n/types";
@@ -8,6 +8,7 @@ import { apiFetch } from "@markless/shared/src/lib/http/client";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { resolveDisplayedCredits, type AiPricingRule } from "@/lib/ai-pricing";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
+import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
 import {
   fetchMusicVideoJob,
   MUSIC_VIDEO_MAX_BYTES,
@@ -35,6 +36,7 @@ const aspectRatioValues: Record<AspectRatio, string> = {
 export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceProps) {
   const { data: user } = useUserBootstrap();
   const [file, setFile] = useState<File | null>(null);
+  const [reuseAudioToken, setReuseAudioToken] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
   const [aspectRatio, setAspectRatio] = useState<AspectRatio>("portrait");
   const [visualStyle, setVisualStyle] = useState<VisualStyle>("cinematic");
@@ -44,6 +46,7 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
   const [busy, setBusy] = useState(false);
   const [job, setJob] = useState<MusicVideoJob | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const repromptAttempted = useRef(false);
 
   useEffect(() => {
     let active = true;
@@ -62,6 +65,46 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
   }, []);
 
   useEffect(() => {
+    if (!user?.authenticated || repromptAttempted.current) return;
+    const jobId = new URLSearchParams(window.location.search).get("repromptJob");
+    if (!jobId) return;
+    repromptAttempted.current = true;
+    void (async () => {
+      try {
+        const [jobResponse, inputResponse] = await Promise.all([
+          apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" }),
+          apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}/input?format=audio-token`, { cache: "no-store" }),
+        ]);
+        const jobPayload = await jobResponse.json();
+        const inputPayload = await inputResponse.json();
+        const previous = jobPayload?.job as WorkspaceJobRow | undefined;
+        if (!jobResponse.ok || !inputResponse.ok || previous?.featureKey !== "music-video"
+          || typeof inputPayload?.uploadToken !== "string") throw new Error("reprompt-unavailable");
+        const options = previous.input?.options ?? {};
+        const ratio = options.aspectRatio;
+        const nextAspect = ratio === "16:9" ? "landscape" : ratio === "1:1" ? "square" : "portrait";
+        const selectedStyle = (Object.keys(dictionary.style.options) as VisualStyle[]).find((style) =>
+          previous.input?.prompt?.toLowerCase().includes(dictionary.style.options[style].toLowerCase()),
+        ) ?? "cinematic";
+        const ratioText = dictionary.aspectRatio.options[nextAspect];
+        const direction = `Create a ${dictionary.style.options[selectedStyle].toLowerCase()} music video in ${ratioText} format.`;
+        const previousPrompt = previous.input?.prompt ?? "";
+        setFile(null);
+        setReuseAudioToken(inputPayload.uploadToken);
+        setVisualStyle(selectedStyle);
+        setAspectRatio(nextAspect);
+        setPrompt(previousPrompt.startsWith(direction) ? previousPrompt.slice(direction.length).trim() : previousPrompt);
+        setJob(null);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("repromptJob");
+        window.history.replaceState(window.history.state, "", url);
+      } catch {
+        setError(dictionary.errors.generic);
+      }
+    })();
+  }, [dictionary, user?.authenticated]);
+
+  useEffect(() => {
     if (!job || terminalStatuses.has(job.status)) return;
     const timer = window.setInterval(() => {
       void fetchMusicVideoJob(job.id).then((updated) => {
@@ -74,6 +117,7 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
   function selectFile(nextFile: File | undefined) {
     setError(null);
     setJob(null);
+    setReuseAudioToken(null);
     if (!nextFile) {
       setFile(null);
       return;
@@ -92,7 +136,7 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
   }
 
   async function createVideo() {
-    if (!file || busy || !available) return;
+    if ((!file && !reuseAudioToken) || busy || !available) return;
     if (user?.authenticated && estimatedCredits !== null && user.credits < estimatedCredits) {
       setError(dictionary.errors.credits);
       return;
@@ -100,13 +144,14 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
     setBusy(true);
     setError(null);
     try {
-      const audioToken = await uploadMusicAudio(file);
+      const audioToken = reuseAudioToken ?? await uploadMusicAudio(file!);
       const styleText = dictionary.style.options[visualStyle];
       const ratioText = dictionary.aspectRatio.options[aspectRatio];
       const visualDirection = "Create a " + styleText.toLowerCase() + " music video in " + ratioText + " format.";
       const fullPrompt = [visualDirection, prompt.trim()].filter(Boolean).join(" ");
       const created = await submitMusicVideo(audioToken, fullPrompt, aspectRatioValues[aspectRatio]);
       setJob(created);
+      setReuseAudioToken(null);
     } catch (caught) {
       const reason = caught instanceof Error ? caught.message : "generic";
       if (reason === "auth") setError(dictionary.errors.auth);
@@ -162,12 +207,13 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
             <span className="mb-3 rounded-full bg-studio-dark p-3 text-neutral-300 group-hover:text-indigo-300">
               <Upload className="size-6" aria-hidden="true" />
             </span>
-            <span className="font-semibold text-neutral-100">{file?.name ?? dictionary.upload.label}</span>
+            <span className="font-semibold text-neutral-100">{file?.name ?? (reuseAudioToken ? dictionary.upload.reused : dictionary.upload.label)}</span>
             <span className="mt-1 text-xs text-neutral-400">
-              {file ? dictionary.upload.size.replace("{size}", formatFileSize(file.size)) : dictionary.upload.hint}
+              {file ? dictionary.upload.size.replace("{size}", formatFileSize(file.size))
+                : reuseAudioToken ? dictionary.upload.reused : dictionary.upload.hint}
             </span>
           </label>
-          {file ? (
+          {file || reuseAudioToken ? (
             <button className="text-sm text-neutral-400 underline decoration-white/20 underline-offset-4 hover:text-white" type="button" onClick={() => selectFile(undefined)}>
               {dictionary.upload.remove}
             </button>
@@ -225,7 +271,7 @@ export function MusicVideoWorkspace({ locale, dictionary }: MusicVideoWorkspaceP
       </div>
 
       <div className="shrink-0 border-t border-neutral-800/50 bg-panel px-4 py-4">
-        <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-platform-cta px-5 text-sm font-semibold text-platform-cta-foreground transition hover:bg-platform-cta-hover disabled:cursor-not-allowed disabled:opacity-45" disabled={!file || busy || running || !available || estimatedCredits === null} onClick={() => void createVideo()}>
+        <button className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-platform-cta px-5 text-sm font-semibold text-platform-cta-foreground transition hover:bg-platform-cta-hover disabled:cursor-not-allowed disabled:opacity-45" disabled={(!file && !reuseAudioToken) || busy || running || !available || estimatedCredits === null} onClick={() => void createVideo()}>
           {busy ? <LoaderCircle className="size-4 animate-spin" aria-hidden="true" /> : <Sparkles className="size-4" aria-hidden="true" />}
           {busy ? dictionary.cta.uploading : dictionary.cta.generate}
           {estimatedCredits ? <span className="font-medium opacity-70">{dictionary.cta.credits.replace("{credits}", String(estimatedCredits))}</span> : null}

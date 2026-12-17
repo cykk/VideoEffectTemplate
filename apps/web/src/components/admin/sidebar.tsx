@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@markless/shared/src/lib/utils";
-import { LayoutDashboard, Users, Receipt, Repeat, Activity, ImageOff, Sparkles, BarChart3 } from "lucide-react";
+import { LayoutDashboard, Users, Receipt, Repeat, Activity, ImageOff, Sparkles, BarChart3, Film } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
 
 export function AdminSidebar() {
@@ -16,6 +16,7 @@ export function AdminSidebar() {
     { title: 'AI jobs', href: '/admin/ai-jobs', icon: Sparkles },
     { title: 'Attribution', href: '/admin/attribution', icon: BarChart3 },
     { title: 'Waffo payments', href: '/admin/payments/waffo', icon: Receipt },
+    { title: 'Showcase videos', href: '/admin/showcase-videos', icon: Film },
     {
       title: dict.nav.overview.label,
       href: "/admin",

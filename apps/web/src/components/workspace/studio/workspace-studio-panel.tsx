@@ -1,15 +1,22 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Download, LoaderCircle, Play, Sparkles } from "lucide-react";
+import { LoaderCircle, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { apiFetch } from "@markless/shared/src/lib/http/client";
-import type { Locale, WorkspaceCreationsDictionary, WorkspaceStudioDictionary } from "@markless/shared/src/i18n/types";
+import type { ImageToVideoTaskCardDictionary, Locale, WorkspaceCreationsDictionary, WorkspaceStudioDictionary } from "@markless/shared/src/i18n/types";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
-import { fetchPlaybackUrl, videoDownloadUrl } from "@/lib/ai-jobs-client";
+import { useStreamIdentity } from "@/hooks/use-stream-identity";
+import { useUserStream } from "@/hooks/use-user-stream";
 import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
 import { isTerminalJobStatus } from "@/components/workspace/workspace-job-types";
+import { cn } from "@markless/shared/src/lib/utils";
 import { STUDIO_JOB_CREATED_EVENT } from "./studio-events";
+import { StudioDemoVideo } from "./studio-demo-video";
+import { WorkspaceVideoTaskCard } from "@/components/workspace/workspace-video-task-card";
+import { WorkspaceVideoModal } from "@/components/workspace/workspace-video-modal";
+import { WorkspaceImageLightbox } from "@/components/workspace/workspace-image-lightbox";
 
 type StudioTab = "templates" | "tasks";
 type StatusFilter = "all" | "processing" | "completed" | "failed";
@@ -19,7 +26,11 @@ interface WorkspaceStudioPanelProps {
   locale: Locale;
   dictionary: WorkspaceStudioDictionary;
   creationsDictionary: WorkspaceCreationsDictionary;
+  cardDictionary: ImageToVideoTaskCardDictionary;
   templateVideos: Array<{ video: string; poster: string; label: string }>;
+  className?: string;
+  /** 页面 H1：仅在 Examples 内容区顶部渲染（演示视频上方） */
+  heading?: string;
 }
 
 async function fetchJobsPage(cursor?: string | null): Promise<JobsPage> {
@@ -32,6 +43,13 @@ async function fetchJobsPage(cursor?: string | null): Promise<JobsPage> {
     jobs: Array.isArray(payload?.jobs) ? payload.jobs as WorkspaceJobRow[] : [],
     nextCursor: typeof payload?.nextCursor === "string" ? payload.nextCursor : null,
   };
+}
+
+async function fetchJobDetail(jobId: string): Promise<WorkspaceJobRow | null> {
+  const response = await apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+  if (!response.ok) return null;
+  const payload = await response.json();
+  return payload?.ok && payload.job ? payload.job as WorkspaceJobRow : null;
 }
 
 function mergeJobs(current: WorkspaceJobRow[], incoming: WorkspaceJobRow[]) {
@@ -67,19 +85,23 @@ function studioStatusLabel(status: string, dictionary: WorkspaceStudioDictionary
   return dictionary.statuses.processing;
 }
 
-export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, templateVideos }: WorkspaceStudioPanelProps) {
+export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, cardDictionary, templateVideos, className, heading }: WorkspaceStudioPanelProps) {
   const { data: bootstrap, isFetched } = useUserBootstrap();
+  const router = useRouter();
+  const streamIdentity = useStreamIdentity(!!bootstrap?.authenticated);
   const [tab, setTab] = useState<StudioTab>("templates");
   const [jobs, setJobs] = useState<WorkspaceJobRow[]>([]);
   const [nextCursor, setNextCursor] = useState<string | null>(null);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [featureFilter, setFeatureFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
-  const [playbackUrl, setPlaybackUrl] = useState<string | null>(null);
+  const [videoModalJob, setVideoModalJob] = useState<WorkspaceJobRow | null>(null);
+  const [sourceVideoUrl, setSourceVideoUrl] = useState<string | null>(null);
+  const [imagePreview, setImagePreview] = useState<{ url: string; alt: string; title: string } | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
   const [newestJobId, setNewestJobId] = useState<string | null>(null);
+  const [isStreamConnected, setIsStreamConnected] = useState(false);
 
   const loadFirstPage = useCallback(async (preserveExisting = false) => {
     if (!bootstrap?.authenticated) {
@@ -93,7 +115,6 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
       const page = await fetchJobsPage();
       setJobs((current) => preserveExisting ? mergeJobs(current, page.jobs) : page.jobs);
       setNextCursor(page.nextCursor);
-      setSelectedJobId((current) => current ?? page.jobs[0]?.id ?? null);
     } catch {
       setError(true);
     } finally {
@@ -101,15 +122,39 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
     }
   }, [bootstrap?.authenticated]);
 
+  const refreshChangedJob = useCallback(async (jobId: string) => {
+    const updatedJob = await fetchJobDetail(jobId);
+    if (updatedJob) setJobs((current) => mergeJobs(current, [updatedJob]));
+  }, []);
+
+  const handleStreamUpdate = useCallback((event: { eventType: string; payload?: Record<string, unknown> | null }) => {
+    if (event.eventType !== "ai-job.updated") return;
+    const jobId = event.payload?.jobId;
+    if (typeof jobId === "string" && jobId.length > 0) void refreshChangedJob(jobId);
+  }, [refreshChangedJob]);
+
+  const handleConnectionStateChange = useCallback((connected: boolean) => {
+    setIsStreamConnected(connected);
+    if (connected) void loadFirstPage(true);
+  }, [loadFirstPage]);
+
+  useUserStream({
+    enabled: !!bootstrap?.authenticated && streamIdentity.ready && streamIdentity.authenticated,
+    streamIdentity: streamIdentity.identity,
+    onUpdate: handleStreamUpdate,
+    onConnectionStateChange: handleConnectionStateChange,
+  });
+
   useEffect(() => {
     if (isFetched) void loadFirstPage();
   }, [isFetched, loadFirstPage]);
 
   useEffect(() => {
     if (!jobs.some((job) => !isTerminalJobStatus(job.status))) return;
-    const timer = window.setInterval(() => void loadFirstPage(true), 5000);
+    if (isStreamConnected) return;
+    const timer = window.setInterval(() => void loadFirstPage(true), 30000);
     return () => window.clearInterval(timer);
-  }, [jobs, loadFirstPage]);
+  }, [isStreamConnected, jobs, loadFirstPage]);
 
   useEffect(() => {
     const onJobCreated = (event: Event) => {
@@ -117,7 +162,6 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
       setTab("tasks");
       if (jobId) {
         setNewestJobId(jobId);
-        setSelectedJobId(jobId);
       }
       void loadFirstPage(true);
     };
@@ -144,23 +188,6 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
     return matchesFeature && matchesStatus;
   }), [featureFilter, jobs, statusFilter]);
 
-  const selectedJob = filteredJobs.find((job) => job.id === selectedJobId) ?? filteredJobs[0] ?? null;
-  const selectedPreviewJobId = selectedJob?.id;
-  const selectedPreviewStatus = selectedJob?.status;
-  const selectedPreviewKind = selectedJob?.output?.kind;
-  useEffect(() => {
-    if (!selectedPreviewJobId || selectedPreviewStatus !== "succeeded" || selectedPreviewKind !== "asset") {
-      setPlaybackUrl(null);
-      return;
-    }
-    let active = true;
-    setPlaybackUrl(null);
-    void fetchPlaybackUrl(selectedPreviewJobId).then((url) => {
-      if (active) setPlaybackUrl(url);
-    });
-    return () => { active = false; };
-  }, [selectedPreviewJobId, selectedPreviewStatus, selectedPreviewKind]);
-
   async function loadMore() {
     if (!nextCursor || loadingMore) return;
     setLoadingMore(true);
@@ -177,8 +204,13 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
 
   const creationsHref = buildWorkspacePath("/creations", locale);
 
+  function repromptJob(job: WorkspaceJobRow) {
+    const page = job.featureKey === "music-video" ? "/music-video" : `/${job.featureKey}`;
+    router.push(`${buildWorkspacePath(page, locale)}?repromptJob=${encodeURIComponent(job.id)}`);
+  }
+
   return (
-    <aside className="flex h-full min-h-[420px] flex-col overflow-hidden rounded-xl bg-panel pb-4 pl-4 pr-0 pt-4 shadow-md lg:min-h-0">
+    <aside className={cn("flex h-full min-h-[420px] flex-col overflow-hidden rounded-xl bg-panel pb-4 pl-4 pr-0 pt-4 shadow-md lg:min-h-0", className)}>
       <div className="mb-4 shrink-0 pr-4">
         <div className="flex items-center gap-1 border-b border-neutral-800/50 pb-4" role="tablist" aria-label={dictionary.tasks.title}>
           <button type="button" role="tab" aria-selected={tab === "templates"} onClick={() => setTab("templates")}
@@ -194,16 +226,21 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
 
       {tab === "templates" ? (
         <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pr-8">
+          {heading ? (
+            <h1 className="text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl">{heading}</h1>
+          ) : null}
           {templateVideos.length === 0 ? (
-            <div className="flex h-full min-h-64 flex-col items-center justify-center text-center">
+            <div className="flex min-h-64 flex-col items-center justify-center text-center">
               <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-indigo-300/15 bg-indigo-300/5 text-indigo-200">
                 <Sparkles className="size-6" aria-hidden="true" />
               </div>
               <p className="max-w-sm text-sm text-neutral-400">{dictionary.templates.empty}</p>
             </div>
-          ) : templateVideos.map((template) => (
+          ) : templateVideos.map((template, index) => index === 0 ? (
+            <StudioDemoVideo key={template.video} video={template.video} poster={template.poster} label={template.label} />
+          ) : (
             <div key={template.video} className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
-              <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline aria-label={template.label} />
+              <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline preload="none" aria-label={template.label} />
             </div>
           ))}
         </div>
@@ -231,35 +268,7 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
             </div>
           </div>
 
-          <div className="mb-3 shrink-0 overflow-hidden rounded-xl border border-white/5 bg-black/40">
-            <div className="relative aspect-video bg-neutral-900">
-              {selectedJob?.status === "succeeded" && playbackUrl ? (
-                <video className="size-full object-contain" src={playbackUrl} controls playsInline aria-label={dictionary.templates.videoAlt} />
-              ) : selectedJob ? (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center">
-                  {!isTerminalJobStatus(selectedJob.status) ? <LoaderCircle className="size-7 animate-spin text-indigo-300" aria-hidden="true" /> : <Play className="size-7 text-neutral-500" aria-hidden="true" />}
-                  <span className="text-sm text-neutral-300">{studioStatusLabel(selectedJob.status, dictionary)}</span>
-                </div>
-              ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-sm text-neutral-500">{dictionary.tasks.empty}</div>
-              )}
-            </div>
-            {selectedJob ? (
-              <div className="flex items-center justify-between gap-3 border-t border-white/5 px-3 py-2.5">
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-neutral-200">{studioFeatureLabel(selectedJob.featureKey, dictionary)}</p>
-                  <p className="mt-0.5 text-xs text-neutral-500">{studioStatusLabel(selectedJob.status, dictionary)}</p>
-                </div>
-                {selectedJob.status === "succeeded" && selectedJob.output?.kind === "asset" ? (
-                  <a href={videoDownloadUrl(selectedJob.id)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-neutral-700 bg-studio-dark px-2.5 py-1.5 text-xs font-semibold text-neutral-300 transition-colors hover:border-indigo-400/50 hover:text-white">
-                    <Download className="size-3.5" aria-hidden="true" />{dictionary.tasks.download}
-                  </a>
-                ) : null}
-              </div>
-            ) : null}
-          </div>
-
-          <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-2 overflow-y-auto pb-2">
+          <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-4 overflow-y-auto pb-2">
             {loading ? (
               <p className="flex items-center justify-center gap-2 py-8 text-sm text-neutral-400"><LoaderCircle className="size-4 animate-spin" aria-hidden="true" />{dictionary.tasks.loading}</p>
             ) : error && jobs.length === 0 ? (
@@ -268,23 +277,41 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
               <p className="py-8 text-center text-sm text-neutral-400">{dictionary.tasks.empty}</p>
             ) : (
               filteredJobs.map((job) => {
-                const active = selectedJob?.id === job.id;
                 const highlighted = newestJobId === job.id;
-                const rowClass = active ? "border-indigo-400/60 bg-indigo-950/20" : "border-neutral-700/70 bg-elevated hover:border-neutral-500";
-                const highlightClass = highlighted ? " ring-1 ring-indigo-400/30" : "";
-                const badgeClass = job.status === "succeeded" ? "bg-emerald-500/10 text-emerald-400" : isFailed(job.status) ? "bg-red-500/10 text-red-400" : "bg-indigo-500/10 text-indigo-300";
+                const mediaType = job.mediaType ?? (job.output?.contentType?.startsWith("image/") ? "image" : "video");
+                const sourceUrl = job.input?.imageKeys?.length || job.input?.videoKey
+                  ? `/api/ai/jobs/${encodeURIComponent(job.id)}/input`
+                  : null;
+                const modelLabel = job.modelLabel ?? (job.input?.variantSlug
+                  ? job.input.variantSlug.split("/").at(-1)?.replace(/[-_]+/g, " ") ?? null
+                  : null);
                 return (
-                  <button key={job.id} type="button" onClick={() => setSelectedJobId(job.id)}
-                    className={"flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors " + rowClass + highlightClass}>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-neutral-100">{studioFeatureLabel(job.featureKey, dictionary)}</p>
-                      <time className="mt-0.5 block text-xs text-neutral-500" dateTime={job.createdAt}>{new Date(job.createdAt).toLocaleString(locale)}</time>
-                    </div>
-                    <span className={"inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium " + badgeClass}>
-                      {!isTerminalJobStatus(job.status) ? <LoaderCircle className="size-3 animate-spin" aria-hidden="true" /> : null}
-                      {studioStatusLabel(job.status, dictionary)}
-                    </span>
-                  </button>
+                  <div key={job.id} className={cn(highlighted && "rounded-xl ring-1 ring-indigo-400/35")}>
+                    <WorkspaceVideoTaskCard
+                      job={job}
+                      copy={cardDictionary}
+                      mediaCopy={dictionary.tasks.media}
+                      mediaType={mediaType}
+                      toolLabel={studioFeatureLabel(job.featureKey, dictionary)}
+                      statusLabel={studioStatusLabel(job.status, dictionary)}
+                      modelLabel={modelLabel}
+                      inputImageUrl={sourceUrl && job.input?.imageKeys?.length ? sourceUrl : null}
+                      inputVideoUrl={sourceUrl && job.input?.videoKey ? sourceUrl : null}
+                      canReprompt={job.featureKey === "video-extend" || job.featureKey === "music-video"}
+                      onReprompt={repromptJob}
+                      onOpen={(openedJob, outputUrl) => {
+                        if (mediaType === "image") {
+                          setImagePreview({ url: outputUrl, alt: dictionary.tasks.media.imagePreviewAlt,
+                            title: dictionary.tasks.media.imagePreviewTitle });
+                        } else {
+                          setVideoModalJob(openedJob);
+                        }
+                      }}
+                      onOpenSource={(url) => setImagePreview({ url, alt: cardDictionary.sourceAlt,
+                        title: dictionary.tasks.media.imagePreviewTitle })}
+                      onOpenSourceVideo={setSourceVideoUrl}
+                    />
+                  </div>
                 );
               })
             )}
@@ -297,6 +324,15 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
           </div>
         </div>
       )}
+      <WorkspaceVideoModal job={videoModalJob} open={!!videoModalJob} onOpenChange={(open) => !open && setVideoModalJob(null)}
+        copy={cardDictionary} modelLabel={videoModalJob?.modelLabel
+          ?? videoModalJob?.input?.variantSlug?.split("/").at(-1)?.replace(/[-_]+/g, " ") ?? null} />
+      <WorkspaceVideoModal job={null} open={!!sourceVideoUrl} onOpenChange={(open) => !open && setSourceVideoUrl(null)}
+        copy={cardDictionary} modelLabel={null} directVideoUrl={sourceVideoUrl}
+        title={dictionary.tasks.media.sourceVideoTitle} />
+      <WorkspaceImageLightbox isOpen={!!imagePreview} onClose={() => setImagePreview(null)}
+        imageUrl={imagePreview?.url ?? ""} alt={imagePreview?.alt ?? ""}
+        title={imagePreview?.title ?? dictionary.tasks.media.imagePreviewTitle} closeLabel={cardDictionary.modalClose} />
     </aside>
   );
 }

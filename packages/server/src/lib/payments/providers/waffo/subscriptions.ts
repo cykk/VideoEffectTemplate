@@ -71,7 +71,8 @@ export async function createWaffoPlanChange(subscription: UserSubscription, newP
     || (current.interval === 'month' && product.interval === 'year' && product.creditsPerPeriod / 12 >= current.creditsPerPeriod)
   const productId = getWaffoProduct(product.id, 'subscription')
   const id = nanoid()
-  const successUrl = new URL('/dashboard', getPaymentSuccessBaseUrl())
+  // Plan changes are started from the subscription settings page, so return there.
+  const successUrl = new URL('/settings/subscription', getPaymentSuccessBaseUrl())
   if (successUrl.protocol !== 'https:') throw new Error('app.payments.checkout.error.unavailable')
   successUrl.searchParams.set('order_id', id)
   successUrl.searchParams.set('type', 'subscription')

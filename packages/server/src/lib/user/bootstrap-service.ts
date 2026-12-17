@@ -4,7 +4,7 @@ import { auth } from "@markless/server/src/lib/auth/server";
 import { db } from "@markless/server/src/lib/db";
 import { isRetryableDatabaseConnectionError } from "@markless/server/src/lib/db/client";
 import { users } from "@markless/server/src/lib/db/schema/users";
-import { userCredits } from "@markless/server/src/lib/db/schema/credits";
+import { getUserCreditBalance } from "@markless/server/src/lib/credits/balance";
 import { userSubscriptions } from "@markless/server/src/lib/db/schema/subscriptions";
 import { SUBSCRIPTION_STATUS } from "@markless/shared/src/constants/subscription";
 import type { UserEntitlements } from "@markless/shared/src/types/user-entitlements";
@@ -50,8 +50,7 @@ export async function getUserBootstrap(req: NextRequest): Promise<UserBootstrapD
 
   const userId = session.user.id;
   const [creditResult, subscriptionResult, userResult] = await Promise.allSettled([
-    db.query.userCredits.findFirst({ where: eq(userCredits.userId, userId),
-      columns: { totalBalance: true, subscriptionCredits: true, purchasedCredits: true, bonusCredits: true } }),
+    getUserCreditBalance(userId),
     db.query.userSubscriptions.findFirst({ where: and(eq(userSubscriptions.userId, userId),
       eq(userSubscriptions.status, SUBSCRIPTION_STATUS.ACTIVE)),
       orderBy: [desc(userSubscriptions.currentPeriodEnd)],

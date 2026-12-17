@@ -21,25 +21,35 @@ export function PlanTypeToggle({
   
   return (
     <div className={cn("flex justify-center", className)}>
-      <div className="inline-flex items-center gap-2 p-1 bg-background/50 backdrop-blur-sm rounded-xl border border-neutral-800">
+      <div
+        className="inline-flex items-center gap-1 rounded-xl border border-border bg-muted/40 p-1"
+        role="tablist"
+        aria-label={dict?.subscriptionPlans}
+      >
         <button
-          onClick={() => onPlanTypeChange('subscription')}
+          type="button"
+          role="tab"
+          aria-selected={planType === "subscription"}
+          onClick={() => onPlanTypeChange("subscription")}
           className={cn(
-            "px-6 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-            planType === 'subscription'
-              ? "bg-gradient-to-r from-primary to-primary text-white shadow-lg shadow-primary/30"
-              : "text-neutral-400 hover:text-neutral-200"
+            "rounded-lg px-5 py-2 text-sm font-medium transition-all duration-200 sm:px-6 sm:py-2.5",
+            planType === "subscription"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {dict?.subscriptionPlans ?? ""}
         </button>
         <button
-          onClick={() => onPlanTypeChange('credits')}
+          type="button"
+          role="tab"
+          aria-selected={planType === "credits"}
+          onClick={() => onPlanTypeChange("credits")}
           className={cn(
-            "px-6 py-2.5 rounded-lg text-sm font-medium transition-all duration-200",
-            planType === 'credits'
-              ? "bg-gradient-to-r from-primary to-primary text-white shadow-lg shadow-primary/30"
-              : "text-neutral-400 hover:text-neutral-200"
+            "rounded-lg px-5 py-2 text-sm font-medium transition-all duration-200 sm:px-6 sm:py-2.5",
+            planType === "credits"
+              ? "bg-primary text-primary-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {dict?.creditPacks ?? ""}

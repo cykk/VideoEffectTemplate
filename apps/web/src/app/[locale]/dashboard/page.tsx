@@ -1,38 +1,20 @@
-import type { Metadata } from "next";
-import { getDictionary } from "@markless/shared/src/i18n";
-import type { Locale } from "@markless/shared/src/i18n/types";
-import { getWebBaseUrl } from "@markless/shared/src/lib/config/urls";
-import { buildMetadataTitle } from "@/lib/metadata";
-import { DashboardPage } from "@/components/dashboard/dashboard-page";
+import { redirect } from "next/navigation";
+import { defaultLocale, locales } from "@markless/shared/src/i18n";
 
-export async function generateMetadata({
+export default async function DashboardRedirect({
   params,
+  searchParams,
 }: {
   params: Promise<{ locale: string }>;
-}): Promise<Metadata> {
-  const resolvedParams = await params;
-  const locale = resolvedParams.locale as Locale;
-  const dictionary = getDictionary(locale);
-  const page = dictionary.app.ai.jobs.page;
-  const pageUrl = `${getWebBaseUrl()}/dashboard`;
-
-  return {
-    title: buildMetadataTitle(page.title, dictionary),
-    description: page.description,
-    alternates: {
-      canonical: pageUrl,
-    },
-    robots: {
-      index: false,
-      follow: false,
-      googleBot: {
-        index: false,
-        follow: false,
-      },
-    },
-  };
-}
-
-export default function DashboardRoute() {
-  return <DashboardPage />;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [{ locale: rawLocale }, query] = await Promise.all([params, searchParams]);
+  const locale = locales.find((item) => item === rawLocale) ?? defaultLocale;
+  const destination = locale === defaultLocale ? "/" : `/${locale}`;
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (Array.isArray(value)) value.forEach((item) => search.append(key, item));
+    else if (value) search.set(key, value);
+  }
+  redirect(search.size ? `${destination}?${search.toString()}` : destination);
 }

@@ -1,19 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "mp3totext-web-preview",
+  "name": "reeloop-web-preview",
   "workers_dev": true,
   "vars": {
-    "API_UPSTREAM_URL": "https://api.mp3totext.io",
-    "NEXT_PUBLIC_WEB_URL": "https://preview.mp3totext.io",
-    "NEXT_PUBLIC_APP_URL": "https://api.mp3totext.io"
+    "API_UPSTREAM_URL": "https://api.reeloop.app",
+    "NEXT_PUBLIC_WEB_URL": "https://reeloop.app",
+    "NEXT_PUBLIC_APP_URL": "https://api.reeloop.app"
   },
   "env": {
     "production": {
-      "name": "mp3totext-web",
+      "name": "reeloop-web",
       "vars": {
-        "API_UPSTREAM_URL": "https://api.mp3totext.io",
-        "NEXT_PUBLIC_WEB_URL": "https://mp3totext.io",
-        "NEXT_PUBLIC_APP_URL": "https://api.mp3totext.io"
+        "API_UPSTREAM_URL": "https://api.reeloop.app",
+        "NEXT_PUBLIC_WEB_URL": "https://reeloop.app",
+        "NEXT_PUBLIC_APP_URL": "https://api.reeloop.app"
       }
     }
   },

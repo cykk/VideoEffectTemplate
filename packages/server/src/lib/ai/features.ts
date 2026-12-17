@@ -35,6 +35,8 @@ export type AiFeatureVariant = {
   extension?: VideoExtensionModelConfig
   videoField?: string
   videoInputFormat?: AiVideoInputFormat
+  /** 站内选项（如 aspectRatio）不转发给模型：模型 schema 不支持或会忽略该字段时使用 */
+  ignoredOptions?: string[]
 }
 
 export type AiFeature = {
@@ -63,6 +65,7 @@ export type ResolvedAiFeatureRun = {
   modelName?: string
   videoField?: string
   videoInputFormat?: AiVideoInputFormat
+  ignoredOptions?: string[]
 }
 
 const FIELD_NAME = /^[A-Za-z][A-Za-z0-9_]{0,39}$/
@@ -205,6 +208,9 @@ function parseVariants(
       extension,
       videoField: typeof variant.videoField === 'string' && FIELD_NAME.test(variant.videoField) ? variant.videoField : undefined,
       videoInputFormat: variant.videoInputFormat === 'url_array' ? 'url_array' : variant.videoInputFormat === 'url' ? 'url' : undefined,
+      ignoredOptions: Array.isArray(variant.ignoredOptions)
+        ? variant.ignoredOptions.filter((name): name is string => typeof name === 'string' && FIELD_NAME.test(name))
+        : undefined,
     }
   }
   return Object.keys(variants).length ? variants : undefined
@@ -222,6 +228,7 @@ export function resolveAiFeatureRun(feature: AiFeature, variantSlug?: string): R
       modelName: variant.name,
       videoField: variant.videoField ?? feature.videoField,
       videoInputFormat: variant.videoInputFormat ?? feature.videoInputFormat,
+      ignoredOptions: variant.ignoredOptions,
     }
   }
   return { version: feature.version, credits: feature.credits, params: { ...feature.params }, videoField: feature.videoField, videoInputFormat: feature.videoInputFormat }
@@ -288,7 +295,7 @@ export function listVideoExtensionModels(featureKey = 'video-extend') {
   const feature = getAiFeature(featureKey)
   if (!feature || feature.kind !== 'video_single') return []
   return Object.entries(feature.variants ?? {}).flatMap(([slug, variant]) => {
-    if (!variant.extension) return []
+    if (!variant.extension || variant.extension.outputMode !== 'continuation') return []
     return [{
       slug,
       name: variant.name,

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ChevronDown, Crown, Info, LoaderCircle, Play, Trash2, Upload } from "lucide-react";
 import type { Locale, VideoExtendHomeDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
+import { apiFetch } from "@markless/shared/src/lib/http/client";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
@@ -15,16 +16,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { AuthModal } from "@/components/tools/auth-modal";
 import { AppUpgradeDialog } from "@/components/pricing/app-upgrade-dialog";
 import { workspaceControlStyles } from "@/components/workspace/workspace-control-styles";
+import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { resolveDisplayedCredits } from "@/lib/ai-pricing";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { useLocale } from "@/hooks/use-locale";
 import {
-  fetchVideoExtensionJob,
   fetchVideoExtensionModels,
+  preflightVideoExtension,
   submitVideoExtension,
   uploadVideoForExtension,
-  type VideoExtensionJob,
   type VideoExtensionModel,
 } from "./video-extend-api";
 import { VideoExtensionConfigSkeleton } from "./video-extension-config-skeleton";
@@ -42,7 +43,6 @@ interface VideoExtensionWorkspaceProps {
   dictionary: VideoExtendHomeDictionary;
 }
 
-const terminalStatuses = new Set(["succeeded", "failed", "canceled"]);
 const allowedVideoTypes = new Set(["video/mp4", "video/webm", "video/quicktime"]);
 const defaultGenerateAudio = true;
 const defaultWatermark = false;
@@ -58,6 +58,8 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const [models, setModels] = useState<VideoExtensionModel[]>([]);
   const [modelSlug, setModelSlug] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [retryUploadToken, setRetryUploadToken] = useState<string | null>(null);
+  const [retrySourceBytes, setRetrySourceBytes] = useState<number | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [videoDuration, setVideoDuration] = useState<number | null>(null);
   const [extensionSeconds, setExtensionSeconds] = useState<number | null>(null);
@@ -66,7 +68,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const [prompt, setPrompt] = useState("");
   const [publicVisibility, setPublicVisibility] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
-  const [job, setJob] = useState<VideoExtensionJob | null>(null);
   const [busy, setBusy] = useState(false);
   const [pageError, setPageError] = useState<string | null>(null);
   const [modelsReady, setModelsReady] = useState(false);
@@ -74,9 +75,9 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"signin" | "signup">("signin");
   const [creditsGateOpen, setCreditsGateOpen] = useState(false);
-  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const selectionSequence = useRef(0);
   const resumeAttempted = useRef(false);
+  const repromptAttempted = useRef(false);
   const requestKeyRef = useRef<{ key: string; fingerprint: string } | null>(null);
 
   useEffect(() => {
@@ -107,6 +108,52 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     return () => { active = false; };
   }, []);
 
+  useEffect(() => {
+    if (!modelsReady || userLoading || !user?.authenticated || repromptAttempted.current) return;
+    const jobId = new URLSearchParams(window.location.search).get("repromptJob");
+    if (!jobId) return;
+    repromptAttempted.current = true;
+    void (async () => {
+      try {
+        const jobResponse = await apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
+        const jobPayload = await jobResponse.json();
+        const previous = jobPayload?.job as WorkspaceJobRow | undefined;
+        if (!jobResponse.ok || previous?.featureKey !== "video-extend") {
+          throw new Error("reprompt-unavailable");
+        }
+        const input = previous.input;
+        const sourceMetadata = input?.sourceMetadata as { durationSeconds?: number } | undefined;
+        const model = models.find((item) => item.slug === input?.variantSlug) ?? models[0];
+        if (!model || typeof sourceMetadata?.durationSeconds !== "number") throw new Error("reprompt-unavailable");
+        const inputResponse = await apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}/input?format=video-token&modelSlug=${encodeURIComponent(model.slug)}`, { cache: "no-store" });
+        const inputPayload = await inputResponse.json();
+        if (!inputResponse.ok || typeof inputPayload?.uploadToken !== "string"
+          || typeof inputPayload?.sourceBytes !== "number") throw new Error("reprompt-unavailable");
+        const options = input.options ?? {};
+        const duration = model.options.find((item) => item.seconds === options.extensionSeconds) ?? model.options[0];
+        if (!duration) throw new Error("reprompt-unavailable");
+        setFile(null);
+        setRetryUploadToken(inputPayload.uploadToken);
+        setRetrySourceBytes(inputPayload.sourceBytes);
+        setPreviewUrl(`/api/ai/jobs/${encodeURIComponent(jobId)}/input`);
+        setVideoDuration(sourceMetadata.durationSeconds);
+        setModelSlug(model.slug);
+        setExtensionSeconds(duration.seconds);
+        setResolution(typeof options.resolution === "string" && duration.resolutions.includes(options.resolution)
+          ? options.resolution : duration.resolutions[0] ?? "");
+        setAspectRatio(typeof options.aspectRatio === "string" && duration.aspectRatios.includes(options.aspectRatio)
+          ? options.aspectRatio : duration.aspectRatios[0] ?? "");
+        setPrompt(input.prompt ?? "");
+        setPublicVisibility(options.publicVisibility === true);
+        const url = new URL(window.location.href);
+        url.searchParams.delete("repromptJob");
+        window.history.replaceState(window.history.state, "", url);
+      } catch {
+        setPageError(dictionary.errors.draftUnavailable);
+      }
+    })();
+  }, [dictionary.errors.draftUnavailable, models, modelsReady, user?.authenticated, userLoading]);
+
   useEffect(() => () => {
     selectionSequence.current += 1;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
@@ -133,9 +180,11 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
   const selectedCompatibleOption = Boolean(selectedDuration
     && selectedDuration.resolutions.includes(resolution)
     && selectedDuration.aspectRatios.includes(aspectRatio));
-  const sourceCompatible = Boolean(file && selectedModel && videoDuration !== null
-    && file.size <= selectedModel.sourceMaxBytes
-    && videoDuration <= selectedModel.sourceMaxDurationSeconds);
+  const sourceCompatible = Boolean(selectedModel && videoDuration !== null && (
+    (file && file.size <= selectedModel.sourceMaxBytes && videoDuration <= selectedModel.sourceMaxDurationSeconds)
+    || (retryUploadToken && retrySourceBytes !== null && retrySourceBytes <= selectedModel.sourceMaxBytes
+      && videoDuration <= selectedModel.sourceMaxDurationSeconds)
+  ));
   const estimatedCredits = selectedModel && selectedDuration
     ? resolveDisplayedCredits(selectedDuration.credits, selectedModel.pricingRules, {
         extensionSeconds: selectedDuration.seconds,
@@ -155,21 +204,12 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     if (!nextOption.aspectRatios.includes(aspectRatio)) setAspectRatio(nextOption.aspectRatios[0] ?? "");
   }, [selectedModel, extensionSeconds, resolution, aspectRatio]);
 
-  useEffect(() => {
-    if (!job || terminalStatuses.has(job.status)) return;
-    const timer = window.setInterval(() => {
-      void fetchVideoExtensionJob(job.id).then((updated) => {
-        if (updated) setJob(updated);
-      });
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [job]);
-
   async function selectVideo(nextFile: File | undefined) {
     const sequence = ++selectionSequence.current;
     requestKeyRef.current = null;
+    setRetryUploadToken(null);
+    setRetrySourceBytes(null);
     setPageError(null);
-    setJob(null);
     if (!nextFile) {
       void deleteVideoExtensionDraft().catch(() => undefined);
       setFile(null);
@@ -235,25 +275,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       setPageError(dictionary.errors.generic);
       return;
     }
-    const credits = resolveDisplayedCredits(option.credits, input.model.pricingRules, {
-      extensionSeconds: option.seconds,
-      resolution: input.resolution,
-      aspectRatio: input.aspectRatio,
-      ...(input.model.optionValues?.generateAudio?.includes(false) && input.model.optionValues.generateAudio.includes(true)
-        ? { generateAudio: defaultGenerateAudio }
-        : {}),
-      ...(input.model.optionValues?.watermark?.includes(false) && input.model.optionValues.watermark.includes(true)
-        ? { watermark: defaultWatermark }
-        : {}),
-    });
-    if (process.env.NEXT_PUBLIC_AI_CREDITS_DISABLED !== 'true' && user?.credits !== undefined && user.credits < credits) {
-      requestKeyRef.current = null;
-      void deleteVideoExtensionDraft().catch(() => undefined);
-      setCreditsGateOpen(true);
-      return;
-    }
     setBusy(true);
-    setUploadProgress(0);
     setPageError(null);
     const requestFingerprint = JSON.stringify({
       file: [input.file.name, input.file.size, input.file.lastModified],
@@ -268,11 +290,70 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       ?? (requestKeyRef.current?.fingerprint === requestFingerprint ? requestKeyRef.current.key : null)
       ?? crypto.randomUUID().replaceAll("-", "");
     requestKeyRef.current = { key: requestKey, fingerprint: requestFingerprint };
+
+    // 上传是最耗时的网络步骤，不等积分预检返回就立刻开始；预检不通过时再取消上传
+    const uploadController = new AbortController();
+    const uploadPromise = uploadVideoForExtension(input.file, input.model, { signal: uploadController.signal });
+    void uploadPromise.catch(() => undefined);
     try {
-      const uploadToken = await uploadVideoForExtension(input.file, input.model, {
-        onProgress: setUploadProgress,
+      const preflight = await preflightVideoExtension({
+        modelSlug: input.model.slug,
+        extensionSeconds: option.seconds,
+        resolution: input.resolution,
+        aspectRatio: input.aspectRatio,
+        ...(input.model.optionValues?.generateAudio?.includes(true) && input.model.optionValues.generateAudio.includes(false)
+          ? { generateAudio: defaultGenerateAudio }
+          : {}),
+        ...(input.model.optionValues?.watermark?.includes(true) && input.model.optionValues.watermark.includes(false)
+          ? { watermark: defaultWatermark }
+          : {}),
+        ...(user?.subscription?.status === "active" && input.publicVisibility ? { publicVisibility: true } : {}),
       });
-      const created = await submitVideoExtension({
+      if (!preflight.sufficient) {
+        uploadController.abort();
+        requestKeyRef.current = null;
+        void deleteVideoExtensionDraft().catch(() => undefined);
+        setCreditsGateOpen(true);
+        setBusy(false);
+        return;
+      }
+      if (preflight.activeLimitReached) {
+        uploadController.abort();
+        requestKeyRef.current = null;
+        setPageError(dictionary.errors.tooManyActive);
+        setBusy(false);
+        return;
+      }
+    } catch (error) {
+      uploadController.abort();
+      const code = error instanceof Error ? error.message : "generic";
+      if (code === "auth") {
+        await saveVideoExtensionDraft({
+          file: input.file,
+          modelSlug: input.model.slug,
+          extensionSeconds: input.extensionSeconds,
+          resolution: input.resolution,
+          aspectRatio: input.aspectRatio,
+          prompt: input.prompt,
+          publicVisibility: input.publicVisibility,
+          requestKey: input.requestKey ?? crypto.randomUUID().replaceAll("-", ""),
+        }).catch(() => undefined);
+        localStorage.setItem("oauth-callback-target", JSON.stringify({
+          url: window.location.href,
+          timestamp: Date.now(),
+        }));
+        setAuthMode("signin");
+        setAuthModalOpen(true);
+        setBusy(false);
+        return;
+      }
+      setPageError(code === "network" ? dictionary.errors.network : dictionary.errors.generic);
+      setBusy(false);
+      return;
+    }
+    try {
+      const uploadToken = await uploadPromise;
+      await submitVideoExtension({
         uploadToken,
         requestKey,
         modelSlug: input.model.slug,
@@ -288,7 +369,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
           : {}),
         ...(user?.subscription?.status === "active" && input.publicVisibility ? { publicVisibility: true } : {}),
       });
-      setJob(created);
       requestKeyRef.current = null;
       await deleteVideoExtensionDraft().catch(() => undefined);
     } catch (error) {
@@ -322,18 +402,20 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         unavailable: dictionary.errors.unavailable,
         network: dictionary.errors.network,
         rateLimited: dictionary.errors.network,
+        tooManyActive: dictionary.errors.tooManyActive,
         moderation_denied: dictionary.errors.moderationDenied ?? "Your prompt was flagged as violating content policy. Please revise and try again.",
       };
       setPageError(messages[code] ?? dictionary.errors.generic);
     } finally {
       setBusy(false);
-      setUploadProgress(null);
     }
-  }, [dictionary, user?.credits, user?.subscription?.status]);
+  }, [dictionary, user?.subscription?.status]);
 
   async function extendVideo() {
-    if (!file || !selectedModel || !selectedDuration || !selectedCompatibleOption || estimatedCredits === null || busy || userLoading) return;
+    if ((!file && !retryUploadToken) || !selectedModel || !selectedDuration || !selectedCompatibleOption
+      || estimatedCredits === null || busy || userLoading) return;
     if (!user?.authenticated) {
+      if (!file) return;
       try {
         const requestKey = crypto.randomUUID().replaceAll("-", "");
         await saveVideoExtensionDraft({
@@ -357,6 +439,49 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       }
       return;
     }
+    if (retryUploadToken) {
+      setBusy(true);
+      try {
+        const preflight = await preflightVideoExtension({
+          modelSlug: selectedModel.slug,
+          extensionSeconds: selectedDuration.seconds,
+          resolution,
+          aspectRatio,
+          ...(canToggleAudio ? { generateAudio: defaultGenerateAudio } : {}),
+          ...(canToggleWatermark ? { watermark: defaultWatermark } : {}),
+          ...(canUsePublicVisibility && publicVisibility ? { publicVisibility: true } : {}),
+        });
+        if (!preflight.sufficient) {
+          setCreditsGateOpen(true);
+          return;
+        }
+        if (preflight.activeLimitReached) {
+          setPageError(dictionary.errors.tooManyActive);
+          return;
+        }
+        await submitVideoExtension({
+          uploadToken: retryUploadToken,
+          modelSlug: selectedModel.slug,
+          extensionSeconds: selectedDuration.seconds,
+          resolution,
+          aspectRatio,
+          prompt: prompt.trim(),
+          ...(canToggleAudio ? { generateAudio: defaultGenerateAudio } : {}),
+          ...(canToggleWatermark ? { watermark: defaultWatermark } : {}),
+          ...(canUsePublicVisibility && publicVisibility ? { publicVisibility: true } : {}),
+        });
+        setRetryUploadToken(null);
+      } catch (error) {
+        const code = error instanceof Error ? error.message : "generic";
+        setPageError(code === "credits" ? dictionary.errors.credits
+          : code === "tooManyActive" ? dictionary.errors.tooManyActive
+          : code === "network" || code === "rateLimited" ? dictionary.errors.network
+          : dictionary.errors.generic);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     await runExtension({
       file,
       model: selectedModel,
@@ -370,6 +495,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
 
   useEffect(() => {
     if (!modelsReady || userLoading || !user?.authenticated || resumeAttempted.current) return;
+    if (new URLSearchParams(window.location.search).has("repromptJob")) return;
     resumeAttempted.current = true;
     void (async () => {
       let draft: VideoExtensionDraft | null;
@@ -415,17 +541,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     })();
   }, [dictionary, models, modelsReady, runExtension, user?.authenticated, user?.credits, user?.subscription?.status, userLoading]);
 
-  const isRunning = Boolean(job && !terminalStatuses.has(job.status));
-  const statusCopy = job?.status === "failed" || job?.status === "canceled"
-    ? dictionary.status.failed
-    : job?.status === "validating"
-      ? dictionary.status.validating
-      : job?.status === "assembling"
-        ? dictionary.status.assembling
-        : job?.status === "succeeded"
-          ? dictionary.status.ready
-          : dictionary.status.generating;
-
   return (
     <section className="relative isolate flex h-full min-h-[600px] flex-col overflow-hidden rounded-xl bg-panel shadow-md lg:min-h-0">
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden pb-4 pl-4 pr-0 pt-4">
@@ -449,7 +564,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
                   setExtensionSeconds(null);
                   setResolution("");
                   setAspectRatio("");
-                  setJob(null);
                 }}
                 disabled={models.length <= 1}
               >
@@ -709,13 +823,6 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
               </div>
             </>
           )}
-
-          {job ? (
-            <div className="flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-3 text-sm text-neutral-200" role="status" aria-live="polite">
-              {isRunning ? <LoaderCircle className="size-4 animate-spin text-indigo-300" aria-hidden="true" /> : null}
-              <span>{statusCopy}</span>
-            </div>
-          ) : null}
         </div>
 
         <div className="mt-4 shrink-0 space-y-3 border-t border-neutral-800/50 bg-panel pb-1 pr-4 pt-4">
@@ -737,19 +844,15 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
                 type="button"
                 className={cn(
                   "flex h-12 w-full items-center justify-center gap-2 rounded-2xl text-base font-semibold transition-all",
-                  !sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy || isRunning
+                  !sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy
                     ? "cursor-not-allowed bg-neutral-700 text-neutral-400 opacity-60 hover:bg-neutral-700"
                     : "cursor-pointer bg-platform-cta text-platform-cta-foreground hover:bg-platform-cta-hover",
                 )}
-                disabled={!sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy || isRunning}
+                disabled={!sourceCompatible || !selectedModel || !selectedCompatibleOption || estimatedCredits === null || userLoading || busy}
                 onClick={() => void extendVideo()}
               >
                 {busy ? <LoaderCircle className="size-5 animate-spin" aria-hidden="true" /> : <Play className="size-5" aria-hidden="true" />}
-                <span>{busy
-                  ? uploadProgress === null
-                    ? dictionary.cta.submitting
-                    : dictionary.cta.uploadProgress.replace("{percent}", String(uploadProgress))
-                  : dictionary.cta.extend}</span>
+                <span>{dictionary.cta.extend}</span>
               </button>
             </>
           )}

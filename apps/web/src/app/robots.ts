@@ -14,7 +14,6 @@ export default function robots(): MetadataRoute.Robots {
         disallow: [
           '/api/',
           '/admin/',
-          '/dashboard/',
           '/settings/',
           '/checkout/',
           '/payment/',

@@ -32,7 +32,6 @@ export default async function WorkspaceLayout({
         initialSidebarCollapsed={initialSidebarCollapsed}
         headerDictionary={dictionary.header}
         navDictionary={dictionary.tools.workspace.nav}
-        chromeHeaderDictionary={dictionary.tools.workspace.chrome.header}
         sidebarDictionary={dictionary.tools.sidebar}
       >
         {children}

@@ -3,7 +3,8 @@ import { getEnv } from "@markless/shared/src/lib/config/env";
 import { getWebBaseUrl } from "@markless/shared/src/lib/config/urls";
 
 const siteUrl = getWebBaseUrl();
-const name = enDictionary.component.layout.header.brand.identity.primary_name;
+const defaultName = enDictionary.component.layout.header.brand.identity.primary_name;
+const name = getEnv("NEXT_PUBLIC_PROJECT_NAME") || defaultName;
 
 export const BRAND_CONFIG = {
     primaryName: name,

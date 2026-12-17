@@ -24,7 +24,12 @@ export type CreemCreditAccount = {
   name: string
   unitLabel: string
   status: 'active' | 'frozen' | 'closed'
-  balance: string
+}
+
+export type CreemCreditAccountsPage = {
+  items?: CreemCreditAccount[]
+  data?: CreemCreditAccount[]
+  has_more?: boolean
 }
 
 /**
@@ -57,6 +62,7 @@ async function creemFetch<T>(path: string, method: 'GET' | 'POST', body?: Record
     method,
     headers,
     ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(15000),
   })
   if (!response.ok) {
     const errorText = await response.text()
@@ -83,12 +89,25 @@ export async function getCreditAccount(accountId: string): Promise<CreemCreditAc
   return creemFetch<CreemCreditAccount>(`/v1/customer-credits/accounts/${accountId}`, 'GET')
 }
 
+export async function getCreditAccountBalance(accountId: string): Promise<number> {
+  const result = await creemFetch<{ balance: string }>(`/v1/customer-credits/accounts/${accountId}/balance`, 'GET')
+  const balance = Number(result.balance)
+  if (!Number.isSafeInteger(balance) || balance < 0) {
+    throw new Error('Creem credits API returned an invalid account balance')
+  }
+  return balance
+}
+
 /** 列出客户的所有钱包 */
-export async function listCreditAccounts(customerId: string): Promise<{ items: CreemCreditAccount[] }> {
-  return creemFetch<{ items: CreemCreditAccount[] }>(
+export async function listCreditAccounts(customerId: string): Promise<CreemCreditAccountsPage> {
+  return creemFetch<CreemCreditAccountsPage>(
     `/v1/customer-credits/accounts?customer_id=${encodeURIComponent(customerId)}`,
     'GET',
   )
+}
+
+export function getCreditAccountsFromPage(page: CreemCreditAccountsPage): CreemCreditAccount[] {
+  return page.items ?? page.data ?? []
 }
 
 /** 向钱包充值积分 */
@@ -104,6 +123,14 @@ export async function creditAccount(
       reference: params.reference,
       idempotency_key: params.idempotencyKey,
     },
+  )
+}
+
+export async function listCreditTransactions(reference: string): Promise<{ items: CreemCreditTransaction[] }> {
+  const query = new URLSearchParams({ reference })
+  return creemFetch<{ items: CreemCreditTransaction[] }>(
+    `/v1/customer-credits/transactions?${query.toString()}`,
+    'GET',
   )
 }
 
@@ -140,6 +167,6 @@ export async function reverseTransaction(
   return creemFetch<CreemCreditTransaction>(
     `/v1/customer-credits/accounts/${accountId}/reverse`,
     'POST',
-    { transaction: transactionId },
+    { transaction_id: transactionId },
   )
 }

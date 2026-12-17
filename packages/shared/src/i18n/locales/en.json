@@ -98,6 +98,7 @@
     "tools": "Tools",
     "login": "Login",
     "signup": "Sign up free",
+    "workspace": "Open workspace",
     "languageSwitch": "Language",
     "themeSwitch": "Theme",
     "lightTheme": "Light",
@@ -108,9 +109,7 @@
       "membership": "Membership",
       "myCreations": "My Creations",
       "orders": "Orders",
-      "dashboard": "Dashboard",
-      "billing": "Plans & Billing",
-      "subscription": "Subscription",
+      "billing": "Billing",
       "account": "Account",
       "adminMenu": "Admin Panel",
       "signOut": "Sign Out"
@@ -194,9 +193,10 @@
         }
       },
       "creations": {
-        "title": "My creations",
+        "title": "My Creations",
         "description": "Your AI music videos, RainDance clips, and image-to-video creations.",
         "empty": "No videos yet. Pick a tool to create your first one.",
+        "emptyFavorites": "You have no favorite creations yet.",
         "loadError": "Could not load your videos.",
         "retry": "Try again",
         "status": {
@@ -204,6 +204,36 @@
           "succeeded": "Ready",
           "failed": "Failed"
         },
+        "mediaFilter": {
+          "all": "All",
+          "videos": "Videos",
+          "images": "Images"
+        },
+        "favorites": "Favorites",
+        "selectedCount": "{count} selected",
+        "select": "Select",
+        "cancel": "Cancel",
+        "delete": "Delete",
+        "download": "Download",
+        "addToFavorites": "Add to Favorites",
+        "removeFromFavorites": "Remove from Favorites",
+        "batchDeleted": "Removed {count} creations",
+        "batchFavoriteUpdated": "Updated favorites for {count} creations",
+        "batchDownloadStarted": "Starting download for {count} creations",
+        "loadingMore": "Loading more creations...",
+        "endOfCreations": "End of creations",
+        "deleteConfirm": {
+          "title": "Delete this creation?",
+          "description": "This creation will be removed from your library. Any active generation will be canceled, and a credit refund will be processed when cancellation succeeds.",
+          "confirm": "Delete",
+          "cancel": "Keep creation"
+        },
+        "deleteFailed": "Could not delete this creation. Try again after the active task finishes.",
+        "downloadFailed": "Could not prepare these downloads. Try again.",
+        "favoriteFailed": "Could not update favorites. Try again.",
+        "imagePreviewAlt": "Generated image",
+        "createSimilarVideo": "Create Similar Video",
+        "createSimilarImage": "Create Similar Image",
         "filters": {
           "all": "All",
           "raindance": "RainDance",
@@ -215,7 +245,8 @@
           "raindance": "RainDance",
           "imageToVideo": "Image to Video",
           "musicVideo": "AI Music Video Maker",
-          "videoExtend": "AI Video Extender"
+          "videoExtend": "AI Video Extender",
+          "other": "AI creation"
         },
         "actions": {
           "download": "Download",
@@ -227,7 +258,7 @@
       },
       "studio": {
         "tabs": {
-          "templates": "Templates",
+          "templates": "Examples",
           "myTasks": "My Creations",
           "myCreations": "My Creations"
         },
@@ -237,7 +268,7 @@
         },
         "tasks": {
           "title": "My Creations",
-          "empty": "Your generated videos will appear here.",
+          "empty": "Your generated videos and images will appear here.",
           "signIn": "Sign in to view your tasks and generated videos.",
           "loadError": "Could not load your tasks.",
           "retry": "Try again",
@@ -252,7 +283,13 @@
           "processing": "In progress",
           "completed": "Completed",
           "failed": "Failed",
-          "otherFeature": "AI video"
+          "otherFeature": "AI video",
+          "media": {
+            "imagePreviewAlt": "Generated image",
+            "imagePreviewTitle": "Image preview",
+            "imageModalTitle": "Image Details",
+            "sourceVideoTitle": "Source video"
+          }
         },
         "features": {
           "raindance": "RainDance",
@@ -428,7 +465,8 @@
             "modalPrompt": "Prompt",
             "modalModel": "Model:",
             "modalDuration": "Duration:",
-            "modalAspectRatio": "Aspect ratio:"
+            "modalAspectRatio": "Aspect ratio:",
+            "modalResolution": "Resolution:"
           }
         }
       }
@@ -1005,6 +1043,7 @@
             "cta": "Buy now",
             "features": [
               "Credits never expire",
+              "Up to {images} images",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -1015,6 +1054,7 @@
             "cta": "Buy now",
             "features": [
               "Credits never expire",
+              "Up to {images} images",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -1025,6 +1065,7 @@
             "cta": "Buy now",
             "features": [
               "Credits never expire",
+              "Up to {images} images",
               "Up to {videos} videos",
               "Access to all models"
             ]
@@ -1048,7 +1089,8 @@
             "cta": "Subscribe now",
             "features": [
               "{credits} credits/month",
-              "Up to 60 videos/month",
+              "Up to {images} images/month",
+              "Up to {videos} videos/month",
               "Access to all models"
             ]
           },
@@ -1058,7 +1100,8 @@
             "cta": "Subscribe now",
             "features": [
               "{credits} credits/month",
-              "Up to 160 videos/month",
+              "Up to {images} images/month",
+              "Up to {videos} videos/month",
               "Access to all models"
             ]
           },
@@ -1068,14 +1111,15 @@
             "cta": "Subscribe now",
             "features": [
               "{credits} credits/month",
-              "Up to 400 videos/month",
+              "Up to {images} images/month",
+              "Up to {videos} videos/month",
               "Access to all models"
             ]
           }
         }
       },
       "appUpgradeDialog": {
-        "title": "Upgrade your plan",
+        "title": "Upgrade for more credits",
         "closeAria": "Close upgrade dialog",
         "contextStrip": {
           "creditsLabel": "{credits} credits",
@@ -1838,14 +1882,24 @@
       "noNameSet": "No name set"
     },
     "membership": {
-      "title": "Plans & Billing",
-      "subtitle": "Manage your credits, plans, subscriptions, and billing in one place",
-      "description": "Manage your credits, plans, subscriptions, and billing in one place",
+    "title": "Billing",
+    "subtitle": "Manage your credits, subscription, and payment history",
+    "description": "Manage your credits, subscription, and payment history",
       "page": {
         "header": {
-          "title": "Plans & Billing",
-          "subtitle": "Manage your credits, plans, and billing",
+        "title": "Billing",
+        "subtitle": "Manage your credits, subscription, and payment history",
           "manageCreditsTitle": "Manage credits and plans"
+        },
+        "billingNav": {
+          "ariaLabel": "Billing sections",
+          "subscription": "Subscription",
+          "credits": "Credits",
+          "paymentHistory": "Payment history"
+        },
+        "summary": {
+          "freePlan": "Free plan",
+          "nextBilling": "Next billing"
         },
         "overviewCards": {
           "credits": {
@@ -1878,7 +1932,8 @@
             "bonus": "Bonus"
           },
           "history": {
-            "title": "Transaction History",
+            "title": "Credit activity",
+            "activitySubtitle": "Credit grants, usage, refunds, and expirations",
             "empty": "No credit history yet",
             "hint": "Buy a credit pack or subscribe to see records here",
             "descriptions": {
@@ -1980,8 +2035,9 @@
         "upgradePlan": "Upgrade Plan"
       },
       "billingHistory": {
-        "title": "Billing History",
+        "title": "Payment history",
         "description": "View your subscription and payment records",
+        "paymentDescription": "Paid orders, subscriptions, and credit pack purchases",
         "pageDescription": "Track your payment history and download invoices",
         "noRecords": "No billing records",
         "upgradeMessage": "After upgrading to a paid plan, you will see detailed billing information",
@@ -2019,8 +2075,8 @@
           "description": "Your access will end on {date}. Resume your subscription to keep your benefits."
         },
         "header": {
-          "title": "Subscription Management",
-          "description": "Manage your subscription plan and billing"
+          "title": "Current subscription",
+          "description": "View your plan, renewal date, and subscription options"
         },
         "details": {
           "nextBillingDate": "Next billing date",
@@ -2029,6 +2085,10 @@
           "interval": {
             "month": "month",
             "year": "year"
+          },
+          "billingInterval": {
+            "month": "Monthly",
+            "year": "Yearly"
           }
         },
         "actions": {
@@ -2789,6 +2849,7 @@
         "hint": "Use an audio excerpt up to 60 seconds. MP3, WAV, M4A, AAC, OGG, or WebM, up to 20 MB.",
         "size": "{size} MB",
         "remove": "Remove audio",
+        "reused": "Using the audio from this creation",
         "fileTypes": "Choose a supported audio file.",
         "tooLarge": "This audio file is over the 20 MB limit.",
         "tooLong": "For this first version, choose an audio excerpt that is 60 seconds or shorter.",
@@ -2849,13 +2910,13 @@
     },
     "videoExtendHome": {
       "metadata": {
-        "title": "AI Video Extender | Extend a Video with Reeloop",
-        "description": "Upload a video and extend it with AI using Reeloop. Choose a model and duration, then download your extended clip.",
+        "title": "AI Video Extender: Extend Any Video Free | Reeloop",
+        "description": "Extend any video with AI. Upload an MP4, WebM, or MOV, pick Seedance 2.5 or Gemini Omni, add up to 30 seconds, and try it free with a new account.",
         "openGraph": {
           "description": "Create, extend, and transform videos with AI."
         }
       },
-      "title": "Extend your video with AI",
+      "title": "AI Video Extender: Extend Any Video",
       "description": "Continue a clip beyond its original ending. Choose an extension model and duration, then guide what happens next with an optional prompt.",
       "upload": {
         "label": "Add a reference video",
@@ -2937,7 +2998,8 @@
         "network": "We could not connect. Check your connection and try again.",
         "generic": "Something went wrong. Please try again.",
         "moderationDenied": "Your prompt was flagged as violating content policy. Please revise and try again.",
-        "draftUnavailable": "Your video could not be saved for sign-in. Keep this page open and try again, or choose the video again."
+        "draftUnavailable": "Your video could not be saved for sign-in. Keep this page open and try again, or choose the video again.",
+        "tooManyActive": "You already have the maximum number of videos in progress. Wait for one to finish, then try again."
       },
       "gates": {
         "auth": {
@@ -2961,6 +3023,246 @@
           "redirecting": "Opening checkout…",
           "confirming": "Confirming your payment…",
           "pending": "Your payment is still processing. Your credits will appear shortly."
+        }
+      },
+      "landing": {
+        "startAnchorLabel": "Back to the extender",
+        "intro": {
+          "title": "What is an AI video extender?",
+          "paragraphs": [
+            "An AI video extender takes a short clip and generates new footage that picks up where it ends. The model reads the motion, lighting, and sound of your video, then predicts what happens next. It does not loop the clip or slow it down.",
+            "Reeloop's AI video extender runs two models, Seedance 2.5 and Gemini Omni 1.2 Flash. You upload a video, choose how many seconds to add, and add a prompt if you want to steer the scene.",
+            "It suits shots that end too soon: a product clip that needs room for a voiceover, a social video a few seconds short of the platform sweet spot, or a scene you cannot reshoot."
+          ]
+        },
+        "keyFeatures": {
+          "title": "Key features of the Reeloop AI video extender",
+          "description": "What you get when you extend a video with Reeloop.",
+          "items": [
+            {
+              "title": "Two extension models",
+              "description": "Choose Seedance 2.5 or Gemini Omni 1.2 Flash, depending on whether you want to continue your scene or build a fresh take."
+            },
+            {
+              "title": "Add up to 30 seconds",
+              "description": "Seedance 2.5 adds 5 to 30 seconds. Gemini Omni 1.2 Flash adds any length from 3 to 15 seconds."
+            },
+            {
+              "title": "Up to 4K output",
+              "description": "Gemini Omni 1.2 Flash exports at 360p, 720p, 1080p, or 4K. Seedance 2.5 exports at 480p or 720p."
+            },
+            {
+              "title": "Synchronized audio",
+              "description": "Seedance 2.5 continues your clip with matching sound, so the extension does not go silent."
+            },
+            {
+              "title": "Optional prompt control",
+              "description": "Describe what happens next, or leave the prompt blank and let the scene continue naturally."
+            },
+            {
+              "title": "Price shown before you submit",
+              "description": "The credit cost appears on the Create button before you start, so there are no surprises."
+            }
+          ]
+        },
+        "howItWorks": {
+          "title": "How to extend a video with AI",
+          "description": "Three steps from a short clip to a longer one.",
+          "steps": [
+            {
+              "title": "Upload your clip",
+              "description": "Add an MP4, WebM, or MOV video. Reeloop shows each model's upload limits as soon as you pick one."
+            },
+            {
+              "title": "Choose a model and duration",
+              "description": "Pick the extension model, how many seconds to add, and the resolution. Add a prompt if you want to guide what happens next."
+            },
+            {
+              "title": "Generate and download",
+              "description": "Your extended video appears in My Creations when it is ready, so you can preview and download it."
+            }
+          ]
+        },
+        "models": {
+          "title": "Choose the right AI video extender model",
+          "description": "Each model continues your clip in a different way. The table shows the real limits of both, so you can pick before you upload.",
+          "table": {
+            "caption": "Seedance 2.5 compared with Gemini Omni 1.2 Flash for video extension",
+            "featureHeader": "Feature",
+            "columns": ["Seedance 2.5", "Gemini Omni 1.2 Flash"],
+            "rows": [
+              { "label": "How it extends", "values": ["Continues your source video", "Builds a complete generated clip from your footage"] },
+              { "label": "Best for", "values": ["Clips where sound matters as much as motion", "A fresh take built on your footage"] },
+              { "label": "Source video length", "values": ["Up to 30 seconds", "Up to 15 seconds"] },
+              { "label": "Seconds you can add", "values": ["5, 10, 15, 20, or 30", "Any length from 3 to 15"] },
+              { "label": "Output resolution", "values": ["480p or 720p", "360p, 720p, 1080p, or 4K"] },
+              { "label": "Source file", "values": ["MP4, WebM, or MOV, up to 100 MB", "MP4, WebM, or MOV, up to 100 MB"] },
+              { "label": "Credits from", "values": ["250 credits (5 seconds, 480p)", "90 credits (3 seconds, 360p)"] }
+            ]
+          },
+          "items": [
+            {
+              "name": "Seedance 2.5",
+              "description": "Continue your source video with synchronized audio. A good fit when sound matters as much as motion."
+            },
+            {
+              "name": "Gemini Omni 1.2 Flash",
+              "description": "Transform your source video into a complete generated clip. A good fit when you want a fresh take built from your footage."
+            }
+          ]
+        },
+        "examples": {
+          "title": "AI video extender use cases: what you can make",
+          "description": "Four common jobs, with the model, length, and prompt that suit each one.",
+          "labels": {
+            "model": "Model",
+            "length": "Added length",
+            "prompt": "Prompt",
+            "before": "Original",
+            "after": "Extended"
+          },
+          "items": [
+            {
+              "title": "Extend a video for TikTok, Reels, and Shorts",
+              "description": "Add the few seconds a short clip needs to hold attention or reach a platform's sweet spot.",
+              "model": "Seedance 2.5",
+              "length": "+5 seconds",
+              "prompt": "The camera keeps drifting forward as the crowd cheers and confetti falls."
+            },
+            {
+              "title": "Extend a product video for ads",
+              "description": "Stretch a product shot so there is room for a voiceover or a call to action.",
+              "model": "Seedance 2.5",
+              "length": "+10 seconds",
+              "prompt": "Slow rotation around the bottle, soft light sweeping across the label."
+            },
+            {
+              "title": "Extend a film or story shot",
+              "description": "Carry a scene past its original ending without reshooting.",
+              "model": "Gemini Omni 1.2 Flash",
+              "length": "+8 seconds",
+              "prompt": "She turns toward the window as rain starts to streak the glass."
+            },
+            {
+              "title": "Extend a music visual or loop",
+              "description": "Match a visual loop to a longer track or a full verse.",
+              "model": "Seedance 2.5",
+              "length": "+15 seconds",
+              "prompt": "The neon city keeps pulsing to the beat while the camera glides down the street."
+            }
+          ]
+        },
+        "promptGuide": {
+          "title": "How to write prompts for AI video extension",
+          "description": "A prompt tells the model what happens after your clip ends. Short and specific works best.",
+          "formula": {
+            "title": "A simple formula",
+            "description": "Subject + action + camera + mood. For example: \"The dog leaps into the lake, the camera follows low across the water, golden evening light.\""
+          },
+          "labels": {
+            "weak": "Weak prompt",
+            "strong": "Stronger prompt"
+          },
+          "comparisons": [
+            {
+              "weak": "Make it longer.",
+              "strong": "The skater lands the trick and rolls toward the camera."
+            },
+            {
+              "weak": "Something cool happens.",
+              "strong": "Steam rises from the cup as the camera pushes in slowly."
+            },
+            {
+              "weak": "Keep going with lots of motion.",
+              "strong": "The waves keep rolling in while the camera tilts up to the sunset."
+            }
+          ],
+          "tips": {
+            "title": "Tips that improve results",
+            "items": [
+              "Leave the prompt blank if you want the scene to continue naturally.",
+              "Describe one action at a time. Two or three competing actions confuse the model.",
+              "Mention the camera if you want it to move or hold still.",
+              "To go beyond one extension, download the result and upload it as a new source. Keep within the source length limit of the model you choose."
+            ]
+          }
+        },
+        "limits": {
+          "title": "Limits and what to expect from AI video extension",
+          "description": "AI extension is powerful, not perfect. Knowing the limits saves credits and time.",
+          "items": [
+            {
+              "title": "Source video limits",
+              "description": "Seedance 2.5 accepts sources up to 30 seconds and Gemini Omni 1.2 Flash up to 15 seconds. Files must be MP4, WebM, or MOV and no larger than 100 MB."
+            },
+            {
+              "title": "Results can vary",
+              "description": "Faces, hands, and on-screen text can drift or distort, especially across long extensions. Try a shorter extension or adjust the prompt if a result looks off."
+            },
+            {
+              "title": "Generation takes time",
+              "description": "Extensions are not instant. Your video appears in My Creations when it is ready."
+            },
+            {
+              "title": "Review before you publish",
+              "description": "You are responsible for checking each result and for having the right to use the video you upload."
+            }
+          ]
+        },
+        "pricing": {
+          "title": "Try the AI video extender for free",
+          "description": "Creating an account is free and needs no credit card, and new accounts can receive welcome credits to try the tools. Each extension uses credits, and the exact cost is shown on the Create button before you submit. Add credits or choose a plan whenever you need more.",
+          "cta": "See pricing"
+        },
+        "faq": {
+          "title": "Frequently asked questions",
+          "items": [
+            {
+              "question": "Is there a free AI video extender?",
+              "answer": "You can create a Reeloop account for free with no credit card, and new accounts can receive welcome credits to try the tools. Each extension uses credits, so longer or higher-resolution results cost more. The exact cost is shown before you submit."
+            },
+            {
+              "question": "Can I use the AI video extender with no sign up?",
+              "answer": "You can open the extender, upload a video, and try the models and settings without an account. You need to sign in to generate, because each extension runs on paid GPU models. Sign-up takes a one-time email code, and your video and settings are kept while you sign in."
+            },
+            {
+              "question": "How does AI video extension work?",
+              "answer": "Reeloop sends your clip to the model you choose, and the model continues the scene beyond its original ending. An optional prompt lets you guide what happens next."
+            },
+            {
+              "question": "What video formats can I upload?",
+              "answer": "You can upload MP4, WebM, and MOV videos up to 100 MB. Seedance 2.5 accepts sources up to 30 seconds long and Gemini Omni 1.2 Flash up to 15 seconds."
+            },
+            {
+              "question": "How many seconds can I add to a video?",
+              "answer": "With Seedance 2.5 you can add 5, 10, 15, 20, or 30 seconds. With Gemini Omni 1.2 Flash you can add any length from 3 to 15 seconds."
+            },
+            {
+              "question": "How many credits does an extension cost?",
+              "answer": "The cost depends on the model, the seconds you add, and the resolution. It is shown on the Create button before you submit, so you always know the price first."
+            },
+            {
+              "question": "Which AI model should I choose?",
+              "answer": "Choose Seedance 2.5 when you want the scene to continue with synchronized audio. Choose Gemini Omni 1.2 Flash when you want a fresh take built from your footage, or a higher resolution up to 4K."
+            },
+            {
+              "question": "Can I extend a video more than once?",
+              "answer": "Yes. Download the result and upload it as a new source, as long as it stays within the source length limit of the model you choose. Quality can drift over repeated extensions, so review each step."
+            },
+            {
+              "question": "What resolution is the extended video?",
+              "answer": "Seedance 2.5 outputs 480p or 720p. Gemini Omni 1.2 Flash outputs 360p, 720p, 1080p, or 4K. Higher resolutions cost more credits."
+            },
+            {
+              "question": "Where can I find my extended videos?",
+              "answer": "Finished videos appear under My Creations, where you can preview and download them."
+            }
+          ]
+        },
+        "closing": {
+          "title": "Ready to extend your first video?",
+          "description": "Upload a clip, choose a model, and see where your story goes next.",
+          "cta": "Start extending"
         }
       }
     },
@@ -3176,22 +3478,15 @@
     "membership": {
       "sidebar": {
         "header": {
-          "title": "Dashboard"
+          "title": "Account"
         },
         "mobile": {
-          "title": "Dashboard"
-        },
-        "nav": {
-          "overview": "Dashboard",
-          "credits": "Credits",
-          "subscription": "Subscription",
-          "orders": "Billing",
-          "account": "Account"
+          "title": "Account"
         },
         "actions": {
           "open_menu": "Open menu",
           "close_menu": "Close menu",
-          "back_to_dashboard": "Back to Dashboard"
+          "back_to_workspace": "Back to Workspace"
         },
         "navigation": {
           "settings_title": "Settings"
@@ -3620,11 +3915,11 @@
     "email": {
       "common": {
         "header": {
-          "logo": "Reeloop",
+          "logo": "{brandName}",
           "subheader": "Your account and billing workspace"
         },
         "footer": {
-          "rightsReserved": "© {year} Reeloop. All rights reserved.",
+          "rightsReserved": "© {year} {brandName}. All rights reserved.",
           "termsOfService": "Terms of Service",
           "privacyPolicy": "Privacy Policy",
           "helpPrefix": "Need help?",
@@ -3632,16 +3927,16 @@
         }
       },
       "otpCode": {
-        "subject": "{code} is your Reeloop code",
-        "preview": "{code} is your Reeloop sign-in code",
+        "subject": "{code} — {brandName} sign-in code",
+        "preview": "Use this code to sign in. Expires in 10 minutes.",
         "title": "Your sign-in code",
-        "requestPrefix": "Use this code to sign in to your Reeloop account (",
+        "requestPrefix": "Use this code to sign in to your {brandName} account (",
         "requestSuffix": "):",
         "expiryPrefix": "This code expires in",
         "expiryDuration": "10 minutes",
         "expirySuffix": ".",
         "ignoreNotice": "If you didn't request this code, you can safely ignore this email. Never share this code with anyone.",
-        "senderName": "Reeloop Support"
+        "senderName": "{brandName} Support"
       }
     },
     "payments": {

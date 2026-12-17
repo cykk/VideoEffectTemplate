@@ -6,16 +6,15 @@ import type {
   HeaderDictionary,
   Locale,
   ToolsSidebarDictionary,
-  WorkspaceChromeHeaderDictionary,
   WorkspaceNavDictionary,
 } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { ProductTopBar } from "@/components/layout/product-top-bar";
 import { useLocale } from "@/hooks";
-import { WorkspaceChromeHeader } from "./workspace-chrome-header";
 import { WorkspaceSidebarChrome } from "./workspace-sidebar-chrome";
 import { WorkspaceStudioPanel } from "./studio/workspace-studio-panel";
-import { SHOWCASE_ITEMS } from "@/components/workspace/showcase-config";
+import { useShowcaseVideos } from "@/hooks/use-showcase-videos";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 
 interface WorkspaceShellProps {
@@ -24,7 +23,6 @@ interface WorkspaceShellProps {
   initialSidebarCollapsed?: boolean;
   headerDictionary: HeaderDictionary;
   navDictionary: WorkspaceNavDictionary;
-  chromeHeaderDictionary: WorkspaceChromeHeaderDictionary;
   sidebarDictionary: ToolsSidebarDictionary;
 }
 
@@ -34,15 +32,17 @@ export function WorkspaceShell({
   initialSidebarCollapsed = false,
   headerDictionary,
   navDictionary,
-  chromeHeaderDictionary,
   sidebarDictionary,
 }: WorkspaceShellProps) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const pathname = usePathname();
   const { dictionary: fullDictionary } = useLocale();
   const brand = fullDictionary.component.layout.header.brand.identity;
-  const isStudioRoute = pathname === buildWorkspacePath("/", locale)
-    || /\/(raindance|image-to-video|music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
+  /** Home：工作台 + 营销内容，由页面自行渲染两栏与营销板块，壳层仅提供滚动容器 */
+  const isHomeLanding = pathname === buildWorkspacePath("/", locale);
+  const isStudioRoute = !isHomeLanding
+    && /\/(raindance|image-to-video|music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
+  const showcaseItems = useShowcaseVideos("workspace", isStudioRoute);
 
   return (
     <div className="workspace-theme flex h-[100dvh] flex-row overflow-hidden bg-workspace text-neutral-50">
@@ -59,11 +59,11 @@ export function WorkspaceShell({
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <WorkspaceChromeHeader
+        <ProductTopBar
           locale={locale}
           headerDictionary={headerDictionary}
-          chromeDictionary={chromeHeaderDictionary}
           onOpenMobileNav={() => setMobileNavOpen(true)}
+          upgradeEntrySurface="workspace_product_top_bar_credits"
         />
         <main
           className={cn(
@@ -78,8 +78,10 @@ export function WorkspaceShell({
                 locale={locale}
                 dictionary={fullDictionary.tools.workspace.studio}
                 creationsDictionary={fullDictionary.tools.workspace.creations}
-                templateVideos={SHOWCASE_ITEMS.map((item, index) => ({
-                  ...item,
+                cardDictionary={fullDictionary.tools.imageToVideo.interface.tasksPanel.card}
+                templateVideos={showcaseItems.map((item, index) => ({
+                  video: item.videoUrl,
+                  poster: item.posterUrl ?? "",
                   label: fullDictionary.marketing.raindanceHome.showcase.items[index]?.alt
                     ?? fullDictionary.tools.workspace.studio.templates.videoAlt,
                 }))}

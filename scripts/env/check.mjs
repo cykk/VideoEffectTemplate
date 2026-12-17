@@ -7,11 +7,31 @@ import path from "node:path";
 import {
   REPO_ROOT,
   buildTargetContent,
+  createBuildContext,
   loadManifest,
   loadProfileValues,
   parseEnvFile,
-  resolveTargetValue,
+  resolveValueForTarget,
 } from "./lib.mjs";
+
+function findProductionManifestOverridesForbidden(manifest) {
+  const errors = [];
+  const profileConfig = manifest.profiles?.production;
+  if (!profileConfig?.targets) {
+    return errors;
+  }
+
+  for (const [targetName, targetConfig] of Object.entries(profileConfig.targets)) {
+    const overrides = targetConfig.overrides ?? {};
+    if (Object.keys(overrides).length > 0) {
+      errors.push(
+        `production/${targetName}: manifest must not define overrides (use env/values/production.json only)`,
+      );
+    }
+  }
+
+  return errors;
+}
 
 function validateProfile(profile, manifest) {
   const profileConfig = manifest.profiles?.[profile];
@@ -20,18 +40,18 @@ function validateProfile(profile, manifest) {
   }
 
   const sharedValues = loadProfileValues(profile);
+  const buildContext = createBuildContext(profile, manifest);
   const errors = [];
 
   for (const [targetName, targetConfig] of Object.entries(profileConfig.targets)) {
-    const overrides = targetConfig.overrides ?? {};
     for (const key of targetConfig.keys) {
-      const value = resolveTargetValue(key, sharedValues, overrides);
+      const value = resolveValueForTarget(key, targetConfig, sharedValues, buildContext);
       if (value === undefined) {
         errors.push(`${profile} / ${targetName}: missing value for ${key}`);
       }
     }
 
-    const expected = buildTargetContent(targetName, targetConfig, sharedValues);
+    const expected = buildTargetContent(targetName, targetConfig, sharedValues, buildContext);
     const absolutePath = path.join(REPO_ROOT, targetName);
     if (!fs.existsSync(absolutePath)) {
       errors.push(`${targetName}: file missing (run pnpm env:sync)`);
@@ -63,6 +83,34 @@ function validateProfile(profile, manifest) {
   return errors;
 }
 
+function findLegacyDomainsInProduction(manifest) {
+  const errors = [];
+  const profileConfig = manifest.profiles?.production;
+  if (!profileConfig?.targets) {
+    return errors;
+  }
+
+  const sharedValues = loadProfileValues("production");
+  const buildContext = createBuildContext("production", manifest);
+  const legacy = /mp3totext/i;
+  for (const [key, value] of Object.entries(sharedValues)) {
+    if (typeof value === "string" && legacy.test(value)) {
+      errors.push(`production values: ${key} still references legacy domain mp3totext`);
+    }
+  }
+
+  for (const [targetName, targetConfig] of Object.entries(profileConfig.targets)) {
+    const expected = buildTargetContent(targetName, targetConfig, sharedValues, buildContext);
+    if (legacy.test(expected)) {
+      errors.push(
+        `production/${targetName}: SSOT-generated content still contains mp3totext`,
+      );
+    }
+  }
+
+  return errors;
+}
+
 function main() {
   const manifest = loadManifest();
   const profiles = Object.keys(manifest.profiles ?? {});
@@ -71,6 +119,8 @@ function main() {
   for (const profile of profiles) {
     allErrors.push(...validateProfile(profile, manifest));
   }
+  allErrors.push(...findProductionManifestOverridesForbidden(manifest));
+  allErrors.push(...findLegacyDomainsInProduction(manifest));
 
   if (allErrors.length > 0) {
     console.error("env:check failed:\n");

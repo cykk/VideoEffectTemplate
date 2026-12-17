@@ -1,6 +1,7 @@
 import { Hr, Link, Section, Text } from '@react-email/components';
 import * as React from 'react';
 import { getEmailDictionary } from '@markless/shared/src/emails/dictionary';
+import { formatEmailTemplate } from '@markless/shared/src/emails/format-email-template';
 import type { Locale } from '@markless/shared/src/i18n/types';
 import { BRAND_CONFIG } from '@markless/shared/src/lib/config/brand';
 import { emailColors } from '../email-theme';
@@ -8,15 +9,20 @@ import { emailColors } from '../email-theme';
 interface EmailFooterProps {
     appUrl?: string;
     locale?: Locale;
+    brandName?: string;
 }
 
 export function EmailFooter({
     appUrl = BRAND_CONFIG.siteUrl,
     locale = 'en',
+    brandName,
 }: EmailFooterProps) {
     const currentYear = new Date().getFullYear();
     const copy = getEmailDictionary(locale).common.footer;
-    const rightsReserved = copy.rightsReserved.replace('{year}', String(currentYear));
+    const rightsReserved = formatEmailTemplate(copy.rightsReserved, {
+        brandName,
+        year: currentYear,
+    });
 
     return (
         <Section style={styles.footer}>

@@ -14,7 +14,6 @@ import {
 import type { HeaderDictionary, Locale } from "@markless/shared/src/i18n/types";
 import { defaultLocale } from "@markless/shared/src/i18n";
 import { useSignOut } from "@/hooks/use-sign-out";
-import { buildDashboardUrl } from "@/hooks/use-auth-action";
 
 interface UserMenuProps {
   dictionary: HeaderDictionary;
@@ -41,19 +40,13 @@ export function UserMenu({
     return null;
   }
 
-  const dashboardHref = buildDashboardUrl(locale);
   const settingsHref = locale === defaultLocale ? "/settings/billing" : `/${locale}/settings/billing`;
   const settingsPrefix = locale === defaultLocale ? "/settings" : `/${locale}/settings`;
-  const localizedDashboardPrefix = locale === defaultLocale ? "/dashboard" : `/${locale}/dashboard`;
   const isProtectedSettingsPath =
     pathname === "/settings" ||
     pathname.startsWith("/settings/") ||
     pathname === settingsPrefix ||
-    pathname.startsWith(`${settingsPrefix}/`) ||
-    pathname === "/dashboard" ||
-    pathname.startsWith("/dashboard/") ||
-    pathname === localizedDashboardPrefix ||
-    pathname.startsWith(`${localizedDashboardPrefix}/`);
+    pathname.startsWith(`${settingsPrefix}/`);
 
   const handleSignOut = async () => {
     try {
@@ -101,27 +94,15 @@ export function UserMenu({
       <DropdownMenuTrigger asChild>
         <Button
           variant="ghost"
-          className="relative h-8 w-8 cursor-pointer rounded-full p-0 hover:bg-muted"
+          className="relative size-9 cursor-pointer rounded-full p-0 hover:bg-muted"
         >
           {getUserAvatar()}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuItem asChild>
-          <Link href={dashboardHref} className="cursor-pointer">
-            <span>{dictionary.userMenu.dashboard}</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem asChild>
           <Link href={settingsHref} className="cursor-pointer">
             <span>{dictionary.userMenu.billing}</span>
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem asChild>
-          <Link href={`${settingsPrefix}/subscription`} className="cursor-pointer">
-            <span>{dictionary.userMenu.subscription}</span>
           </Link>
         </DropdownMenuItem>
 

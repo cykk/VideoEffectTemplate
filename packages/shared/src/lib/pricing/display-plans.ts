@@ -142,8 +142,39 @@ export function getRepresentativeAnnualDiscountPercent(): number {
 /** Aligned with subscription plan copy (e.g. 300 credits → 60 videos/month). */
 export const PRICING_CREDITS_PER_VIDEO = 5;
 
+/** Aligned with plan copy (e.g. 300 credits → 300 images/month). */
+export const PRICING_CREDITS_PER_IMAGE = 1;
+
 export function getMaxVideosForCredits(credits: number): number {
   return Math.floor(credits / PRICING_CREDITS_PER_VIDEO);
+}
+
+export function getMaxImagesForCredits(credits: number): number {
+  return Math.floor(credits / PRICING_CREDITS_PER_IMAGE);
+}
+
+function formatPricingFeatureCount(value: number): string {
+  return value.toLocaleString("en-US");
+}
+
+function applyCreditFeaturePlaceholders(
+  feature: string,
+  credits: number,
+): string {
+  const videos = getMaxVideosForCredits(credits);
+  const images = getMaxImagesForCredits(credits);
+
+  let line = feature;
+  if (line.includes("{credits}")) {
+    line = line.replace(/\{credits\}/g, formatPricingFeatureCount(credits));
+  }
+  if (line.includes("{images}")) {
+    line = line.replace(/\{images\}/g, formatPricingFeatureCount(images));
+  }
+  if (line.includes("{videos}")) {
+    line = line.replace(/\{videos\}/g, formatPricingFeatureCount(videos));
+  }
+  return line;
 }
 
 export function getOneTimeCreditsForTier(tierId: string): number | null {
@@ -158,18 +189,7 @@ export function resolveOneTimePackFeatures(
     return features;
   }
 
-  const videos = getMaxVideosForCredits(credits);
-
-  return features.map((feature) => {
-    let line = feature;
-    if (line.includes("{credits}")) {
-      line = line.replace(/\{credits\}/g, credits.toLocaleString("en-US"));
-    }
-    if (line.includes("{videos}")) {
-      line = line.replace(/\{videos\}/g, videos.toLocaleString("en-US"));
-    }
-    return line;
-  });
+  return features.map((feature) => applyCreditFeaturePlaceholders(feature, credits));
 }
 
 export function getDisplayPricingValues(
@@ -265,17 +285,13 @@ export function resolveSubscriptionPlanFeatures(
   }
 
   return features.map((feature, index) => {
-    if (index !== 0 || monthlyCredits === null) {
-      return feature;
+    if (index === 0 && !feature.includes("{credits}")) {
+      return enDictionary.app.billing.catalog.feature.monthlyCredits.replace(
+        "{credits}",
+        String(monthlyCredits),
+      );
     }
 
-    if (feature.includes("{credits}")) {
-      return feature.replace(/\{credits\}/g, String(monthlyCredits));
-    }
-
-    return enDictionary.app.billing.catalog.feature.monthlyCredits.replace(
-      "{credits}",
-      String(monthlyCredits)
-    );
+    return applyCreditFeaturePlaceholders(feature, monthlyCredits);
   });
 }

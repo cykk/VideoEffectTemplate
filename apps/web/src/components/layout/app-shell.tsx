@@ -96,7 +96,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         loading={bootstrapLoading}
         authenticated={bootstrap?.authenticated ?? false}
         user={bootstrap?.user as { name?: string | null; email?: string | null; image?: string | null } | null}
-        entitlements={bootstrap?.entitlements ?? null}
         isAdmin={bootstrap?.isAdmin ?? false}
       />
       <main className="flex-1">{children}</main>

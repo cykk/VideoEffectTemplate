@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { AppUpgradeDialogHeader } from "@/components/pricing/app-upgrade-dialog-header";
 import { PricingSubscriptionGrid } from "@/components/pricing/pricing-subscription-grid";
 import {
   SubscriptionUpgradeSuccessModal,
@@ -20,12 +21,38 @@ import { useAuthAction } from "@/hooks/use-auth-action";
 import { useAuthenticatedUserCredits } from "@/hooks/use-authenticated-user-credits";
 import { useLocale } from "@/hooks/use-locale";
 
+/** @deprecated 仅用于打开弹窗时默认选中的计费周期（One-Time / Monthly / Yearly） */
 export type AppUpgradeDialogTab = "subscription" | "creditPacks";
+
+const EMBEDDED_BILLING_TOGGLE_CLASS = "mb-4";
+const EMBEDDED_GRID_CLASS =
+  "w-full max-w-none grid-cols-1 items-start gap-x-4 gap-y-5 md:grid-cols-3";
+
+function resolveInitialPeriod(
+  defaultTab: AppUpgradeDialogTab | undefined,
+  defaultSubscriptionPeriod: PricingPeriod | undefined,
+  bootstrapInterval: string | undefined,
+): PricingPeriod | undefined {
+  if (defaultTab === "creditPacks") {
+    return "one-time";
+  }
+  if (defaultSubscriptionPeriod) {
+    return defaultSubscriptionPeriod;
+  }
+  if (bootstrapInterval === "month") {
+    return "monthly";
+  }
+  if (bootstrapInterval === "year") {
+    return "yearly";
+  }
+  return undefined;
+}
 
 interface AppUpgradeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   entrySurface?: string;
+  /** 打开时默认计费周期：`creditPacks` → One-Time，否则 Monthly/Yearly 由订阅或 `defaultSubscriptionPeriod` 决定 */
   defaultTab?: AppUpgradeDialogTab;
   defaultSubscriptionPeriod?: PricingPeriod;
 }
@@ -42,26 +69,24 @@ export function AppUpgradeDialog({
   const { bootstrap, bootstrapLoading, creditsData, isAuthenticated } =
     useAuthenticatedUserCredits();
   const { showAuthModal, authMode, openSignUp, closeAuth, setAuthMode } = useAuthAction();
-  const [activeTab, setActiveTab] = useState<AppUpgradeDialogTab>("subscription");
   const [upgradeSuccess, setUpgradeSuccess] =
     useState<SubscriptionUpgradeSuccessSummary | null>(null);
+  const [gridSessionKey, setGridSessionKey] = useState(0);
 
   const subscriptionPlanId = bootstrap?.subscription?.planId ?? null;
-  const initialSubscriptionPeriod =
-    defaultSubscriptionPeriod ??
-    (bootstrap?.subscription?.interval === "month"
-      ? "monthly"
-      : bootstrap?.subscription?.interval === "year"
-        ? "yearly"
-        : undefined);
+  const initialPeriod = resolveInitialPeriod(
+    defaultTab,
+    defaultSubscriptionPeriod,
+    bootstrap?.subscription?.interval,
+  );
   const currentPlanId = subscriptionPlanId
     ? getDisplayPlanIdFromSubscriptionPlanId(subscriptionPlanId)
     : undefined;
 
   useEffect(() => {
     if (!open) return;
-    setActiveTab(defaultTab ?? "subscription");
-  }, [defaultTab, open]);
+    setGridSessionKey((key) => key + 1);
+  }, [defaultTab, defaultSubscriptionPeriod, open]);
 
   useEffect(() => {
     if (!bootstrapLoading && bootstrap?.authenticated && showAuthModal) {
@@ -81,53 +106,41 @@ export function AppUpgradeDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent
           showCloseButton
-          overlayClassName="z-[10000]"
+          overlayClassName="z-[10000] bg-black/50 backdrop-blur-sm"
           className={cn(
-            "z-[10001] flex max-h-[90vh] w-full max-w-6xl flex-col gap-0 overflow-hidden rounded-2xl border border-border p-0 sm:max-w-6xl",
+            "z-[10001] flex max-h-[85vh] w-full max-w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden rounded-2xl border border-border bg-card p-0 shadow-2xl sm:max-w-4xl",
             "[&>[data-slot=dialog-close]]:top-4 [&>[data-slot=dialog-close]]:right-4",
-            "[&>[data-slot=dialog-close]]:z-10 [&>[data-slot=dialog-close]]:rounded-lg [&>[data-slot=dialog-close]]:p-2"
+            "[&>[data-slot=dialog-close]]:z-20 [&>[data-slot=dialog-close]]:rounded-lg [&>[data-slot=dialog-close]]:p-2",
           )}
         >
           <DialogTitle className="sr-only">{dialogDict.title}</DialogTitle>
           <DialogDescription className="sr-only">
-            {activeTab === "subscription"
-              ? dictionary.pages.pricing.planTypeToggle.subscriptionPlans
-              : dictionary.pages.pricing.planTypeToggle.creditPacks}
+            {dialogDict.title}
           </DialogDescription>
 
-          <div className="flex-1 overflow-y-auto px-6 pb-8 pt-10 sm:px-8 sm:pb-8 sm:pt-10">
-            {activeTab === "subscription" ? (
-              <PricingSubscriptionGrid
-                dictionary={dictionary.pages.pricing.subscriptionGrid}
-                entrySurface={entrySurface}
-                currentPlanId={currentPlanId}
-                embedded
-                includeFreePlan={false}
-                onRequestAuth={handleRequestAuth}
-                onUpgradeComplete={() => onOpenChange(false)}
-                onManageSubscription={() => onOpenChange(false)}
-                onUpgradeSuccess={setUpgradeSuccess}
-                isAuthenticated={isAuthenticated}
-                isBootstrapLoading={bootstrapLoading}
-                subscriptionPlanId={subscriptionPlanId}
-                initialPeriod={initialSubscriptionPeriod}
-                currentCredits={creditsData?.credits ?? null}
-                showInlineAuthModal={false}
-              />
-            ) : (
-              <PricingSubscriptionGrid
-                dictionary={dictionary.pages.pricing.subscriptionGrid}
-                entrySurface={entrySurface}
-                embedded
-                includeFreePlan={false}
-                fixedPeriod="one-time"
-                onRequestAuth={handleRequestAuth}
-                isAuthenticated={isAuthenticated}
-                isBootstrapLoading={bootstrapLoading}
-                subscriptionPlanId={subscriptionPlanId}
-                showInlineAuthModal={false}
-              />
-            )}
+          <AppUpgradeDialogHeader dictionary={dialogDict} />
+
+          <div className="min-h-0 flex-1 overflow-y-auto bg-muted/15 px-5 pb-6 pt-5 sm:px-6 sm:pb-7">
+            <PricingSubscriptionGrid
+              key={gridSessionKey}
+              dictionary={dictionary.pages.pricing.subscriptionGrid}
+              entrySurface={entrySurface}
+              currentPlanId={currentPlanId}
+              embedded
+              includeFreePlan={false}
+              onRequestAuth={handleRequestAuth}
+              onUpgradeComplete={() => onOpenChange(false)}
+              onManageSubscription={() => onOpenChange(false)}
+              onUpgradeSuccess={setUpgradeSuccess}
+              isAuthenticated={isAuthenticated}
+              isBootstrapLoading={bootstrapLoading}
+              subscriptionPlanId={subscriptionPlanId}
+              initialPeriod={initialPeriod}
+              currentCredits={creditsData?.credits ?? null}
+              showInlineAuthModal={false}
+              billingToggleClassName={EMBEDDED_BILLING_TOGGLE_CLASS}
+              gridClassName={EMBEDDED_GRID_CLASS}
+            />
           </div>
         </DialogContent>
       </Dialog>

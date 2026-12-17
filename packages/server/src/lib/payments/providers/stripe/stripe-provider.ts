@@ -51,7 +51,7 @@ export class StripeProvider implements IPaymentProvider {
     const shouldReturnToTool = params.productType === "one_time" && !!params.returnTo
     const successUrl = shouldReturnToTool
       ? new URL(`${baseUrl}${params.returnTo}`)
-      : new URL(`${baseUrl}${localePrefix}/dashboard`)
+      : new URL(`${baseUrl}${localePrefix}/`)
 
     if (shouldReturnToTool) {
       successUrl.searchParams.set("payment", "success")

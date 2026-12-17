@@ -4,6 +4,7 @@ import path from "node:path";
 import {
   REPO_ROOT,
   buildTargetContent,
+  createBuildContext,
   loadManifest,
   loadProfileValues,
   parseArgs,
@@ -24,10 +25,11 @@ function syncProfile(profile, manifest, options) {
   }
 
   const sharedValues = loadProfileValues(profile);
+  const buildContext = createBuildContext(profile, manifest);
   const results = [];
 
   for (const [relativePath, targetConfig] of Object.entries(profileConfig.targets)) {
-    const content = buildTargetContent(relativePath, targetConfig, sharedValues);
+    const content = buildTargetContent(relativePath, targetConfig, sharedValues, buildContext);
     const absolutePath = path.join(REPO_ROOT, relativePath);
 
     if (options.dryRun) {

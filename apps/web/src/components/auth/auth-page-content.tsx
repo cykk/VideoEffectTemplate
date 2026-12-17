@@ -8,7 +8,7 @@ import { Logo } from "@/components/ui/logo";
 import { AuthForm } from "@/components/auth/auth-form";
 import { AuthOfferDescription } from "@/components/auth/auth-offer-description";
 import { useLocale } from "@/hooks/use-locale";
-import { buildDashboardUrl } from "@/hooks/use-auth-action";
+import { buildWorkspaceHomeUrl } from "@/hooks/use-auth-action";
 
 interface AuthPageContentProps {
     mode: "signin" | "signup";
@@ -43,13 +43,13 @@ export function AuthPageContent({ mode }: AuthPageContentProps) {
             return;
         }
 
-        let targetUrl = buildDashboardUrl(locale);
+        let targetUrl = buildWorkspaceHomeUrl(locale);
 
         if (returnTo) {
             try {
                 targetUrl = new URL(returnTo, window.location.origin).toString();
             } catch {
-                targetUrl = buildDashboardUrl(locale);
+                targetUrl = buildWorkspaceHomeUrl(locale);
             }
         }
 

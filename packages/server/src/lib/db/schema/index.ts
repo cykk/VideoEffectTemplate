@@ -10,7 +10,9 @@ import * as transcriptions from "./transcriptions";
 import * as redemptionCodes from "./redemption-codes";
 import * as waffo from "./waffo";
 import * as aiJobs from "./ai-jobs";
+import * as aiJobFavorites from "./ai-job-favorites";
 import * as userAttributions from "./user-attributions";
+import * as showcaseVideos from "./showcase-videos";
 
 export const schema = {
   users,
@@ -25,7 +27,9 @@ export const schema = {
   ...redemptionCodes,
   ...waffo,
   ...aiJobs,
+  ...aiJobFavorites,
   ...userAttributions,
+  ...showcaseVideos,
 };
 
 export type Schema = typeof schema;
@@ -42,4 +46,6 @@ export * from "./transcriptions";
 export * from "./redemption-codes";
 export * from "./waffo";
 export * from "./ai-jobs";
+export * from "./ai-job-favorites";
 export * from "./user-attributions";
+export * from "./showcase-videos";

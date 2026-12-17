@@ -102,7 +102,7 @@ export class SubscriptionService {
       // 策略调整：复活时也遵循 Monthly Drip，但无上限
       const monthlyCredits = interval === 'year' ? Math.floor(creditsPerPeriod / 12) : creditsPerPeriod
 
-      if (monthlyCredits > 0) {
+      if (provider !== 'creem' && monthlyCredits > 0) {
         const grantTime = new Date()
         await db.transaction(async (tx) => {
           await CreditService.grantCredits({
@@ -183,7 +183,7 @@ export class SubscriptionService {
     // 购买积分包独立于订阅周期，不会随订阅积分一起清除。
     const monthlyCredits = interval === 'year' ? Math.floor(creditsPerPeriod / 12) : creditsPerPeriod
 
-    if (monthlyCredits > 0) {
+    if (provider !== 'creem' && monthlyCredits > 0) {
       const grantTime = new Date()
       await db.transaction(async (tx) => {
         await CreditService.grantCredits({
@@ -324,7 +324,7 @@ export class SubscriptionService {
           ? Math.floor(creditsToGrant / 12)
           : creditsToGrant
 
-      if (monthlyCredits > 0) {
+      if (subscription.provider !== 'creem' && monthlyCredits > 0) {
         const grantTime = new Date()
         await db.transaction(async (tx) => {
           await CreditService.expireSubscriptionCredits(subscription.userId, tx)
@@ -439,7 +439,7 @@ export class SubscriptionService {
     })
 
     // 濡傛灉绔嬪嵆鍙栨秷锛屾竻闄よ闃呯Н鍒?
-    if (!cancelAtPeriodEnd) {
+    if (!cancelAtPeriodEnd && subscription.provider !== 'creem') {
       await CreditService.expireSubscriptionCredits(subscription.userId)
     }
 
@@ -498,7 +498,7 @@ export class SubscriptionService {
       },
     })
 
-    if (!cancelAtPeriodEnd) {
+    if (!cancelAtPeriodEnd && subscription.provider !== 'creem') {
       await CreditService.expireSubscriptionCredits(subscription.userId)
     }
 
@@ -644,7 +644,7 @@ export class SubscriptionService {
     })
 
     // 濡傛灉璁㈤槄杩囨湡锛屾竻闄よ闃呯Н鍒?
-    if (status === SUBSCRIPTION_STATUS.EXPIRED) {
+    if (status === SUBSCRIPTION_STATUS.EXPIRED && subscription.provider !== 'creem') {
       await CreditService.expireSubscriptionCredits(subscription.userId);
     }
 
@@ -924,7 +924,7 @@ export class SubscriptionService {
         upgradeIdempotencyKey
       )
       const grantTime = new Date()
-      const shouldGrantCredits = !existingUpgradeGrant
+      const shouldGrantCredits = currentSubscription.provider !== 'creem' && !existingUpgradeGrant
 
       const updatedSubscription = await db.transaction(async (tx) => {
         const [subscriptionRecord] = await tx

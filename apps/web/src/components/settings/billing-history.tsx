@@ -1,23 +1,22 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
-import { 
-  CreditCard, 
-  FileText, 
-  Calendar, 
+import {
+  CreditCard,
+  FileText,
+  Calendar,
   Package,
   CheckCircle,
   XCircle,
   Clock,
   AlertCircle,
-  RefreshCw
+  RefreshCw,
 } from "lucide-react";
 import { apiFetch } from "@markless/shared/src/lib/http/client";
 import { formatAppCurrency, formatAppDateTime } from "@/lib/formatters";
+import { cn } from "@markless/shared/src/lib/utils";
 
 interface BillingOrder {
   id: string;
@@ -30,45 +29,73 @@ interface BillingOrder {
   createdAt: string | Date | null;
 }
 
-interface BillingHistoryProps {
-  dict: {
-    title: string;
-    description: string;
-    noRecords: string;
-    upgradeMessage: string;
-    retry: string;
-    loading: string;
-    loadFailed: string;
-    table: {
-      date: string;
-      description: string;
-      amount: string;
-      status: string;
-      action: string;
-          view: string;
-    };
-    status: {
-      pending: string;
-      paid: string;
-      failed: string;
-      cancelled: string;
-      refunded: string;
-    };
+interface BillingHistoryDict {
+  title: string;
+  description: string;
+  noRecords: string;
+  upgradeMessage: string;
+  retry: string;
+  loading: string;
+  loadFailed: string;
+  status: {
+    pending: string;
+    paid: string;
+    failed: string;
+    cancelled: string;
+    refunded: string;
   };
-  locale: string;
 }
 
-export function BillingHistory({ dict, locale }: BillingHistoryProps) {
+interface BillingHistoryProps {
+  dict: BillingHistoryDict;
+  locale: string;
+  embedded?: boolean;
+}
+
+function getStatusIcon(status: string) {
+  switch (status) {
+    case "paid":
+      return <CheckCircle className="size-4 text-emerald-500" />;
+    case "pending":
+      return <Clock className="size-4 text-amber-500" />;
+    case "failed":
+      return <XCircle className="size-4 text-red-500" />;
+    case "cancelled":
+      return <AlertCircle className="size-4 text-muted-foreground" />;
+    case "refunded":
+      return <RefreshCw className="size-4 text-primary" />;
+    default:
+      return <Clock className="size-4 text-muted-foreground" />;
+  }
+}
+
+function getStatusBadgeVariant(status: string) {
+  switch (status) {
+    case "paid":
+      return "default" as const;
+    case "pending":
+      return "secondary" as const;
+    case "failed":
+      return "destructive" as const;
+    case "cancelled":
+      return "outline" as const;
+    case "refunded":
+      return "secondary" as const;
+    default:
+      return "secondary" as const;
+  }
+}
+
+export function BillingHistory({ dict, locale, embedded = false }: BillingHistoryProps) {
   const [orders, setOrders] = useState<BillingOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 获取账单历史
   const fetchBillingHistory = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      
+
       const response = await apiFetch("/api/orders?limit=50");
       const data = await response.json();
 
@@ -88,43 +115,6 @@ export function BillingHistory({ dict, locale }: BillingHistoryProps) {
     fetchBillingHistory();
   }, [fetchBillingHistory]);
 
-  // 获取状态图标
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case "paid":
-        return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case "pending":
-        return <Clock className="h-4 w-4 text-yellow-500" />;
-      case "failed":
-        return <XCircle className="h-4 w-4 text-red-500" />;
-      case "cancelled":
-        return <AlertCircle className="h-4 w-4 text-gray-500" />;
-      case "refunded":
-        return <RefreshCw className="h-4 w-4 text-blue-500" />;
-      default:
-        return <Clock className="h-4 w-4 text-gray-500" />;
-    }
-  };
-
-  // 获取状态标签样式
-  const getStatusBadgeVariant = (status: string) => {
-    switch (status) {
-      case "paid":
-        return "default";
-      case "pending":
-        return "secondary";
-      case "failed":
-        return "destructive";
-      case "cancelled":
-        return "outline";
-      case "refunded":
-        return "secondary";
-      default:
-        return "secondary";
-    }
-  };
-
-  // 获取状态文本
   const getStatusText = (status: string) => {
     switch (status) {
       case "pending":
@@ -142,127 +132,103 @@ export function BillingHistory({ dict, locale }: BillingHistoryProps) {
     }
   };
 
-  // 格式化日期
   const formatDate = (date: string | Date | null) => {
     if (!date) return "-";
-    
     return formatAppDateTime(date, locale);
   };
 
-  // 格式化金额
   const formatAmount = (amount: string, currency: string) => {
     const numAmount = parseFloat(amount);
     return formatAppCurrency(numAmount, currency || "USD", locale);
   };
 
+  const shellClass = cn(
+    "overflow-hidden rounded-xl border border-border bg-card shadow-sm",
+    !embedded && "p-6",
+  );
+
   if (loading) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{dict.title}</CardTitle>
-          <CardDescription>{dict.description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center py-8">
-            <Clock className="h-6 w-6 animate-spin mr-2" />
-            <span className="text-muted-foreground">{dict.loading}</span>
-          </div>
-        </CardContent>
-      </Card>
+      <div className={shellClass}>
+        <div className="flex items-center justify-center py-10">
+          <Clock className="mr-2 size-6 animate-spin text-muted-foreground" />
+          <span className="text-muted-foreground">{dict.loading}</span>
+        </div>
+      </div>
     );
   }
 
   if (error) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{dict.title}</CardTitle>
-          <CardDescription>{dict.description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <p className="text-destructive mb-4">{error}</p>
-            <Button onClick={fetchBillingHistory}>{dict.retry}</Button>
-          </div>
-        </CardContent>
-      </Card>
+      <div className={shellClass}>
+        <div className="py-10 text-center">
+          <p className="mb-4 text-destructive">{error}</p>
+          <Button type="button" onClick={fetchBillingHistory}>
+            {dict.retry}
+          </Button>
+        </div>
+      </div>
     );
   }
 
   if (orders.length === 0) {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>{dict.title}</CardTitle>
-          <CardDescription>{dict.description}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="text-center py-8">
-            <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-            <p className="text-neutral-600 dark:text-neutral-400">
-              {dict.noRecords}
-            </p>
-            <p className="text-sm text-neutral-500 dark:text-neutral-500 mt-1">
-              {dict.upgradeMessage}
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className={shellClass}>
+        <div className="py-12 text-center">
+          <FileText className="mx-auto mb-4 size-12 text-muted-foreground" />
+          <p className="text-muted-foreground">{dict.noRecords}</p>
+          <p className="mt-1 text-sm text-muted-foreground/80">{dict.upgradeMessage}</p>
+        </div>
+      </div>
     );
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{dict.title}</CardTitle>
-        <CardDescription>{dict.description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-4">
-          {orders.map((order, index) => (
-            <div key={order.id}>
-              <div className="flex items-center justify-between p-4 rounded-lg border border-neutral-200 bg-card dark:border-border dark:bg-card hover:shadow-md transition-shadow">
-                <div className="flex items-center gap-4 flex-1">
-                  <div className="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900">
-                    <CreditCard className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+    <div className={shellClass}>
+      <div className="divide-y divide-border">
+        {orders.map((order) => (
+          <div
+            key={order.id}
+            className="p-4 transition-colors hover:bg-muted/30 sm:p-5"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex min-w-0 flex-1 items-center gap-4">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-primary">
+                  <CreditCard className="size-5" aria-hidden />
+                </div>
+
+                <div className="min-w-0 flex-1">
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <h4 className="font-semibold text-foreground">{order.productName}</h4>
+                    <Badge
+                      variant={getStatusBadgeVariant(order.status)}
+                      className="flex items-center gap-1"
+                    >
+                      {getStatusIcon(order.status)}
+                      {getStatusText(order.status)}
+                    </Badge>
                   </div>
-                  
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <h4 className="font-semibold text-neutral-900 dark:text-foreground">
-                        {order.productName}
-                      </h4>
-                      <Badge variant={getStatusBadgeVariant(order.status)} className="flex items-center gap-1">
-                        {getStatusIcon(order.status)}
-                        {getStatusText(order.status)}
-                      </Badge>
-                    </div>
-                    
-                    <div className="flex items-center gap-4 text-sm text-neutral-600 dark:text-neutral-400">
-                      <div className="flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        <span>{formatDate(order.paidAt || order.createdAt)}</span>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Package className="h-3 w-3" />
-                        <span>{order.orderNumber}</span>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  <div className="text-right">
-                    <p className="text-lg font-bold text-neutral-900 dark:text-foreground">
-                      {formatAmount(order.amount, order.currency)}
-                    </p>
+
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="size-3 shrink-0" aria-hidden />
+                      {formatDate(order.paidAt || order.createdAt)}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Package className="size-3 shrink-0" aria-hidden />
+                      {order.orderNumber}
+                    </span>
                   </div>
                 </div>
               </div>
-              
-              {index < orders.length - 1 && <Separator className="my-2" />}
+
+              <p className="shrink-0 text-lg font-semibold tabular-nums text-foreground">
+                {formatAmount(order.amount, order.currency)}
+              </p>
             </div>
-          ))}
-        </div>
-      </CardContent>
-    </Card>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

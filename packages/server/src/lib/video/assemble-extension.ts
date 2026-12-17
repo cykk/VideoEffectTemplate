@@ -59,16 +59,19 @@ async function checkRemoteVideo(url: string, maxDurationSeconds: number): Promis
 
 export async function assembleVideoExtension(input: AssembleVideoExtensionInput) {
   const source = input.sourceMetadata
+  const probeStartedAt = Date.now()
   const generated = await checkRemoteVideo(input.generatedUrl,
     input.outputMode === 'continuation'
       ? input.requestedExtensionSeconds + 1
       : source.durationSeconds + input.requestedExtensionSeconds + 1)
+  const probeMs = Date.now() - probeStartedAt
   const directory = await mkdtemp(join(tmpdir(), 'video-extension-'))
   const outputPath = join(directory, 'extended.mp4')
 
   try {
     const width = Math.max(2, Math.floor(input.targetWidth / 2) * 2)
     const height = Math.max(2, Math.floor(input.targetHeight / 2) * 2)
+    const encodeStartedAt = Date.now()
     if (input.outputMode === 'full_video') {
       await runProcess('ffmpeg', [
         '-nostdin', '-y', '-i', input.generatedUrl,
@@ -99,8 +102,12 @@ export async function assembleVideoExtension(input: AssembleVideoExtensionInput)
     if (outputStat.size <= 0 || outputStat.size > input.maxOutputBytes) {
       throw new Error('Final video exceeds the configured output size limit')
     }
+    const encodeMs = Date.now() - encodeStartedAt
+    const uploadStartedAt = Date.now()
     await uploadStreamToR2(createReadStream(outputPath), input.outputKey, 'video/mp4')
     return {
+      // 仅用于耗时日志，调用方必须在写入数据库前把它拆出去
+      timings: { probeMs, encodeMs, uploadMs: Date.now() - uploadStartedAt, outputBytes: outputStat.size },
       durationSeconds: input.outputMode === 'full_video' ? generated.durationSeconds : source.durationSeconds + generated.durationSeconds,
       width,
       height,

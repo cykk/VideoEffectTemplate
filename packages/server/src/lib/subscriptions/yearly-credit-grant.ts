@@ -44,7 +44,8 @@ export async function processYearlySubscriptionCreditGrants(
       and(
         eq(userSubscriptions.status, "active"),
         eq(userSubscriptions.interval, "year"),
-        ne(userSubscriptions.provider, "waffo")
+        ne(userSubscriptions.provider, "waffo"),
+        ne(userSubscriptions.provider, "creem")
       )
     );
 

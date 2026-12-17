@@ -59,11 +59,22 @@ process.env.NEXT_PUBLIC_APP_URL = 'https://api.example.com';
 let db, pg, schema, jobs, uploads, musicVideoUploads;
 const storedObjects = new Set();
 let requestPrediction = async () => ({ id: 'pred-123', status: 'starting' });
+const creem = {
+  reverse: async () => ({ id: 'txn-reverse' }),
+  account: async () => ({ name: 'generation', status: 'active' }),
+  balance: async () => 100,
+};
 before(async () => {
   ({ db, pg, schema } = await testDatabase());
   mocks.set('@markless/server/src/lib/replicate/request', {
     requestReplicatePrediction: (...args) => requestPrediction(...args),
     getReplicatePrediction: async () => { throw new Error('Unexpected prediction lookup'); },
+  });
+  mocks.set('@markless/server/src/lib/payments/creem/credits', {
+    debitAccount: async () => { throw new Error('Unexpected Creem debit'); },
+    reverseTransaction: (...args) => creem.reverse(...args),
+    getCreditAccount: (...args) => creem.account(...args),
+    getCreditAccountBalance: (...args) => creem.balance(...args),
   });
   mocks.set('@markless/server/src/lib/ai/output', {
     persistAiOutput: async (_userId, _jobId, output, expectedType) =>
@@ -320,4 +331,169 @@ test('image single job rejects missing prompt or image without charging', async 
     /invalid/,
   );
   assert.equal((await account()).totalBalance, 100);
+});
+
+// ── Creem 退款状态机 ──
+async function creemFailedJob() {
+  const { eq } = require('drizzle-orm');
+  await db.update(schema.users).set({ creemCreditAccountId: 'acct-1' }).where(eq(schema.users.id, 'user'));
+  await db.update(schema.userCredits).set({ purchasedCredits: 75, totalBalance: 75, totalSpent: 25 });
+  const [job] = await db.insert(schema.aiJobs).values({
+    id: 'creem-job-0001', userId: 'user', requestKey: 'creem-request-1', featureKey: 'image', modelVersion: 'a'.repeat(64),
+    status: 'submitting', credits: 25, creditBreakdown: { subscription: 0, bonus: 0, purchased: 25 },
+    input: { prompt: 'A house' }, creemDebitId: 'txn-debit-1',
+  }).returning();
+  return job;
+}
+
+async function clearRefundLease(id) {
+  const { eq } = require('drizzle-orm');
+  await db.update(schema.aiJobs).set({ refundClaimedAt: null }).where(eq(schema.aiJobs.id, id));
+}
+
+test('Creem refund failure keeps the job failed and retries without losing the reservation state', async () => {
+  const job = await creemFailedJob();
+  let reverseCalls = 0;
+  creem.reverse = async () => { reverseCalls++; throw new Error('Creem credits API POST failed: 503 unavailable'); };
+  try {
+    const failed = await jobs.releaseAiJob(job.id, 'replicate_invalid_input', undefined, '422 invalid');
+    assert.equal(failed.status, 'failed');
+    assert.equal(failed.refundStatus, 'pending');
+    assert.equal(failed.refundAttempts, 1);
+    assert.equal(failed.errorDetail, '422 invalid');
+    assert.equal((await account()).totalBalance, 75);
+
+    creem.reverse = async () => { reverseCalls++; return { id: 'txn-reverse' }; };
+    await clearRefundLease(job.id);
+    const settled = await jobs.settleCreemRefund(job.id);
+    assert.equal(settled.refundStatus, 'done');
+    assert.equal(settled.refundAttempts, 2);
+    assert.equal((await account()).totalBalance, 100);
+    assert.equal(reverseCalls, 2);
+    await clearRefundLease(job.id);
+    await jobs.settleCreemRefund(job.id);
+    assert.equal(reverseCalls, 2);
+    const release = (await db.select().from(schema.creditTransactions)).filter(row => row.idempotencyKey === 'ai:release:' + job.id);
+    assert.equal(release.length, 1);
+  } finally {
+    creem.reverse = async () => ({ id: 'txn-reverse' });
+  }
+});
+
+test('Creem reverse is never repeated once it succeeded, even if the local mirror fails first', async () => {
+  const job = await creemFailedJob();
+  let reverseCalls = 0;
+  let walletOnline = false;
+  creem.reverse = async () => { reverseCalls++; return { id: 'txn-reverse' }; };
+  creem.balance = async () => { if (!walletOnline) throw new Error('wallet timeout'); return 100; };
+  try {
+    const pending = await jobs.releaseAiJob(job.id, 'replicate_rejected');
+    assert.equal(pending.refundStatus, 'pending');
+    assert.ok(pending.creemReversedAt);
+    assert.equal(reverseCalls, 1);
+    assert.equal((await account()).totalBalance, 75);
+
+    walletOnline = true;
+    await clearRefundLease(job.id);
+    const settled = await jobs.settleCreemRefund(job.id);
+    assert.equal(settled.refundStatus, 'done');
+    assert.equal(reverseCalls, 1);
+    assert.equal((await account()).totalBalance, 100);
+  } finally {
+    creem.reverse = async () => ({ id: 'txn-reverse' });
+    creem.balance = async () => 100;
+  }
+});
+
+test('Creem refund marks the job for manual action after the retry limit and admin retry resets it', async () => {
+  const job = await creemFailedJob();
+  creem.reverse = async () => { throw new Error('Creem down'); };
+  try {
+    await jobs.releaseAiJob(job.id, 'replicate_rejected');
+    let latest;
+    for (let attempt = 2; attempt <= 8; attempt++) {
+      await clearRefundLease(job.id);
+      latest = await jobs.settleCreemRefund(job.id);
+    }
+    assert.equal(latest.refundStatus, 'failed');
+    assert.equal(latest.refundAttempts, 8);
+    assert.equal((await jobs.getAiJobsWithRefundIssues()).length, 1);
+
+    creem.reverse = async () => ({ id: 'txn-reverse' });
+    const retried = await jobs.retryCreemRefund(job.id);
+    assert.equal(retried.refundStatus, 'done');
+    assert.equal((await account()).totalBalance, 100);
+    assert.equal(await jobs.retryCreemRefund(job.id), null);
+  } finally {
+    creem.reverse = async () => ({ id: 'txn-reverse' });
+  }
+});
+
+test('pending Creem refunds are swept by reconciliation and public jobs hide diagnostics', async () => {
+  const job = await creemFailedJob();
+  creem.reverse = async () => { throw new Error('Creem down'); };
+  try { await jobs.releaseAiJob(job.id, 'replicate_rejected', undefined, '422 detail'); }
+  finally { creem.reverse = async () => ({ id: 'txn-reverse' }); }
+  const { eq } = require('drizzle-orm');
+  await db.update(schema.aiJobs).set({ refundClaimedAt: new Date(Date.now() - 10 * 60000) })
+    .where(eq(schema.aiJobs.id, job.id));
+  const result = await jobs.reconcileAiJobs();
+  assert.equal(result.refunds.settled, 1);
+  assert.equal((await account()).totalBalance, 100);
+  const publicJob = jobs.toPublicAiJob(await jobs.getAiJob('user', job.id));
+  assert.equal(publicJob.refundStatus, 'done');
+  assert.equal('errorDetail' in publicJob, false);
+  assert.equal('refundError' in publicJob, false);
+});
+
+test('Replicate errors are classified and redacted', () => {
+  const { summarizeReplicateError } = require('../../packages/server/src/lib/replicate/errors.ts');
+  const body = JSON.stringify({
+    title: 'Input validation failed',
+    detail: 'video: https://r2.example.com/private/a.mp4?X-Amz-Signature=abc is not valid',
+    invalid_fields: [{ field: 'input.aspect_ratio', description: 'secret=zzz', type: 'enum' }],
+  });
+  const summary = summarizeReplicateError(Object.assign(new Error('x'), { status: 422, body }));
+  assert.equal(summary.code, 'replicate_invalid_input');
+  assert.equal(summary.definitive, true);
+  assert.ok(!summary.errorDetail.includes('r2.example.com'));
+  assert.ok(!summary.errorDetail.includes('Signature'));
+  assert.match(summary.errorDetail, /aspect_ratio\(enum\)/);
+  assert.equal(summarizeReplicateError(Object.assign(new Error('x'), { status: 401 })).severity, 'platform');
+  assert.equal(summarizeReplicateError(Object.assign(new Error('x'), { status: 402 })).code, 'replicate_billing');
+  assert.equal(summarizeReplicateError(Object.assign(new Error('x'), { status: 404 })).code, 'replicate_model_missing');
+  const network = summarizeReplicateError(Object.assign(new Error('fetch failed'), { name: 'TimeoutError' }));
+  assert.equal(network.code, 'replicate_unreachable');
+  assert.equal(network.definitive, false);
+  assert.equal(summarizeReplicateError(Object.assign(new Error('x'), { status: 503 })).definitive, false);
+});
+
+test('video extension jobs are capped per user and finished jobs free a slot', async () => {
+  const { eq } = require('drizzle-orm');
+  const options = { extensionSeconds: 4, resolution: '720p', aspectRatio: '16:9' };
+  const submit = key => jobs.reserveAiJob('user', key, 'video-extend', {
+    videoKey: 'private/ai-video-extension-uploads/source.mp4', variantSlug: 'bytedance/seedance-2.0', options,
+  });
+  const ids = ['cap-job-0000001', 'cap-job-0000002', 'cap-job-0000003'];
+  for (const [index, id] of ids.entries()) {
+    await db.insert(schema.aiJobs).values({
+      id, userId: 'user', requestKey: 'cap-request-' + index + '-000', featureKey: 'video-extend',
+      modelVersion: 'e'.repeat(64), status: index === 0 ? 'processing' : 'assembling', credits: 35,
+      creditBreakdown: { subscription: 0, bonus: 0, purchased: 35 }, input: { variantSlug: 'bytedance/seedance-2.0', options },
+    });
+  }
+  const preflight = await jobs.preflightVideoExtensionCredits('user', 'bytedance/seedance-2.0', options);
+  assert.equal(preflight.activeLimitReached, true);
+  await assert.rejects(submit('cap-new-request-1'), /too_many_active/);
+  assert.equal((await account()).totalBalance, 100);
+
+  // unknown 状态（待人工核对）与已结束任务都不占名额
+  await db.update(schema.aiJobs).set({ status: 'unknown' }).where(eq(schema.aiJobs.id, ids[0]));
+  const created = await submit('cap-new-request-2');
+  assert.equal(created.created, true);
+  await assert.rejects(submit('cap-new-request-3'), /too_many_active/);
+  await db.update(schema.aiJobs).set({ status: 'succeeded' }).where(eq(schema.aiJobs.id, ids[1]));
+  assert.equal((await submit('cap-new-request-3')).created, true);
+  // 同一个 requestKey 重试返回已有任务，不受上限影响
+  assert.equal((await submit('cap-new-request-3')).created, false);
 });

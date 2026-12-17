@@ -14,8 +14,7 @@ interface CreditDisplayProps {
   /** 首屏积分（通常来自 bootstrap） */
   credits?: number;
   locale: Locale;
-  mode?: "marketing" | "app";
-  /** 由父级接管升级弹窗时传入（如工作台 Header） */
+  /** 由父级接管升级弹窗时传入（如 ProductTopBar） */
   onRequestPricing?: () => void;
   upgradeEntrySurface?: string;
 }
@@ -28,7 +27,6 @@ function isCreditsManagementPath(pathname: string | null): boolean {
 export function CreditDisplay({
   credits: initialCredits = 0,
   locale,
-  mode = "app",
   onRequestPricing,
   upgradeEntrySurface = "header_credit_badge",
 }: CreditDisplayProps) {
@@ -51,7 +49,7 @@ export function CreditDisplay({
 
   const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
   const credits = creditsData?.credits ?? initialCredits;
-  const pricingDisabled = mode !== "app" || isCreditsManagementPath(pathname);
+  const pricingDisabled = isCreditsManagementPath(pathname);
   const title = dictionary.pages.membership.page.header.manageCreditsTitle;
 
   const openPricing = () => {

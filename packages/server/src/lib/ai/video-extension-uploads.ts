@@ -102,6 +102,17 @@ export function resolveVideoExtensionUpload(token: unknown): VideoExtensionUploa
   return { key: `${VIDEO_EXTENSION_UPLOAD_PREFIX}${id}.${extension}`, modelSlug, contentType }
 }
 
+export function issueVideoExtensionReuseToken(key: unknown, modelSlug: unknown, contentType: unknown) {
+  if (typeof key !== 'string' || typeof modelSlug !== 'string' || typeof contentType !== 'string'
+    || !key.startsWith(VIDEO_EXTENSION_UPLOAD_PREFIX) || !allowedContentTypes.has(contentType)
+    || !getConfiguredModel(modelSlug)) return null
+  const match = /^private\/ai-video-extension-uploads\/([A-Za-z0-9_-]{21})\.(mp4|webm)$/.exec(key)
+  if (!match || (match[2] === 'webm') !== (contentType === 'video/webm')) return null
+  const expiresAtText = (Date.now() + UPLOAD_TTL_MS).toString(36)
+  return [match[1], expiresAtText, Buffer.from(modelSlug).toString('base64url'),
+    Buffer.from(contentType).toString('base64url'), sign(match[1], expiresAtText, modelSlug, contentType)].join('.')
+}
+
 export async function validateVideoExtensionUpload(token: unknown, variantSlug: string) {
   const upload = resolveVideoExtensionUpload(token)
   if (!upload || upload.modelSlug !== variantSlug) throw new Error('app.ai.jobs.error.invalid')

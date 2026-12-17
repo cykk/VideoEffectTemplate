@@ -55,9 +55,11 @@ export class CreemProvider implements IPaymentProvider {
     const locale = params.locale || defaultLocale
     const localePrefix = locale === defaultLocale ? "" : `/${locale}`
     const shouldReturnToTool = params.productType === "one_time" && !!params.returnTo
+    // Return to the page the user paid from; fall back to the home page.
+    // The global PaymentSuccessHandler settles the payment on whatever page this lands on.
     const successUrl = shouldReturnToTool
       ? new URL(`${baseUrl}${params.returnTo}`)
-      : new URL(`${baseUrl}${localePrefix}/dashboard`)
+      : new URL(`${baseUrl}${params.returnTo || localePrefix || "/"}`)
 
     if (shouldReturnToTool) {
       successUrl.searchParams.set("payment", "success")
@@ -67,9 +69,6 @@ export class CreemProvider implements IPaymentProvider {
       successUrl.searchParams.set("request_id", params.requestId)
       successUrl.searchParams.set("order_id", params.orderId)
       successUrl.searchParams.set("type", params.productType)
-      if (params.returnTo) {
-        successUrl.searchParams.set("return_to", params.returnTo)
-      }
     }
 
     // 构建metadata

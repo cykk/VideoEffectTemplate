@@ -41,7 +41,7 @@ const nextConfig: NextConfig = {
     unoptimized: process.env.NODE_ENV === "development" || process.env.CF_WORKERS === "1",
     remotePatterns: [
       { protocol: "https", hostname: "cdn.markless.dev" },
-      { protocol: "https", hostname: "assets.mp3totext.io" },
+      { protocol: "https", hostname: "assets.reeloop.app" },
       { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "avatars.githubusercontent.com" },
     ],

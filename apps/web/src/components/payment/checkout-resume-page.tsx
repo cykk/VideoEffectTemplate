@@ -9,7 +9,7 @@ import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { usePayment } from "@/hooks/use-payment";
 import {
   buildPricingUrl,
-  buildDashboardUrl,
+  buildWorkspaceHomeUrl,
   clearPendingCheckoutContext,
   clearPostAuthIntent,
   readPendingCheckoutContext,
@@ -92,7 +92,7 @@ export function CheckoutResumePage() {
     if (!bootstrap?.authenticated) {
       hasStartedRef.current = true;
       clearPostAuthIntent();
-      router.replace(buildDashboardUrl(locale));
+      router.replace(buildWorkspaceHomeUrl(locale));
       return;
     }
 

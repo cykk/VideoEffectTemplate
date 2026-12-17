@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown, ChevronUp, Copy, Download, Pencil, RefreshCcw, ZoomIn, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
-import type { ImageToVideoTaskCardDictionary } from "@markless/shared/src/i18n/types";
+import type { ImageToVideoTaskCardDictionary, WorkspaceStudioDictionary } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
 import { fetchPlaybackUrl, videoDownloadUrl } from "@/lib/ai-jobs-client";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -16,11 +16,18 @@ const PREVIEW_START_SECONDS = 0.1;
 interface WorkspaceVideoTaskCardProps {
   job: WorkspaceJobRow;
   copy: ImageToVideoTaskCardDictionary;
+  mediaCopy: WorkspaceStudioDictionary["tasks"]["media"];
+  mediaType: "image" | "video";
+  toolLabel: string;
+  statusLabel: string;
   modelLabel: string | null;
   inputImageUrl: string | null;
+  inputVideoUrl: string | null;
+  canReprompt: boolean;
   onReprompt: (job: WorkspaceJobRow) => void;
-  onOpen: (job: WorkspaceJobRow) => void;
+  onOpen: (job: WorkspaceJobRow, outputUrl: string) => void;
   onOpenSource: (url: string) => void;
+  onOpenSourceVideo: (url: string) => void;
 }
 
 function formatTime(value: string): string {
@@ -37,11 +44,18 @@ function formatTime(value: string): string {
 export function WorkspaceVideoTaskCard({
   job,
   copy,
+  mediaCopy,
+  mediaType,
+  toolLabel,
+  statusLabel,
   modelLabel,
   inputImageUrl,
+  inputVideoUrl,
+  canReprompt,
   onReprompt,
   onOpen,
   onOpenSource,
+  onOpenSourceVideo,
 }: WorkspaceVideoTaskCardProps) {
   const running = !isTerminalJobStatus(job.status);
   const succeeded = job.status === "succeeded";
@@ -124,7 +138,7 @@ export function WorkspaceVideoTaskCard({
   };
 
   const handleMouseEnter = () => {
-    if (!succeeded || !playbackUrl) return;
+    if (mediaType !== "video" || !succeeded || !playbackUrl) return;
     hoverTimerRef.current = setTimeout(() => void startPreview(), HOVER_PREVIEW_DELAY_MS);
   };
 
@@ -158,7 +172,8 @@ export function WorkspaceVideoTaskCard({
     }
   };
 
-  const showSource = Boolean(inputImageUrl) && !sourceFailed;
+  const showSourceImage = Boolean(inputImageUrl) && !sourceFailed;
+  const showSourceVideo = Boolean(inputVideoUrl);
 
   return (
     <div className="group/card w-full overflow-hidden rounded-xl border border-white/[0.05] bg-elevated shadow-xl">
@@ -168,7 +183,7 @@ export function WorkspaceVideoTaskCard({
           |
         </span>
         <div className="rounded-[4px] border border-white/10 bg-white/[0.02] px-2 py-0.5">
-          <span className="whitespace-nowrap text-xs text-neutral-400">{copy.toolName}</span>
+          <span className="whitespace-nowrap text-xs text-neutral-400">{toolLabel}</span>
         </div>
         {modelLabel ? (
           <div className="rounded-[4px] border border-white/10 bg-white/[0.02] px-2 py-0.5">
@@ -184,13 +199,13 @@ export function WorkspaceVideoTaskCard({
         <div
           className={cn(
             "group/video relative w-full overflow-hidden rounded-xl border border-white/5 bg-black/40 shadow-inner",
-            succeeded && "cursor-pointer",
+            succeeded && playbackUrl && "cursor-pointer",
           )}
           style={{ aspectRatio: "16/9" }}
           onMouseEnter={handleMouseEnter}
           onMouseLeave={handleMouseLeave}
           onClick={() => {
-            if (succeeded) onOpen(job);
+            if (succeeded && playbackUrl) onOpen(job, playbackUrl);
           }}
         >
           <div className="relative h-full w-full overflow-hidden bg-neutral-900">
@@ -208,7 +223,7 @@ export function WorkspaceVideoTaskCard({
               </div>
             ) : null}
 
-            {succeeded && playbackUrl ? (
+            {succeeded && playbackUrl && mediaType === "video" ? (
               <div className="absolute inset-0 z-10">
                 <video
                   ref={videoRef}
@@ -223,6 +238,17 @@ export function WorkspaceVideoTaskCard({
               </div>
             ) : null}
 
+            {succeeded && playbackUrl && mediaType === "image" ? (
+              <div className="absolute inset-0 z-10 overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={playbackUrl} alt={mediaCopy.imagePreviewAlt} loading="lazy"
+                  className="absolute inset-0 size-full scale-125 object-cover opacity-45 blur-2xl" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={playbackUrl} alt={mediaCopy.imagePreviewAlt} loading="lazy"
+                  className="absolute inset-0 size-full object-contain" />
+              </div>
+            ) : null}
+
             {running || failed ? <div className="pointer-events-none absolute inset-0 z-30 bg-white/5" /> : null}
 
             {running ? (
@@ -231,7 +257,7 @@ export function WorkspaceVideoTaskCard({
                   <div className="flex items-center gap-2 rounded-full border border-white/10 bg-black/60 px-4 py-2 shadow-xl backdrop-blur-md animate-in fade-in zoom-in duration-300">
                     <LoaderCircle className="h-3.5 w-3.5 animate-spin text-indigo-400" aria-hidden="true" />
                     <span className="text-[13px] font-medium text-white/90">
-                      {copy.generating}{" "}
+                      {statusLabel}{" "}
                       <span className="ml-1 font-mono text-[11px] text-white/50">
                         {copy.elapsed.replace("{seconds}", String(elapsedSeconds))}
                       </span>
@@ -251,7 +277,7 @@ export function WorkspaceVideoTaskCard({
               <div className="absolute inset-0 z-40 flex flex-col items-center justify-center bg-black/40 p-4 text-center backdrop-blur-[2px]">
                 <div className="flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 duration-500">
                   <h3 className="mb-4 text-[13px] font-medium text-white drop-shadow-md">{copy.failed}</h3>
-                  <button
+                  {canReprompt ? <button
                     type="button"
                     onClick={(event) => {
                       event.stopPropagation();
@@ -261,13 +287,13 @@ export function WorkspaceVideoTaskCard({
                   >
                     <RefreshCcw className="h-3.5 w-3.5 transition-transform duration-500 group-hover/retry:rotate-180" aria-hidden="true" />
                     {copy.retry}
-                  </button>
+                  </button> : null}
                 </div>
               </div>
             ) : null}
           </div>
 
-          {succeeded ? (
+          {succeeded && playbackUrl ? (
             <div className="absolute right-3 top-3 z-30 flex -translate-y-1 items-center gap-2 opacity-0 transition-all duration-300 group-hover/video:translate-y-0 group-hover/video:opacity-100">
               <a
                 href={videoDownloadUrl(job.id)}
@@ -283,7 +309,7 @@ export function WorkspaceVideoTaskCard({
         </div>
       </div>
 
-      {!running ? (
+      {!running && canReprompt ? (
         <div className="group/workflow flex items-center gap-3 px-6 pb-4 pt-1">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -308,7 +334,7 @@ export function WorkspaceVideoTaskCard({
       ) : null}
 
       <div className="flex gap-4 border-t border-neutral-700/30 px-6 pb-6 pt-3">
-        {showSource && inputImageUrl ? (
+        {showSourceImage && inputImageUrl ? (
           <div className="flex-shrink-0">
             <button
               type="button"
@@ -327,6 +353,17 @@ export function WorkspaceVideoTaskCard({
               <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover/thumb:opacity-100">
                 <ZoomIn className="h-4 w-4 text-white drop-shadow-md" aria-hidden="true" />
               </div>
+            </button>
+          </div>
+        ) : null}
+
+        {showSourceVideo && inputVideoUrl ? (
+          <div className="flex-shrink-0">
+            <button type="button" onClick={() => onOpenSourceVideo(inputVideoUrl)}
+              className="group/source relative size-[52px] cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-neutral-950 shadow-lg ring-1 ring-white/5 transition-all active:scale-95"
+              aria-label={mediaCopy.sourceVideoTitle}>
+              <video src={inputVideoUrl} muted playsInline preload="metadata" aria-hidden="true" className="size-full object-cover" />
+              <span className="absolute inset-0 flex items-center justify-center bg-black/35 text-[9px] font-semibold text-white">{copy.sourceAlt}</span>
             </button>
           </div>
         ) : null}

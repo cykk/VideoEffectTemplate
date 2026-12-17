@@ -77,3 +77,11 @@ export function resolveMusicVideoAudioKey(token: unknown): string | null {
   return `${MUSIC_VIDEO_UPLOAD_PREFIX}${id}`
 }
 
+export function issueMusicVideoReuseToken(key: unknown) {
+  if (typeof key !== 'string' || !key.startsWith(MUSIC_VIDEO_UPLOAD_PREFIX)) return null
+  const match = /^private\/ai-audio-uploads\/([A-Za-z0-9_-]{21})$/.exec(key)
+  if (!match) return null
+  const expiresAtText = (Date.now() + 2 * 60 * 60 * 1000).toString(36)
+  return `${match[1]}.${expiresAtText}.${sign(match[1], expiresAtText)}`
+}
+

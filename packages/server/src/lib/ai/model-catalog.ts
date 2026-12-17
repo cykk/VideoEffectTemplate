@@ -166,6 +166,8 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
       'google/gemini-omni-1.2-flash': {
         name: 'Gemini Omni 1.2 Flash',
         version: 'af22a30c8609ad0448283a7d7187f0fda071c7f95d7d7fde270dba61a4ed0de8',
+        // Replicate 的 aspect_ratio 仅接受 16:9 / 9:16，且编辑视频时会被忽略；站内的 adaptive 不能转发
+        ignoredOptions: ['aspectRatio'],
         pricingRules: geminiOmniFlashExtensionCatalog.pricingRules,
         optionValues: {
           resolution: ['360p', '720p', '1080p', '4k'],

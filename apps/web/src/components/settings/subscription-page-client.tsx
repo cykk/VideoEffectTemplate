@@ -14,6 +14,7 @@ import { defaultLocale } from "@markless/shared/src/i18n";
 import { usePublicBrand } from "@/components/providers/public-brand-provider";
 import type { Locale } from "@markless/shared/src/i18n/types";
 import { formatAppCurrency, formatAppDate, formatAppNumber } from "@/lib/formatters";
+import { formatSubscriptionDisplayLabel } from "@/lib/format-subscription-display-label";
 import { WaffoManagement } from "./subscription/waffo-management";
 
 type SubscriptionDetailData = {
@@ -31,7 +32,13 @@ type SubscriptionDetailData = {
   } | null;
 };
 
-export function SubscriptionPageClient({ locale }: { locale: Locale }) {
+export function SubscriptionPageClient({
+  locale,
+  embedded = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+}) {
   const { supportEmail } = usePublicBrand();
   const { dictionary } = useLocale();
   const dict = dictionary.pages.membership.subscriptionPage;
@@ -40,8 +47,8 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
 
   if (!subscription) {
     return (
-      <div className="flex flex-col items-center justify-center py-12">
-        <h2 className="text-2xl font-bold mb-4">{dict.emptyState.title}</h2>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-border bg-card px-6 py-12 text-center shadow-sm">
+        <h3 className="mb-4 text-xl font-bold text-foreground">{dict.emptyState.title}</h3>
         <p className="text-neutral-500 mb-8">{dict.emptyState.description}</p>
         <Link href={locale === defaultLocale ? "/pricing" : `/${locale}/pricing`}>
           <Button>{dict.emptyState.cta}</Button>
@@ -60,9 +67,21 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
     ? formatAppDate(subscription.currentPeriodEnd, locale)
     : "-";
   const intervalLabel = subscription.interval === "year" ? dict.details.interval.year : dict.details.interval.month;
+  const planDisplayLabel =
+    formatSubscriptionDisplayLabel(locale, {
+      planId: subscription.planId,
+      interval: subscription.interval,
+      fallbackPlanName: subscription.planName,
+    }) ?? subscription.planName;
 
   return (
     <div>
+      {!embedded ? (
+        <div className="mb-6 sm:mb-8">
+          <h1 className="mb-2 text-2xl font-bold text-foreground">{dict.header.title}</h1>
+          <p className="text-base text-muted-foreground">{dict.header.description}</p>
+        </div>
+      ) : null}
       {isCancelScheduled && (
         <div className="mb-6">
           <Alert className="border-amber-500/20 bg-amber-500/10 text-amber-200">
@@ -78,11 +97,14 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
         </div>
       )}
 
-      <div className="mb-6 sm:mb-8">
-        <h1 className="mb-2 text-2xl font-bold text-foreground">{dict.header.title}</h1>
-        <p className="text-base text-neutral-400">{dict.header.description}</p>
-      </div>
-      {subscription.provider === 'waffo' && <WaffoManagement currentPlan={subscription.planId || ''} scheduled={Boolean(subscription.scheduledPlanId)} />}
+      {subscription.provider === "waffo" ? (
+        <div className={embedded ? "mb-4" : "mb-6"}>
+          <WaffoManagement
+            currentPlan={subscription.planId || ""}
+            scheduled={Boolean(subscription.scheduledPlanId)}
+          />
+        </div>
+      ) : null}
 
       <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-8">
@@ -92,7 +114,7 @@ export function SubscriptionPageClient({ locale }: { locale: Locale }) {
             </div>
             <div>
               <div className="flex items-center gap-3 mb-1">
-                <h2 className="text-2xl font-bold text-neutral-900 dark:text-foreground">{subscription.planName}</h2>
+                <h2 className="text-2xl font-bold text-neutral-900 dark:text-foreground">{planDisplayLabel}</h2>
                 <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${statusColor}`}>{statusLabel}</span>
               </div>
               <p className="text-neutral-500 dark:text-neutral-400">

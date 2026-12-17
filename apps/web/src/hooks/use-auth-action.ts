@@ -6,7 +6,7 @@ import { defaultLocale } from "@markless/shared/src/i18n";
 const POST_AUTH_INTENT_KEY = "post-auth-intent";
 const PENDING_CHECKOUT_CONTEXT_KEY = "pending-checkout-context";
 
-export type PostAuthIntent = "go_dashboard" | "resume_checkout" | "resume_upgrade";
+export type PostAuthIntent = "go_workspace" | "resume_checkout" | "resume_upgrade";
 
 export interface PendingCheckoutContext {
     productId: string;
@@ -44,12 +44,12 @@ export function buildMembershipUrl(locale?: string | null): string {
     return `/${locale}/settings/billing`;
 }
 
-export function buildDashboardUrl(locale?: string | null): string {
+export function buildWorkspaceHomeUrl(locale?: string | null): string {
     if (!locale || locale === defaultLocale) {
-        return "/dashboard";
+        return "/";
     }
 
-    return `/${locale}/dashboard`;
+    return `/${locale}`;
 }
 
 export function buildPricingUrl(locale?: string | null): string {
@@ -114,7 +114,7 @@ export function useAuthAction() {
      * 打开登录弹窗
      * 自动设置 OAuth 回调 URL 为当前页面
      */
-    const openLogin = useCallback((intent: PostAuthIntent = "go_dashboard", redirectTo?: string | null) => {
+    const openLogin = useCallback((intent: PostAuthIntent = "go_workspace", redirectTo?: string | null) => {
         setOAuthCallback(redirectTo);
         setPostAuthIntent(intent);
         setAuthMode('signin');
@@ -125,7 +125,7 @@ export function useAuthAction() {
      * 打开注册弹窗
      * 自动设置 OAuth 回调 URL 为当前页面
      */
-    const openSignUp = useCallback((intent: PostAuthIntent = "go_dashboard", redirectTo?: string | null) => {
+    const openSignUp = useCallback((intent: PostAuthIntent = "go_workspace", redirectTo?: string | null) => {
         setOAuthCallback(redirectTo);
         setPostAuthIntent(intent);
         setAuthMode('signup');
@@ -156,7 +156,7 @@ export function useAuthAction() {
 export function readPostAuthIntent(): PostAuthIntent | null {
     if (typeof window === "undefined") return null;
     const value = localStorage.getItem(POST_AUTH_INTENT_KEY);
-    return value === "go_dashboard" ||
+    return value === "go_workspace" || value === "go_dashboard" ? "go_workspace" :
         value === "resume_checkout" ||
         value === "resume_upgrade"
         ? value

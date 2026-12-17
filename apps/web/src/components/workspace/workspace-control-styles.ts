@@ -9,7 +9,7 @@ export const workspaceControlStyles = {
 
   /** Select 触发器 */
   selectTrigger:
-    "h-12 data-[size=default]:h-12 w-full cursor-pointer rounded-2xl border-neutral-700 bg-elevated text-base text-neutral-50 transition-colors hover:border-indigo-500 dark:bg-elevated dark:hover:bg-elevated",
+    "h-12 data-[size=default]:h-12 w-full cursor-pointer rounded-2xl border-neutral-700 bg-elevated text-base text-neutral-50 transition-colors hover:border-indigo-500 focus-visible:border-neutral-700 focus-visible:outline-none focus-visible:ring-0 data-[state=open]:border-indigo-500 dark:bg-elevated dark:hover:bg-elevated",
 
   /** Select 下拉面板（配合 position="popper" sideOffset={4}） */
   selectContent:

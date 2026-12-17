@@ -16,6 +16,11 @@ export default async function CreationsPage({ params }: { params: Promise<{ loca
   const dictionary = getDictionary(normalizedLocale);
 
   return (
-    <WorkspaceCreationsPage locale={normalizedLocale as Locale} dictionary={dictionary.tools.workspace.creations} />
+    <WorkspaceCreationsPage
+      locale={normalizedLocale as Locale}
+      dictionary={dictionary.tools.workspace.creations}
+      studioDictionary={dictionary.tools.workspace.studio}
+      cardDictionary={dictionary.tools.imageToVideo.interface.tasksPanel.card}
+    />
   );
 }

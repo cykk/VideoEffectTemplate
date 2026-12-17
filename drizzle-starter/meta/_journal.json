@@ -22,6 +22,34 @@
       "when": 1797340280352,
       "tag": "20261215131120_creem_genai_compliance",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797392030703,
+      "tag": "20261216033350_provider_credit_ledger",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797413660590,
+      "tag": "20261216093420_tricky_power_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797414513819,
+      "tag": "20261216094833_ai_job_refund_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797430566270,
+      "tag": "20261216141606_legal_hammerhead",
+      "breakpoints": true
     }
   ]
 }

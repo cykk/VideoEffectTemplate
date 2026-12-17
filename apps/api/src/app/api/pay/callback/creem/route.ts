@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { CreditService } from "@markless/server/src/lib/credits/service";
 import { OrderService } from "@markless/server/src/lib/orders/service";
 import { SubscriptionService } from "@markless/server/src/lib/subscriptions/service";
+import { grantCreemCredits, mirrorCreemCreditConsumption, mirrorCreemCreditGrant } from "@markless/server/src/lib/payments/creem/credit-mirror";
 import { SUBSCRIPTION_STATUS } from "@markless/shared/src/constants/subscription";
 import { getEnv } from "@markless/shared/src/lib/config/env";
 import {
@@ -466,6 +466,10 @@ async function handleCreemEvent(event: CreemEvent) {
       return handleCheckoutFailed(data as CreemCheckoutData);
     case "subscription.paid":
       return handleSubscriptionPaid(data as CreemSubscriptionData);
+    case "credits.granted":
+      return handleCreemCreditsEvent(data, 'grant');
+    case "credits.consumed":
+      return handleCreemCreditsEvent(data, 'consumption');
     case "subscription.active":
       return handleSubscriptionActive(data as CreemSubscriptionData);
     case "subscription.scheduled_cancel":
@@ -479,6 +483,27 @@ async function handleCreemEvent(event: CreemEvent) {
       console.log(`[Creem Webhook] Ignored event type: ${eventType}`);
       return { status: "ignored", eventType };
   }
+}
+
+async function handleCreemCreditsEvent(data: Record<string, unknown>, kind: 'grant' | 'consumption') {
+  const object = asRecord(data.object) ?? data
+  const transactionId = normalizeOptionalString(object.id)
+  const accountId = normalizeOptionalString(object.account_id)
+  const customerId = normalizeOptionalString(object.customer_id) ?? undefined
+  const amount = Number(object.amount_minor_units)
+  const reference = normalizeOptionalString(object.reference) ?? undefined
+  const occurredAt = parseCreemDate(object.occurred_at)
+  if (!transactionId || !accountId || !Number.isSafeInteger(amount) || amount <= 0) {
+    throw new CreemWebhookError('INVALID_CREDIT_EVENT', 'Invalid Creem credit event payload', 400, {
+      hasTransactionId: Boolean(transactionId),
+      hasAccountId: Boolean(accountId),
+      amount: object.amount_minor_units,
+    })
+  }
+  const event = { id: transactionId, accountId, customerId, amount, reference, occurredAt: occurredAt ?? undefined }
+  if (kind === 'grant') await mirrorCreemCreditGrant(event)
+  else await mirrorCreemCreditConsumption(event)
+  return { status: 'mirrored', transactionId, accountId, kind }
 }
 
 async function handleCheckoutCompleted(data: CreemCheckoutData) {
@@ -525,30 +550,7 @@ async function handleCheckoutCompleted(data: CreemCheckoutData) {
     hasSubscriptionObject: Boolean(subscription),
   });
 
-  if (productType === "one_time") {
-    const credits = parseInt((metadata.credits as string) || "0", 10);
-    const bonusCredits = parseInt(
-      (metadata.bonus_credits as string) || "0",
-      10
-    );
-
-    await CreditService.grantCredits({
-      userId,
-      amount: credits + bonusCredits,
-      source: "one_time",
-      type: "purchase",
-      orderId: order.id,
-      description: `Purchased ${credits} credits${
-        bonusCredits > 0 ? ` + ${bonusCredits} bonus` : ""
-      }`,
-      metadata: {
-        request_id: requestId,
-        order_id: order.id,
-        provider: "creem",
-      },
-      idempotencyKey: `order:${order.id}`,
-    });
-  } else if (productType === "subscription") {
+  if (productType === "subscription") {
     const subscriptionId =
       subscription?.id ||
       objectData.subscription_id ||
@@ -608,6 +610,20 @@ async function handleCheckoutCompleted(data: CreemCheckoutData) {
       currentPeriodStart,
       currentPeriodEnd,
     });
+  } else if (productType === "one_time") {
+    const bonusCredits = parseInt((metadata.bonus_credits as string) || "0", 10);
+    if (bonusCredits > 0) {
+      await grantCreemCredits({
+        userId,
+        amount: bonusCredits,
+        reference: `order:${order.id}:bonus`,
+        idempotencyKey: `order:${order.id}:bonus`,
+        source: 'bonus',
+        type: 'bonus',
+        description: `Bonus credits for order ${order.orderNumber}`,
+        metadata: { orderId: order.id, orderNumber: order.orderNumber },
+      });
+    }
   } else {
     throw new CreemWebhookError(
       "UNSUPPORTED_PRODUCT_TYPE",
@@ -624,7 +640,7 @@ async function handleCheckoutCompleted(data: CreemCheckoutData) {
   const locale = (metadata.locale as string) || "en";
   const redirectUrl =
     productType === "subscription"
-      ? `/${locale}/membership?new_subscription=true`
+      ? `/${locale}/settings/subscription`
       : `/${locale}/home?payment=success&type=one_time&credits=${
           metadata.credits || 0
         }`;

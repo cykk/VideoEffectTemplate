@@ -1,6 +1,8 @@
 import { Heading, Section, Text } from '@react-email/components';
 import * as React from 'react';
 import { getEmailDictionary } from '@markless/shared/src/emails/dictionary';
+import { formatEmailTemplate } from '@markless/shared/src/emails/format-email-template';
+import { BRAND_CONFIG } from '@markless/shared/src/lib/config/brand';
 import type { Locale } from '@markless/shared/src/i18n/types';
 import { getWebBaseUrl } from '@markless/shared/src/lib/config/urls';
 import { EmailFooter } from './components/email-footer';
@@ -13,6 +15,7 @@ export interface OtpCodeEmailProps {
     userEmail: string;
     appUrl?: string;
     locale?: Locale;
+    brandName?: string;
 }
 
 export function OtpCodeEmail({
@@ -20,18 +23,21 @@ export function OtpCodeEmail({
     userEmail,
     appUrl = getWebBaseUrl(),
     locale = 'en',
+    brandName = BRAND_CONFIG.primaryName,
 }: OtpCodeEmailProps) {
     const copy = getEmailDictionary(locale).otpCode;
+    const withBrand = (template: string) =>
+        formatEmailTemplate(template, { brandName, code });
 
     return (
-        <EmailLayout preview={copy.preview.replace('{code}', code)}>
-            <EmailHeader appUrl={appUrl} locale={locale} />
+        <EmailLayout preview={withBrand(copy.preview)}>
+            <EmailHeader appUrl={appUrl} locale={locale} brandName={brandName} />
 
             <Section style={styles.content}>
                 <Heading style={styles.title}>{copy.title}</Heading>
 
                 <Text style={styles.text}>
-                    {copy.requestPrefix}
+                    {withBrand(copy.requestPrefix)}
                     <strong>{userEmail}</strong>
                     {copy.requestSuffix}
                 </Text>
@@ -48,7 +54,7 @@ export function OtpCodeEmail({
                 <Text style={styles.footerText}>{copy.ignoreNotice}</Text>
             </Section>
 
-            <EmailFooter appUrl={appUrl} locale={locale} />
+            <EmailFooter appUrl={appUrl} locale={locale} brandName={brandName} />
         </EmailLayout>
     );
 }

@@ -40,6 +40,38 @@ export async function fetchVideoExtensionModels(): Promise<VideoExtensionModel[]
   return payload.models as VideoExtensionModel[]
 }
 
+export async function preflightVideoExtension(input: {
+  modelSlug: string
+  extensionSeconds: number
+  resolution: string
+  aspectRatio: string
+  generateAudio?: boolean
+  watermark?: boolean
+  publicVisibility?: boolean
+}): Promise<{ sufficient: boolean; activeLimitReached: boolean }> {
+  const response = await apiFetch('/api/ai/video-extend/preflight', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      modelSlug: input.modelSlug,
+      options: {
+        extensionSeconds: input.extensionSeconds,
+        resolution: input.resolution,
+        aspectRatio: input.aspectRatio,
+        ...(typeof input.generateAudio === 'boolean' ? { generateAudio: input.generateAudio } : {}),
+        ...(typeof input.watermark === 'boolean' ? { watermark: input.watermark } : {}),
+        ...(typeof input.publicVisibility === 'boolean' ? { publicVisibility: input.publicVisibility } : {}),
+      },
+    }),
+  })
+  const payload = await response.json().catch(() => null)
+  if (response.status === 401) throw new Error('auth')
+  if (!response.ok || typeof payload?.sufficient !== 'boolean') {
+    throw new Error(response.status === 400 ? 'invalid' : 'unavailable')
+  }
+  return { sufficient: payload.sufficient, activeLimitReached: payload.activeLimitReached === true }
+}
+
 export function uploadVideoForExtension(
   file: File,
   model: VideoExtensionModel,
@@ -134,6 +166,8 @@ export async function submitVideoExtension(input: {
   if (response.status === 402) throw new Error('credits')
   if (response.status === 400) throw new Error('invalid')
   if (response.status === 451) throw new Error('moderation_denied')
+  if (response.status === 429) throw new Error('tooManyActive')
+  if (response.status === 500) throw new Error('generic')
   throw new Error('unavailable')
 }
 

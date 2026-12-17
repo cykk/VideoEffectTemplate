@@ -2,11 +2,14 @@ import { and, eq } from 'drizzle-orm'
 import { db } from '@markless/server/src/lib/db/client'
 import { aiJobs } from '@markless/server/src/lib/db/schema/ai-jobs'
 import { buildWebhookUrl } from '@markless/shared/src/lib/config/urls'
-import { requestReplicatePrediction, type ReplicateRequestError } from '@markless/server/src/lib/replicate/request'
-import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
+import { requestReplicatePrediction } from '@markless/server/src/lib/replicate/request'
+import { logReplicateSubmissionFailure, summarizeReplicateError } from '@markless/server/src/lib/replicate/errors'
+import { deleteFromR2, getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
 import { getAiFeature, resolveAiFeatureRun } from './features'
 import { buildModelInput, aiWebhookToken, releaseAiJob } from './jobs'
 import { VIDEO_EXTENSION_FEATURE_KEY } from './video-extension'
+import { logAiJobStage } from './job-timing'
+import { publishAiJobUpdate } from './events'
 import { probeVideo } from '@markless/server/src/lib/video/probe'
 import { assembleVideoExtension } from '@markless/server/src/lib/video/assemble-extension'
 import type { VideoProbe } from '@markless/server/src/lib/video/probe'
@@ -15,7 +18,18 @@ type Prediction = { id?: string; status: string }
 
 export async function prepareAndSubmitVideoExtension(jobId: string) {
   const [job] = await db.select().from(aiJobs).where(eq(aiJobs.id, jobId))
-  if (!job || job.featureKey !== VIDEO_EXTENSION_FEATURE_KEY || job.status !== 'validating') return job ?? null
+  if (!job || job.featureKey !== VIDEO_EXTENSION_FEATURE_KEY) return job ?? null
+  if (job.status !== 'validating') {
+    // 重试时任务已被前一次尝试推进或结算；记录下来，避免 Trigger 面板里的 Success 掩盖真实状态
+    console.warn('[Video extension] Preparation skipped, job is not validating', {
+      jobId, status: job.status, hasPrediction: !!job.predictionId, errorCode: job.errorCode,
+    })
+    return job
+  }
+
+  const prepareStartedAt = Date.now()
+  // 此刻距任务创建的时间 = Trigger 排队 / 冷启动延迟
+  logAiJobStage('prepare_started', job)
 
   const input = job.input as {
     videoKey?: unknown
@@ -67,8 +81,11 @@ export async function prepareAndSubmitVideoExtension(jobId: string) {
   const [submittingJob] = await db.update(aiJobs).set({ input: storedInput, status: 'submitting', updatedAt: new Date() })
     .where(and(eq(aiJobs.id, jobId), eq(aiJobs.status, 'validating'))).returning()
   if (!submittingJob) return null
+  await publishAiJobUpdate(submittingJob)
 
+  const sourceValidatedMs = Date.now() - prepareStartedAt
   try {
+    const replicateStartedAt = Date.now()
     const prediction = await requestReplicatePrediction<Prediction>({
       version: run.version,
       input: modelInput,
@@ -76,21 +93,31 @@ export async function prepareAndSubmitVideoExtension(jobId: string) {
       webhook_events_filter: ['completed'],
     })
     if (!prediction.id) throw new Error('Missing prediction ID')
+    logAiJobStage('prepare_submitted', job, {
+      prepareMs: Date.now() - prepareStartedAt,
+      sourceValidatedMs,
+      replicateRequestMs: Date.now() - replicateStartedAt,
+    })
     const [updated] = await db.update(aiJobs).set({
       predictionId: prediction.id,
       status: ['succeeded', 'failed', 'canceled'].includes(prediction.status) ? 'processing_output' : prediction.status,
       updatedAt: new Date(),
     }).where(and(eq(aiJobs.id, jobId), eq(aiJobs.status, 'submitting'))).returning()
+    if (updated) await publishAiJobUpdate(updated)
     return updated ?? null
   } catch (error) {
-    const status = (error as ReplicateRequestError)?.status
-    if (typeof status === 'number' && status >= 400 && status < 500) {
-      await releaseAiJob(jobId, 'replicate_rejected')
+    const failure = summarizeReplicateError(error)
+    logReplicateSubmissionFailure({
+      jobId, featureKey: job.featureKey, variantSlug: input.variantSlug, version: run.version.slice(0, 8), phase: 'extension-submit',
+    }, failure)
+    if (failure.definitive) {
+      await releaseAiJob(jobId, failure.code, undefined, failure.errorDetail)
       return null
     }
     if (!job.predictionId) {
-      await db.update(aiJobs).set({ status: 'unknown', errorCode: 'extension_submission_unknown', updatedAt: new Date() })
-        .where(and(eq(aiJobs.id, jobId), eq(aiJobs.status, 'submitting')))
+      const [unknownJob] = await db.update(aiJobs).set({ status: 'unknown', errorCode: failure.code, errorDetail: failure.errorDetail,
+        updatedAt: new Date() }).where(and(eq(aiJobs.id, jobId), eq(aiJobs.status, 'submitting'))).returning()
+      if (unknownJob) await publishAiJobUpdate(unknownJob)
     }
     throw error
   }
@@ -116,10 +143,12 @@ export async function assembleVideoExtensionJob(jobId: string) {
     return null
   }
 
+  const assembleStartedAt = Date.now()
+  logAiJobStage('assemble_started', job)
   const sourceUrl = await getPresignedUrl(input.videoKey, 6 * 3600)
   const generatedUrl = await getPresignedUrl(output.key, 6 * 3600)
   const finalKey = `private/ai/${job.userId}/${job.id}/extended.mp4`
-  const assembled = await assembleVideoExtension({
+  const { timings, ...assembled } = await assembleVideoExtension({
     sourceUrl,
     generatedUrl,
     sourceMetadata: input.sourceMetadata,
@@ -139,6 +168,14 @@ export async function assembleVideoExtensionJob(jobId: string) {
     completedAt: new Date(),
     updatedAt: new Date(),
   }).where(and(eq(aiJobs.id, jobId), eq(aiJobs.status, 'assembling'))).returning()
+  if (updated) {
+    await publishAiJobUpdate(updated)
+    logAiJobStage('assemble_finished', job, { assembleMs: Date.now() - assembleStartedAt, ...timings })
+  } else {
+    await deleteFromR2(finalKey).catch((error) => {
+      console.error('[Video extension] Could not clean discarded assembly output', { jobId, error })
+    })
+  }
   return updated ?? null
 }
 

@@ -31,14 +31,14 @@ async function testDatabase() {
     mocks.set('@markless/server/src/lib/db/client', { db });
     return { db, pg, schema };
   }
-  const previous = JSON.parse(fs.readFileSync(path.join(root, 'drizzle/meta/20260917021114_snapshot.json'), 'utf8'));
-  const current = JSON.parse(fs.readFileSync(path.join(root, 'drizzle/meta/20261021034046_snapshot.json'), 'utf8'));
+  // 以迁移日志里最新的快照为准：既校验快照与 schema 一致，又用它直接建表
+  const journal = JSON.parse(fs.readFileSync(path.join(root, 'drizzle/meta/_journal.json'), 'utf8'));
+  const latest = journal.entries[journal.entries.length - 1].tag.split('_')[0];
+  const current = JSON.parse(fs.readFileSync(path.join(root, 'drizzle/meta', `${latest}_snapshot.json`), 'utf8'));
   const drift = await kit.generateMigration(current, kit.generateDrizzleJson(schema));
   if (drift.length) throw new Error('Migration snapshot does not match the current schema');
-  const statements = await kit.generateMigration(kit.generateDrizzleJson({}), previous);
+  const statements = await kit.generateMigration(kit.generateDrizzleJson({}), current);
   await pg.exec(statements.join('\n'));
-  await pg.exec(fs.readFileSync(path.join(root, 'drizzle/20261021000000_waffo_payments.sql'), 'utf8'));
-  await pg.exec(fs.readFileSync(path.join(root, 'drizzle/20261021034046_next_cargill.sql'), 'utf8'));
   const db = drizzle(pg, { schema: schema.schema });
   mocks.set('@markless/server/src/lib/db/client', { db });
   return { db, pg, schema };

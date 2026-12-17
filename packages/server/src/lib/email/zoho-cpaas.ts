@@ -24,6 +24,7 @@
  */
 
 import { getEmailDictionary } from '@markless/shared/src/emails/dictionary';
+import { formatEmailTemplate } from '@markless/shared/src/emails/format-email-template';
 import { renderOtpCodeEmail } from './renderer';
 import { BRAND_CONFIG } from "@markless/shared/src/lib/config/brand";
 import { getEnv } from "@markless/shared/src/lib/config/env";
@@ -173,7 +174,7 @@ async function sendEmailInternal(options: SendEmailOptions): Promise<void> {
     const { to, subject, htmlbody, textbody, replyTo, cc, bcc } = options;
     const bounceAddress = getCpaasEnv('BOUNCE_ADDRESS');
     const fromEmail = getCpaasEnv('FROM_EMAIL');
-    const fromName = getCpaasEnv('FROM_NAME') || getEmailDictionary('en').common.header.logo;
+    const fromName = getCpaasEnv('FROM_NAME') || BRAND_CONFIG.primaryName;
 
     const payload = {
         ...(bounceAddress && { bounce_address: bounceAddress }),
@@ -310,16 +311,17 @@ export async function sendOtpEmail(
     code: string
 ): Promise<void> {
     const locale = "en";
-    const { html, text } = await renderOtpCodeEmail(email, code, locale);
+    const brandName = BRAND_CONFIG.primaryName;
+    const { html, text } = await renderOtpCodeEmail(email, code, locale, brandName);
     const copy = getEmailDictionary(locale).otpCode;
     await sendEmail({
         to: email,
-        subject: copy.subject.replace('{code}', code),
+        subject: formatEmailTemplate(copy.subject, { brandName, code }),
         htmlbody: html,
         textbody: text,
         replyTo: BRAND_CONFIG.supportEmail ? {
             address: BRAND_CONFIG.supportEmail,
-            name: copy.senderName,
+            name: formatEmailTemplate(copy.senderName, { brandName }),
         } : undefined,
     });
 }
@@ -346,6 +348,6 @@ export function getConfigStatus() {
         apiKey: !!getCpaasEnv('API_KEY'),
         bounceAddress: !!getCpaasEnv('BOUNCE_ADDRESS'),
         fromEmail: !!getCpaasEnv('FROM_EMAIL'),
-        fromName: getCpaasEnv('FROM_NAME') || getEmailDictionary('en').common.header.logo,
+        fromName: getCpaasEnv('FROM_NAME') || BRAND_CONFIG.primaryName,
     };
 }

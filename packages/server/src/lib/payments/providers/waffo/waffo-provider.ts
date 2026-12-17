@@ -1,6 +1,7 @@
 import type { IPaymentProvider } from '../../core/payment-provider.interface'
 import type { CheckoutParams, CheckoutResult, WebhookResult } from '../../core/payment-types'
 import { getPaymentSuccessBaseUrl } from '@markless/shared/src/lib/config/urls'
+import { defaultLocale } from '@markless/shared/src/i18n/types'
 import { assertWaffoCheckoutReady, getWaffoProduct } from './config'
 import { waffoCustomerToken, waffoRequest } from './client'
 
@@ -12,14 +13,21 @@ export class WaffoProvider implements IPaymentProvider {
   async createCheckout(params: CheckoutParams): Promise<CheckoutResult> {
     const config = assertWaffoCheckoutReady()
     const productId = getWaffoProduct(params.productId, params.productType, params.userPricingTier)
-    const successUrl = new URL(params.returnTo || '/dashboard', getPaymentSuccessBaseUrl())
+    // Return to the page the user paid from; fall back to the locale home page.
+    // Tool-page credit packs are settled by CreditsAddedOverlay (payment=success);
+    // everything else is settled by the global PaymentSuccessHandler (request_id/order_id).
+    const localePrefix = params.locale && params.locale !== defaultLocale ? `/${params.locale}` : ''
+    const successUrl = new URL(params.returnTo || localePrefix || '/', getPaymentSuccessBaseUrl())
     if (successUrl.protocol !== 'https:') throw new Error('app.payments.checkout.error.unavailable')
-    successUrl.searchParams.set('order_id', params.orderId)
-    successUrl.searchParams.set('request_id', params.requestId)
-    successUrl.searchParams.set('type', params.productType)
-    successUrl.searchParams.set('payment', 'success')
-    successUrl.searchParams.set('payment_type', params.productType === 'one_time' ? 'credits' : 'subscription')
-    successUrl.searchParams.set('payment_request_id', params.requestId)
+    if (params.productType === 'one_time' && params.returnTo) {
+      successUrl.searchParams.set('payment', 'success')
+      successUrl.searchParams.set('payment_type', 'credits')
+      successUrl.searchParams.set('payment_request_id', params.requestId)
+    } else {
+      successUrl.searchParams.set('request_id', params.requestId)
+      successUrl.searchParams.set('order_id', params.orderId)
+      successUrl.searchParams.set('type', params.productType)
+    }
     if (params.customerEmail.trim().length > 64) throw new Error('app.payments.checkout.error.provider')
     const session = await waffoRequest<{ sessionId: string; checkoutUrl: string; expiresAt: string }>('/v1/actions/checkout/create-session', {
       productId, currency: params.currency.toUpperCase(),

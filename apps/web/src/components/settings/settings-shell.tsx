@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SettingsSidebar } from "@/components/settings/settings-sidebar";
+import { ProductTopBar } from "@/components/layout/product-top-bar";
 import type { Locale } from "@markless/shared/src/i18n/types";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
+import { useLocale } from "@/hooks";
 
 interface SettingsShellProps {
   children: React.ReactNode;
@@ -13,7 +15,9 @@ interface SettingsShellProps {
 
 export function SettingsShell({ children, locale }: SettingsShellProps) {
   const router = useRouter();
+  const { dictionary } = useLocale();
   const { data: bootstrap, loading, isFetched } = useUserBootstrap();
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   useEffect(() => {
     if (loading || !isFetched || !bootstrap) {
@@ -26,19 +30,28 @@ export function SettingsShell({ children, locale }: SettingsShellProps) {
   }, [bootstrap, isFetched, loading, locale, router]);
 
   if (loading || !isFetched || !bootstrap?.authenticated) {
-    return <div className="min-h-screen bg-background dark:bg-card" />;
+    return <div className="min-h-screen bg-studio-black" />;
   }
 
   return (
-    <div className="min-h-screen bg-background dark:bg-card">
-      <div className="flex">
-        <SettingsSidebar locale={locale} />
-        <main className="flex-1 lg:ml-0">
-          <div className="lg:hidden h-[60px]" />
-          <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">{children}</div>
+    <div className="workspace-theme flex h-[100dvh] flex-col overflow-hidden bg-studio-black text-neutral-50">
+      <ProductTopBar
+        locale={locale}
+        headerDictionary={dictionary.header}
+        onOpenMobileNav={() => setMobileNavOpen(true)}
+        upgradeEntrySurface="settings_product_top_bar_credits"
+      />
+
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <SettingsSidebar
+          locale={locale}
+          mobileOpen={mobileNavOpen}
+          onMobileOpenChange={setMobileNavOpen}
+        />
+        <main className="min-h-0 flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
     </div>
   );
 }
-

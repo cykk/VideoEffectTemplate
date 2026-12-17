@@ -101,7 +101,7 @@ export function NotificationCenter({
             <button
                 onClick={() => setIsOpen(!isOpen)}
                 className={cn(
-                    "group relative flex h-10 w-10 items-center justify-center rounded-full transition-colors cursor-pointer",
+                    "group relative flex size-9 items-center justify-center rounded-full transition-colors cursor-pointer",
                     isLight
                         ? "text-neutral-500 hover:bg-muted hover:text-foreground/80"
                         : "text-neutral-300 hover:bg-primary/10 hover:text-indigo-200"

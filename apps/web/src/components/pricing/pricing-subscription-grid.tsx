@@ -29,7 +29,7 @@ import { AuthModal } from "@/components/tools/auth-modal";
 import { useLocale } from "@/hooks/use-locale";
 import {
   buildCheckoutResumeUrl,
-  buildDashboardUrl,
+  buildWorkspaceHomeUrl,
   persistPendingCheckoutContext,
   useAuthAction,
   type PostAuthIntent,
@@ -99,12 +99,12 @@ export function PricingSubscriptionGrid({
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const { locale, dictionary: fullDictionary } = useLocale();
   const queryClient = useQueryClient();
-  const dashboardUrl = buildDashboardUrl(locale);
+  const workspaceHomeUrl = buildWorkspaceHomeUrl(locale);
   const checkoutResumeUrl = buildCheckoutResumeUrl(locale);
   const subscriptionManagementHref =
     locale === defaultLocale
-      ? "/settings/subscription"
-      : `/${locale}/settings/subscription`;
+      ? "/settings/billing#subscription"
+      : `/${locale}/settings/billing#subscription`;
   const { createCheckout } = usePayment();
   const { changePlan, isLoading: isChangingSubscription } = useSubscriptionChange();
   const {
@@ -329,7 +329,7 @@ export function PricingSubscriptionGrid({
   return (
     <>
       {fixedPeriod ? null : (
-        <div className={cn(embedded ? "mb-8" : "mb-10", billingToggleClassName)}>
+        <div className={cn(embedded ? "mb-6" : "mb-10", billingToggleClassName)}>
           <BillingToggle
             period={selectedPeriod}
             onPeriodChange={setSelectedPeriod}
@@ -449,6 +449,7 @@ export function PricingSubscriptionGrid({
               popularLabel={plan.popular ? dictionary.mostPopular : undefined}
               popular={!!plan.popular}
               planTier={plan.id}
+              compact={embedded}
               isSelected={selectedPlanId === plan.id}
               onSelect={() => setSelectedPlanId(plan.id)}
               isCurrentPlan={isCurrentPlan}
@@ -460,7 +461,7 @@ export function PricingSubscriptionGrid({
                 isFree
                   ? () => {
                       if (!bootstrapLoading && !isAuthenticated) {
-                        openLogin("go_dashboard", dashboardUrl);
+                        openLogin("go_workspace", workspaceHomeUrl);
                       }
                     }
                   : () => {

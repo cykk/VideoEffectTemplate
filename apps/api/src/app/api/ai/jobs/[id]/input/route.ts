@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import { auth } from '@markless/server/src/lib/auth/server'
 import { getAiJob } from '@markless/server/src/lib/ai/jobs'
 import { reissueAiUploadToken } from '@markless/server/src/lib/ai/uploads'
+import { issueVideoExtensionReuseToken } from '@markless/server/src/lib/ai/video-extension-uploads'
+import { issueMusicVideoReuseToken } from '@markless/server/src/lib/ai/music-video-uploads'
 import { getPresignedUrl, headR2Object } from '@markless/server/src/lib/storage/r2-storage'
 
 export const runtime = 'nodejs'
@@ -17,19 +19,58 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
   if (!session?.user?.id) return NextResponse.json({ ok: false }, { status: 401 })
   const { id } = await context.params
   const job = await getAiJob(session.user.id, id)
-  const keys = (job?.input as { imageKeys?: unknown } | undefined)?.imageKeys
-  const key = Array.isArray(keys) ? keys[0] : null
-  const issued = reissueAiUploadToken(key)
-  if (!job || !issued || typeof key !== 'string') return NextResponse.json({ ok: false }, { status: 404 })
+  const input = job?.input as { imageKeys?: unknown; videoKey?: unknown; audioKey?: unknown } | undefined
+  const imageKey = Array.isArray(input?.imageKeys) ? input.imageKeys[0] : null
+  const videoKey = typeof input?.videoKey === 'string' ? input.videoKey : null
+  const isOwnedExtensionVideo = videoKey !== null
+    && /^private\/ai-video-extension-uploads\/[A-Za-z0-9_-]{21}\.(?:mp4|webm)$/.test(videoKey)
+  const audioKey = typeof input?.audioKey === 'string' ? input.audioKey : null
+  const isOwnedMusicAudio = audioKey !== null && /^private\/ai-audio-uploads\/[A-Za-z0-9_-]{21}$/.test(audioKey)
+  const key = typeof imageKey === 'string' ? imageKey
+    : isOwnedExtensionVideo ? videoKey
+    : isOwnedMusicAudio ? audioKey : null
+  const issued = reissueAiUploadToken(imageKey)
+  if (!job || !key || (typeof imageKey === 'string' && !issued)) {
+    return NextResponse.json({ ok: false }, { status: 404 })
+  }
 
+  let metadata
   try {
-    await headR2Object(key)
+    metadata = await headR2Object(key)
   } catch {
+    return NextResponse.json({ ok: false }, { status: 404 })
+  }
+  if (isOwnedExtensionVideo && !metadata.contentType?.startsWith('video/')) {
+    return NextResponse.json({ ok: false }, { status: 404 })
+  }
+  if (isOwnedMusicAudio && !metadata.contentType?.startsWith('audio/')) {
     return NextResponse.json({ ok: false }, { status: 404 })
   }
 
   if (request.nextUrl.searchParams.get('format') === 'token') {
+    if (!issued) return NextResponse.json({ ok: false }, { status: 404 })
     return NextResponse.json({ ok: true, ...issued }, { headers: { 'Cache-Control': 'private, no-store' } })
+  }
+  if (request.nextUrl.searchParams.get('format') === 'video-token') {
+    if (!isOwnedExtensionVideo) return NextResponse.json({ ok: false }, { status: 404 })
+    const input = job.input as { variantSlug?: unknown } | null
+    const modelSlug = request.nextUrl.searchParams.get('modelSlug') ?? input?.variantSlug
+    const uploadToken = issueVideoExtensionReuseToken(key, modelSlug, metadata.contentType)
+    if (!uploadToken) return NextResponse.json({ ok: false }, { status: 404 })
+    return NextResponse.json({ ok: true, uploadToken, sourceBytes: metadata.contentLength }, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    })
+  }
+  if (request.nextUrl.searchParams.get('format') === 'audio-token') {
+    if (!isOwnedMusicAudio) return NextResponse.json({ ok: false }, { status: 404 })
+    const uploadToken = issueMusicVideoReuseToken(key)
+    if (!uploadToken) return NextResponse.json({ ok: false }, { status: 404 })
+    return NextResponse.json({ ok: true, uploadToken }, { headers: { 'Cache-Control': 'private, no-store' } })
+  }
+  if (request.nextUrl.searchParams.get('format') === 'json') {
+    return NextResponse.json({ ok: true, url: await getPresignedUrl(key, 300), contentType: metadata.contentType ?? null }, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    })
   }
   return NextResponse.redirect(await getPresignedUrl(key, 300), {
     headers: { 'Cache-Control': 'private, no-store' },

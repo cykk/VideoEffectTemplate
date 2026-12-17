@@ -7,11 +7,14 @@ import path from "node:path";
 import {
   REPO_ROOT,
   buildTargetContent,
+  createBuildContext,
   loadManifest,
   loadProfileValues,
   parseEnvFile,
-  resolveTargetValue,
+  resolveValueForTarget,
 } from "./lib.mjs";
+
+const LEGACY_PRODUCT_DOMAIN = /mp3totext/i;
 
 const PROFILE_TARGETS = {
   local: [".env.api.local", ".env.web.local", ".env.web.cloudflare"],
@@ -23,12 +26,46 @@ const PROFILE_TARGETS = {
   ],
 };
 
+function findLegacyDomainsInProduction(manifest) {
+  const errors = [];
+  const profileConfig = manifest.profiles?.production;
+  if (!profileConfig?.targets) {
+    return errors;
+  }
+
+  const sharedValues = loadProfileValues("production");
+  const buildContext = createBuildContext("production", manifest);
+  for (const [key, value] of Object.entries(sharedValues)) {
+    if (typeof value === "string" && LEGACY_PRODUCT_DOMAIN.test(value)) {
+      errors.push(`production values: ${key} still references legacy domain mp3totext`);
+    }
+  }
+
+  for (const [targetName, targetConfig] of Object.entries(profileConfig.targets)) {
+    if (Object.keys(targetConfig.overrides ?? {}).length > 0) {
+      errors.push(
+        `production/${targetName}: manifest must not define overrides (use env/values/production.json only)`,
+      );
+    }
+
+    const expected = buildTargetContent(targetName, targetConfig, sharedValues, buildContext);
+    if (LEGACY_PRODUCT_DOMAIN.test(expected)) {
+      errors.push(
+        `production/${targetName}: SSOT-generated content still contains mp3totext`,
+      );
+    }
+  }
+
+  return errors;
+}
+
 function collectIssues() {
   const manifest = loadManifest();
   const issues = { errors: [], warnings: [], info: [] };
 
   for (const [profile, profileConfig] of Object.entries(manifest.profiles ?? {})) {
     const sharedValues = loadProfileValues(profile);
+    const buildContext = createBuildContext(profile, manifest);
     const targets = profileConfig.targets ?? {};
 
     for (const [targetName, targetConfig] of Object.entries(targets)) {
@@ -39,7 +76,7 @@ function collectIssues() {
           issues.errors.push(`${profile}/${targetName}: duplicate key in keys list: ${key}`);
         }
         keySet.add(key);
-        const value = resolveTargetValue(key, sharedValues, targetConfig.overrides ?? {});
+        const value = resolveValueForTarget(key, targetConfig, sharedValues, buildContext);
         if (value === undefined) {
           issues.errors.push(`${profile}/${targetName}: missing value for ${key}`);
         }
@@ -51,7 +88,7 @@ function collectIssues() {
         continue;
       }
 
-      const expected = buildTargetContent(targetName, targetConfig, sharedValues);
+      const expected = buildTargetContent(targetName, targetConfig, sharedValues, buildContext);
       const onDisk = fs.readFileSync(absolutePath, "utf8").replace(/\r\n/g, "\n");
       const expectedNorm = expected.replace(/\r\n/g, "\n");
 
@@ -83,7 +120,7 @@ function collectIssues() {
     const keyToTargets = new Map();
     for (const [targetName, targetConfig] of Object.entries(targets)) {
       for (const key of targetConfig.keys ?? []) {
-        const value = resolveTargetValue(key, sharedValues, targetConfig.overrides ?? {});
+        const value = resolveValueForTarget(key, targetConfig, sharedValues, buildContext);
         if (!keyToTargets.has(key)) {
           keyToTargets.set(key, []);
         }
@@ -116,6 +153,7 @@ function compareImportBaseline() {
       continue;
     }
     const sharedValues = loadProfileValues(profile);
+    const buildContext = createBuildContext(profile, manifest);
 
     for (const relativePath of files) {
       const targetConfig = profileConfig.targets?.[relativePath];
@@ -131,7 +169,7 @@ function compareImportBaseline() {
       }
 
       const generated = parseEnvFile(
-        buildTargetContent(relativePath, targetConfig, sharedValues),
+        buildTargetContent(relativePath, targetConfig, sharedValues, buildContext),
       ).entries;
 
       // 若存在 .env.bak 可对比；否则用当前磁盘（已是 generated）
@@ -185,14 +223,15 @@ function findSharedTargetMismatches(manifest) {
     const profileConfig = manifest.profiles?.[profile];
     if (!profileConfig) continue;
     const sharedValues = loadProfileValues(profile);
+    const buildContext = createBuildContext(profile, manifest);
     const apiTarget = profileConfig.targets?.[apiPath];
     const webTarget = profileConfig.targets?.[webPath];
     if (!apiTarget || !webTarget) continue;
 
     const sharedKeys = apiTarget.keys.filter((key) => webTarget.keys.includes(key));
     for (const key of sharedKeys) {
-      const apiValue = resolveTargetValue(key, sharedValues, apiTarget.overrides ?? {});
-      const webValue = resolveTargetValue(key, sharedValues, webTarget.overrides ?? {});
+      const apiValue = resolveValueForTarget(key, apiTarget, sharedValues, buildContext);
+      const webValue = resolveValueForTarget(key, webTarget, sharedValues, buildContext);
       if (apiValue !== webValue) {
         warnings.push(
           `${profile}: api/web disagree on ${key} (should usually match for secrets and CREEM_SUBSCRIPTIONS)`,
@@ -207,6 +246,7 @@ function findSharedTargetMismatches(manifest) {
 function main() {
   const manifest = loadManifest();
   const issues = collectIssues();
+  issues.errors.push(...findLegacyDomainsInProduction(manifest));
   const baseline = compareImportBaseline();
   issues.warnings.push(...findOrphanValues(manifest));
   issues.warnings.push(...findSharedTargetMismatches(manifest));

@@ -69,7 +69,8 @@
             "OPENROUTER_MODEL",
             "OPENROUTER_BASE_URL",
             "OPENROUTER_HTTP_REFERER",
-            "OPENROUTER_X_TITLE"
+            "OPENROUTER_X_TITLE",
+            "NEXT_PUBLIC_PROJECT_NAME"
           ],
           "overrides": {
             "NEXT_PUBLIC_WEB_URL": "https://web.marklessdev.online",
@@ -122,6 +123,7 @@
           }
         },
         ".env.web.cloudflare": {
+          "inheritPublicUrlsFrom": "production",
           "keys": [
             "NEXT_PUBLIC_WEB_URL",
             "NEXT_PUBLIC_APP_URL",
@@ -133,13 +135,7 @@
             "NEXT_PUBLIC_GA_MEASUREMENT_ID"
           ],
           "overrides": {
-            "NEXT_PUBLIC_WEB_URL": "https://preview.mp3totext.io",
-            "NEXT_PUBLIC_APP_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_AUTH_BASE_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_APP_ENV": "production",
-            "NEXT_PUBLIC_BROWSER_API_BASE_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_BROWSER_AUTH_BASE_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_BROWSER_SSE_BASE_URL": "https://api.mp3totext.io"
+            "NEXT_PUBLIC_APP_ENV": "production"
           }
         }
       }
@@ -238,12 +234,7 @@
             "CREEM_ENABLED",
             "CREEM_SUBSCRIPTIONS",
             "CREEM_PACKS"
-          ],
-          "overrides": {
-            "NEXT_PUBLIC_BROWSER_API_BASE_URL": "https://mp3totext.io",
-            "NEXT_PUBLIC_BROWSER_SSE_BASE_URL": "https://mp3totext.io",
-            "NEXT_PUBLIC_GA_MEASUREMENT_ID": "G-HG9EYEMKEB"
-          }
+          ]
         },
         ".env.trigger.production": {
           "keys": [
@@ -262,12 +253,7 @@
             "NEXT_PUBLIC_BROWSER_SSE_BASE_URL",
             "NEXT_PUBLIC_APP_ENV",
             "NEXT_PUBLIC_GA_MEASUREMENT_ID"
-          ],
-          "overrides": {
-            "NEXT_PUBLIC_BROWSER_API_BASE_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_BROWSER_SSE_BASE_URL": "https://api.mp3totext.io",
-            "NEXT_PUBLIC_GA_MEASUREMENT_ID": ""
-          }
+          ]
         }
       }
     }

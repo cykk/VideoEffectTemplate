@@ -116,6 +116,7 @@ export interface HeaderDictionary {
     tools: string;
     login: string;
     signup: string;
+    workspace: string;
     languageSwitch: string;
     themeSwitch: string;
     lightTheme: string;
@@ -126,9 +127,7 @@ export interface HeaderDictionary {
         membership: string;
         myCreations: string;
         orders: string;
-        dashboard: string;
         billing: string;
-        subscription: string;
         account: string;
         adminMenu: string;
         signOut: string;
@@ -329,6 +328,7 @@ export interface WorkspaceCreationsDictionary {
     title: string;
     description: string;
     empty: string;
+    emptyFavorites: string;
     loadError: string;
     retry: string;
     status: {
@@ -336,6 +336,27 @@ export interface WorkspaceCreationsDictionary {
         succeeded: string;
         failed: string;
     };
+    mediaFilter: { all: string; videos: string; images: string };
+    favorites: string;
+    selectedCount: string;
+    select: string;
+    cancel: string;
+    delete: string;
+    download: string;
+    addToFavorites: string;
+    removeFromFavorites: string;
+    batchDeleted: string;
+    batchFavoriteUpdated: string;
+    batchDownloadStarted: string;
+    loadingMore: string;
+    endOfCreations: string;
+    deleteConfirm: { title: string; description: string; confirm: string; cancel: string };
+    deleteFailed: string;
+    downloadFailed: string;
+    favoriteFailed: string;
+    imagePreviewAlt: string;
+    createSimilarVideo: string;
+    createSimilarImage: string;
     filters: {
         all: string;
         raindance: string;
@@ -348,6 +369,7 @@ export interface WorkspaceCreationsDictionary {
         imageToVideo: string;
         musicVideo: string;
         videoExtend: string;
+        other: string;
     };
     actions: {
         download: string;
@@ -382,6 +404,7 @@ export interface ImageToVideoTaskCardDictionary {
     modalModel: string;
     modalDuration: string;
     modalAspectRatio: string;
+    modalResolution: string;
 }
 export interface ImageToVideoWorkspaceInterfaceDictionary {
     title: string;
@@ -572,6 +595,12 @@ export interface WorkspaceStudioDictionary {
         completed: string;
         failed: string;
         otherFeature: string;
+        media: {
+            imagePreviewAlt: string;
+            imagePreviewTitle: string;
+            imageModalTitle: string;
+            sourceVideoTitle: string;
+        };
     };
     features: {
         raindance: string;
@@ -656,17 +685,10 @@ export interface ComponentMembershipSidebarDictionary {
     mobile: {
         title: string;
     };
-    nav: {
-        overview: string;
-        credits: string;
-        subscription: string;
-        orders: string;
-        account: string;
-    };
     actions: {
         open_menu: string;
         close_menu: string;
-        back_to_dashboard: string;
+        back_to_workspace: string;
     };
     navigation: {
         settings_title: string;
@@ -1688,6 +1710,7 @@ export interface MembershipUpgradePlan {
 export interface MembershipBillingHistory {
     title: string;
     description: string;
+    paymentDescription: string;
     pageDescription: string;
     noRecords: string;
     upgradeMessage: string;
@@ -1825,6 +1848,16 @@ export interface MembershipPageComponentDictionary {
         subtitle: string;
         manageCreditsTitle: string;
     };
+    billingNav: {
+        ariaLabel: string;
+        subscription: string;
+        credits: string;
+        paymentHistory: string;
+    };
+    summary: {
+        freePlan: string;
+        nextBilling: string;
+    };
     overviewCards: {
         credits: {
             label: string;
@@ -1857,6 +1890,7 @@ export interface MembershipPageComponentDictionary {
         };
         history: {
             title: string;
+            activitySubtitle: string;
             empty: string;
             hint: string;
             descriptions: {
@@ -1926,6 +1960,10 @@ export interface MembershipSubscriptionPageDictionary {
         accessExpiresOn: string;
         creditsPerPeriod: string;
         interval: {
+            month: string;
+            year: string;
+        };
+        billingInterval: {
             month: string;
             year: string;
         };
@@ -2497,11 +2535,46 @@ export interface VideoExtendHomeDictionary {
     cta: { extend: string; uploading: string; uploadProgress: string; submitting: string; credits: string; cost: string; creditsLabel: string };
     status: { validating: string; generating: string; assembling: string; ready: string; failed: string };
     result: { title: string; download: string; again: string; videoAlt: string };
-    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; moderationDenied: string; draftUnavailable: string };
+    errors: { auth: string; loginLink: string; credits: string; creditsLink: string; unavailable: string; network: string; generic: string; moderationDenied: string; draftUnavailable: string; tooManyActive: string };
     gates: {
         auth: { title: string; description: string };
         inApp: { title: string; description: string; copyLink: string; copied: string };
         credits: { title: string; description: string; balance: string; pack: string; packVideos: string; popular: string; pay: string; redirecting: string; confirming: string; pending: string };
+    };
+    landing: {
+        startAnchorLabel: string;
+        intro: { title: string; paragraphs: string[] };
+        keyFeatures: { title: string; description: string; items: Array<{ title: string; description: string }> };
+        howItWorks: { title: string; description: string; steps: Array<{ title: string; description: string }> };
+        models: {
+            title: string;
+            description: string;
+            table: {
+                caption: string;
+                featureHeader: string;
+                columns: string[];
+                rows: Array<{ label: string; values: string[] }>;
+            };
+            items: Array<{ name: string; description: string }>;
+        };
+        examples: {
+            title: string;
+            description: string;
+            labels: { model: string; length: string; prompt: string; before: string; after: string };
+            items: Array<{ title: string; description: string; model: string; length: string; prompt: string }>;
+        };
+        promptGuide: {
+            title: string;
+            description: string;
+            formula: { title: string; description: string };
+            comparisons: Array<{ weak: string; strong: string }>;
+            labels: { weak: string; strong: string };
+            tips: { title: string; items: string[] };
+        };
+        limits: { title: string; description: string; items: Array<{ title: string; description: string }> };
+        pricing: { title: string; description: string; cta: string };
+        faq: { title: string; items: FAQItem[] };
+        closing: { title: string; description: string; cta: string };
     };
 }
 
@@ -2509,7 +2582,7 @@ export interface MusicVideoHomeDictionary {
     metadata: { title: string; description: string };
     title: string;
     description: string;
-    upload: { label: string; hint: string; size: string; remove: string; fileTypes: string; tooLarge: string; tooLong: string; invalid: string; unavailable: string };
+    upload: { label: string; hint: string; size: string; remove: string; reused: string; fileTypes: string; tooLarge: string; tooLong: string; invalid: string; unavailable: string };
     prompt: { label: string; placeholder: string; hint: string };
     style: { label: string; options: { cinematic: string; abstract: string; performance: string; animated: string } };
     aspectRatio: { label: string; options: { portrait: string; landscape: string; square: string } };

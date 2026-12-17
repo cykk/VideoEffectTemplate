@@ -3,31 +3,33 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Menu } from "lucide-react";
-import type { HeaderDictionary, Locale, WorkspaceChromeHeaderDictionary } from "@markless/shared/src/i18n/types";
+import type { HeaderDictionary, Locale } from "@markless/shared/src/i18n/types";
 import { AuthButtons } from "@/components/header/auth-buttons";
-import { CreditDisplay } from "@/components/header/credit-display";
+import { ProductHeaderActions } from "@/components/header/product-header-actions";
 import { LogoMark } from "@/components/ui/logo";
 import { AuthModal } from "@/components/tools/auth-modal";
-import { UserMenu } from "@/components/layout/user-menu";
 import { useAuthAction } from "@/hooks/use-auth-action";
 import { useLocale } from "@/hooks";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { AppUpgradeDialog } from "@/components/pricing/app-upgrade-dialog";
 
-interface WorkspaceChromeHeaderProps {
+interface ProductTopBarProps {
   locale: Locale;
   headerDictionary: HeaderDictionary;
-  chromeDictionary: WorkspaceChromeHeaderDictionary;
   onOpenMobileNav?: () => void;
+  /** 默认 true；产品顶栏展示通知中心 */
+  showNotifications?: boolean;
+  upgradeEntrySurface?: string;
 }
 
-export function WorkspaceChromeHeader({
+export function ProductTopBar({
   locale,
   headerDictionary,
-  chromeDictionary,
   onOpenMobileNav,
-}: WorkspaceChromeHeaderProps) {
+  showNotifications = true,
+  upgradeEntrySurface = "product_top_bar_credits",
+}: ProductTopBarProps) {
   const { dictionary: fullDictionary } = useLocale();
   const { data: bootstrap, loading } = useUserBootstrap();
   const { showAuthModal, authMode, openLogin, openSignUp, closeAuth, setAuthMode } = useAuthAction();
@@ -59,25 +61,22 @@ export function WorkspaceChromeHeader({
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {!loading && bootstrap?.authenticated ? (
-              <>
-                <CreditDisplay
-                  credits={credits}
-                  locale={locale}
-                  onRequestPricing={() => setPricingOpen(true)}
-                />
-                <UserMenu
-                  dictionary={headerDictionary}
-                  locale={locale}
-                  isAdmin={bootstrap.isAdmin}
-                  user={bootstrap.user}
-                />
-              </>
+              <ProductHeaderActions
+                locale={locale}
+                dictionary={headerDictionary}
+                credits={credits}
+                isAdmin={bootstrap.isAdmin}
+                user={bootstrap.user}
+                showNotifications={showNotifications}
+                onRequestPricing={() => setPricingOpen(true)}
+                upgradeEntrySurface={upgradeEntrySurface}
+              />
             ) : !loading ? (
               <AuthButtons
                 loginText={headerDictionary.login}
                 signUpText={headerDictionary.signup}
-                onLoginClick={() => openLogin("go_dashboard", homeHref)}
-                onSignUpClick={() => openSignUp("go_dashboard", homeHref)}
+                onLoginClick={() => openLogin("go_workspace", homeHref)}
+                onSignUpClick={() => openSignUp("go_workspace", homeHref)}
                 variant="dark"
               />
             ) : (
@@ -94,7 +93,11 @@ export function WorkspaceChromeHeader({
         onModeChange={setAuthMode}
         dictionary={fullDictionary.tools.authModal}
       />
-      <AppUpgradeDialog open={pricingOpen} onOpenChange={setPricingOpen} entrySurface="workspace_chrome_header_credits" />
+      <AppUpgradeDialog
+        open={pricingOpen}
+        onOpenChange={setPricingOpen}
+        entrySurface={upgradeEntrySurface}
+      />
     </>
   );
 }

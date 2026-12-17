@@ -30,15 +30,19 @@ interface PricingPlanCardProps {
   onCtaNavigate?: () => void;
   ctaHref?: string;
   checkoutDisabled?: boolean;
+  /** Tighter spacing for use inside dialogs. */
+  compact?: boolean;
   className?: string;
 }
 
-function getTierCardSurfaceClass(planTier: DisplayPlanId): string {
+function getTierCardSurfaceClass(planTier: DisplayPlanId, compact?: boolean): string {
   switch (planTier) {
     case "pro":
-      return "border-primary bg-primary/5";
+      return compact
+        ? "border-primary/40 bg-card ring-1 ring-inset ring-primary/15"
+        : "border-primary bg-primary/5";
     case "ultra":
-      return "border-indigo-400 bg-card";
+      return compact ? "border-indigo-400/60 bg-card" : "border-indigo-400 bg-card";
     case "basic":
     case "free":
     default:
@@ -79,6 +83,7 @@ export function PricingPlanCard({
   onCtaNavigate,
   ctaHref,
   checkoutDisabled = false,
+  compact = false,
   className,
 }: PricingPlanCardProps) {
   const isCtaDisabled = isLoading || isCurrentPlan || checkoutDisabled;
@@ -117,7 +122,9 @@ export function PricingPlanCard({
   );
 
   return (
-    <div className={cn("relative h-full", popular && "mt-3")}>
+    <div
+      className={cn("relative", compact ? "h-auto" : "h-full", popular && "mt-3")}
+    >
       {popular && popularLabel ? (
         <div className="pointer-events-none absolute left-1/2 top-0 z-10 -translate-x-1/2 -translate-y-1/2">
           <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-white bg-primary px-3.5 py-1 text-xs font-semibold text-white shadow-sm">
@@ -130,15 +137,20 @@ export function PricingPlanCard({
       <div
         onClick={onSelect}
         className={cn(
-          "relative flex h-full cursor-pointer flex-col rounded-2xl border-2 p-6 shadow-sm transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-md",
-          getTierCardSurfaceClass(planTier),
+          "relative flex cursor-pointer flex-col rounded-2xl border-2 shadow-sm",
+          compact ? "h-auto" : "h-full",
+          compact ? "p-5" : "p-6",
+          " transition-[border-color,box-shadow] duration-300 ease-out hover:shadow-md",
+          getTierCardSurfaceClass(planTier, compact),
           isSelected && "ring-2 ring-inset ring-primary/30",
           !isSelected && "hover:ring-1 hover:ring-inset hover:ring-primary/20",
           className
         )}
       >
-        <div className="mb-5 text-center">
-          <h3 className="text-2xl font-bold text-foreground">{name}</h3>
+        <div className={cn("text-center", compact ? "mb-3" : "mb-5")}>
+          <h3 className={cn("font-bold text-foreground", compact ? "text-xl" : "text-2xl")}>
+            {name}
+          </h3>
           {description ? (
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               {description}
@@ -149,10 +161,10 @@ export function PricingPlanCard({
         <PricingPriceDisplay
           pricing={pricing}
           freeNote={freeNote}
-          className="mb-5 py-2"
+          className={compact ? "mb-4 py-1" : "mb-5 py-2"}
         />
 
-        <div className="mb-5" onClick={(event) => event.stopPropagation()}>
+        <div className={compact ? "mb-4" : "mb-5"} onClick={(event) => event.stopPropagation()}>
           {ctaHref && !isCurrentPlan ? (
             <Button asChild className={ctaClassName}>
               <Link href={ctaHref} onClick={onCtaNavigate}>
@@ -164,7 +176,12 @@ export function PricingPlanCard({
           )}
         </div>
 
-        <ul className="mt-2 flex-1 space-y-3 text-left">
+        <ul
+          className={cn(
+            "text-left",
+            compact ? "mt-1 space-y-2" : "mt-2 flex-1 space-y-3",
+          )}
+        >
           {features.map((feature) => (
             <li key={feature} className="flex items-start gap-3">
               <Check

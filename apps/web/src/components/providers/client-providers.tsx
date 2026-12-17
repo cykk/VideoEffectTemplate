@@ -10,6 +10,7 @@ import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { GaLoader } from "@/components/analytics/ga-loader";
 import { Toaster } from "@/components/ui/sonner";
 import { CreditsAddedOverlay } from "@/components/payment/credits-added-overlay";
+import { PaymentSuccessHandler } from "@/components/payment/payment-success-handler";
 import { QueryProvider } from "@/providers/query-provider";
 
 export function ClientProviders({ children }: { children: React.ReactNode }) {
@@ -27,6 +28,9 @@ export function ClientProviders({ children }: { children: React.ReactNode }) {
             {children}
             <Suspense fallback={null}>
                 <CreditsAddedOverlay />
+            </Suspense>
+            <Suspense fallback={null}>
+                <PaymentSuccessHandler />
             </Suspense>
         </QueryProvider>
     );

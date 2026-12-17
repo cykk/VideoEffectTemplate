@@ -189,7 +189,7 @@ export function SubscriptionChangeConfirmModal({
 
   useEffect(() => {
     if (isOpen) {
-      router.prefetch(`/${locale}/dashboard?type=subscription&upgrade=true`);
+      router.prefetch(locale === "en" ? "/settings/billing#subscription" : `/${locale}/settings/billing#subscription`);
     } else {
       setPreviewData(null);
     }

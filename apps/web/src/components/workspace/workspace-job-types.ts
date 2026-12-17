@@ -3,13 +3,23 @@ export type WorkspaceJobRow = {
   featureKey: string;
   status: string;
   createdAt: string;
-  output?: { kind?: string } | null;
+  mediaType?: "image" | "video" | null;
+  modelLabel?: string | null;
+  isFavorited?: boolean;
+  previewUrl?: string | null;
+  sourceImageUrl?: string | null;
+  sourceVideoUrl?: string | null;
+  deletedAt?: string | null;
+  output?: { kind?: string; contentType?: string } | null;
   /** 服务端保存的提交参数（prompt / variantSlug / options），用于任务卡展示与「再次生成」。 */
   input?: {
     prompt?: string;
     variantSlug?: string;
     options?: Record<string, string | number | boolean>;
     imageKeys?: string[];
+    videoKey?: string;
+    audioKey?: string;
+    sourceMetadata?: { durationSeconds?: number; width?: number; height?: number };
   } | null;
 };
 

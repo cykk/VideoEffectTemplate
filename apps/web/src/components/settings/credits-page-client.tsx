@@ -23,7 +23,13 @@ type CreditsHistoryData = {
   }>;
 };
 
-export function CreditsPageClient({ locale }: { locale: Locale }) {
+export function CreditsPageClient({
+  locale,
+  embedded = false,
+}: {
+  locale: Locale;
+  embedded?: boolean;
+}) {
   const { dictionary } = useLocale();
   const dict = dictionary.pages.membership.page.creditsTab;
   const { data } = useApiResource<CreditsHistoryData>("/api/user/credits/history");
@@ -71,12 +77,14 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
 
   return (
     <div>
-      <div className="mb-6 sm:mb-8">
-        <h1 className="text-2xl font-bold text-foreground mb-2">{dict.title}</h1>
-        <p className="text-base text-muted-foreground">{dict.description}</p>
-      </div>
+      {!embedded ? (
+        <div className="mb-6 sm:mb-8">
+          <h1 className="mb-2 text-2xl font-bold text-foreground">{dict.title}</h1>
+          <p className="text-base text-muted-foreground">{dict.description}</p>
+        </div>
+      ) : null}
 
-      <div className="rounded-xl border border-border bg-card p-6 mb-8 shadow-sm">
+      <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
@@ -108,15 +116,15 @@ export function CreditsPageClient({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div>
-        <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-          <Clock className="w-5 h-5" />
+      <div className={embedded ? "mt-6" : "mt-8"}>
+        <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-foreground">
+          <Clock className="size-5 shrink-0" aria-hidden />
           {dict.history.title}
-        </h2>
+        </h3>
 
-        <div className="rounded-xl border border-border bg-card overflow-hidden shadow-sm">
+        <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
           {viewData.history.length > 0 ? (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-border">
               {viewData.history.map((record) => {
                 const isCredit = record.amount > 0;
 

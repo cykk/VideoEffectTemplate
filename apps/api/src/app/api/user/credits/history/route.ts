@@ -3,7 +3,8 @@ import { desc, eq } from "drizzle-orm";
 import { errorResponse, successResponse, unauthorizedResponse } from "@markless/shared/src/lib/api/response";
 import { auth } from "@markless/server/src/lib/auth/server";
 import { db } from "@markless/server/src/lib/db";
-import { creditTransactions, userCredits } from "@markless/server/src/lib/db/schema/credits";
+import { creditTransactions } from "@markless/server/src/lib/db/schema/credits";
+import { getUserCreditBalance } from "@markless/server/src/lib/credits/balance";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,9 +17,7 @@ export async function GET(req: NextRequest) {
     }
 
     const [credits, history] = await Promise.all([
-      db.query.userCredits.findFirst({
-        where: eq(userCredits.userId, session.user.id),
-      }),
+      getUserCreditBalance(session.user.id),
       db.query.creditTransactions.findMany({
         where: eq(creditTransactions.userId, session.user.id),
         orderBy: [desc(creditTransactions.createdAt)],
@@ -28,10 +27,10 @@ export async function GET(req: NextRequest) {
 
     return successResponse({
       balance: {
-        total: credits?.totalBalance || 0,
-        plan: credits?.subscriptionCredits || 0,
-        pack: credits?.purchasedCredits || 0,
-        bonus: credits?.bonusCredits || 0,
+        total: credits.totalBalance,
+        plan: credits.subscriptionCredits,
+        pack: credits.purchasedCredits,
+        bonus: credits.bonusCredits,
       },
       history: history.map((item) => ({
         id: item.id,

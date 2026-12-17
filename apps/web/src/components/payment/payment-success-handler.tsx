@@ -27,6 +27,7 @@ const SUCCESS_QUERY_KEYS = [
   "type",
   "upgrade",
   "return_to",
+  "subscription_id",
     "payment",
     "payment_type",
     "payment_request_id",
@@ -52,7 +53,7 @@ function clearPaymentSuccessParams() {
   window.history.replaceState({}, "", url.toString());
 }
 
-export function DashboardPaymentSuccessHandler() {
+export function PaymentSuccessHandler() {
   const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -121,7 +122,7 @@ export function DashboardPaymentSuccessHandler() {
           productId: checkoutContext?.productId,
           productName: data.order.productName,
           productType: normalizedProductType,
-          entrySurface: checkoutContext?.entrySurface ?? "dashboard_page",
+          entrySurface: checkoutContext?.entrySurface ?? "payment_return",
         });
 
         clearCheckoutContext();
@@ -134,7 +135,7 @@ export function DashboardPaymentSuccessHandler() {
         router.refresh();
       } catch (error) {
         if (!cancelled) toast.error(error instanceof Error ? error.message : paymentMessages.status.message.failed);
-        console.error("[DashboardPaymentSuccessHandler] Failed to settle payment", error);
+        console.error("[PaymentSuccessHandler] Failed to settle payment", error);
         handledKeyRef.current = null;
       }
     };

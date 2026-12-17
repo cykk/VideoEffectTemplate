@@ -93,8 +93,10 @@ export class CreemClient {
     successUrl?: string;
     metadata?: Record<string, unknown>;
   }): Promise<CreemCheckoutResponse> {
-    const customer: Record<string, string> = { email: customerEmail };
-    if (customerId) customer.id = customerId;
+    // Creem accepts only one of customer.id / customer.email.
+    const customer: Record<string, string> = customerId
+      ? { id: customerId }
+      : { email: customerEmail };
 
     return this.post<CreemCheckoutResponse>("/v1/checkouts", {
       request_id: requestId,
