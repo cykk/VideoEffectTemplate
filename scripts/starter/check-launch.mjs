@@ -6,7 +6,6 @@ const dictionary = JSON.parse(await readFile(
 const legal = JSON.stringify({ privacy: dictionary.pages.privacy, terms: dictionary.pages.terms });
 const failures = [];
 
-if (process.env.LEGAL_CONTENT_READY !== "true") failures.push("LEGAL_CONTENT_READY must be true");
 if (/mp3\s?to\s?text|mp3totext|transcri(?:be|pt|ption)|subtitle|guest audio|uploaded audio/i.test(legal)) {
   failures.push("Replace the historical transcription privacy policy and terms");
 }

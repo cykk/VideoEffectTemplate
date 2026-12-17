@@ -2,7 +2,8 @@ import { createHmac, timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { OrderService } from "@markless/server/src/lib/orders/service";
 import { SubscriptionService } from "@markless/server/src/lib/subscriptions/service";
-import { grantCreemCredits, mirrorCreemCreditConsumption, mirrorCreemCreditGrant } from "@markless/server/src/lib/payments/creem/credit-mirror";
+import { mirrorCreemCreditConsumption, mirrorCreemCreditGrant } from "@markless/server/src/lib/payments/creem/credit-mirror";
+import { CreditService } from "@markless/server/src/lib/credits/service";
 import { SUBSCRIPTION_STATUS } from "@markless/shared/src/constants/subscription";
 import { getEnv } from "@markless/shared/src/lib/config/env";
 import {
@@ -501,9 +502,10 @@ async function handleCreemCreditsEvent(data: Record<string, unknown>, kind: 'gra
     })
   }
   const event = { id: transactionId, accountId, customerId, amount, reference, occurredAt: occurredAt ?? undefined }
-  if (kind === 'grant') await mirrorCreemCreditGrant(event)
-  else await mirrorCreemCreditConsumption(event)
-  return { status: 'mirrored', transactionId, accountId, kind }
+  const result = kind === 'grant'
+    ? await mirrorCreemCreditGrant(event)
+    : await mirrorCreemCreditConsumption(event)
+  return { status: result.matched ? 'synchronized' : 'unrecognized', transactionId, accountId, kind }
 }
 
 async function handleCheckoutCompleted(data: CreemCheckoutData) {
@@ -611,17 +613,30 @@ async function handleCheckoutCompleted(data: CreemCheckoutData) {
       currentPeriodEnd,
     });
   } else if (productType === "one_time") {
+    const purchasedCredits = parseInt((metadata.credits as string) || "0", 10);
     const bonusCredits = parseInt((metadata.bonus_credits as string) || "0", 10);
+    if (purchasedCredits > 0) {
+      await CreditService.grantCredits({
+        userId,
+        amount: purchasedCredits,
+        source: "one_time",
+        type: "purchase",
+        orderId: order.id,
+        description: `Credits for order ${order.orderNumber}`,
+        metadata: { provider: "creem", orderId: order.id, orderNumber: order.orderNumber },
+        idempotencyKey: `order:${order.id}:credits`,
+      });
+    }
     if (bonusCredits > 0) {
-      await grantCreemCredits({
+      await CreditService.grantCredits({
         userId,
         amount: bonusCredits,
-        reference: `order:${order.id}:bonus`,
-        idempotencyKey: `order:${order.id}:bonus`,
-        source: 'bonus',
-        type: 'bonus',
+        source: "bonus",
+        type: "bonus",
+        orderId: order.id,
         description: `Bonus credits for order ${order.orderNumber}`,
-        metadata: { orderId: order.id, orderNumber: order.orderNumber },
+        metadata: { provider: "creem", orderId: order.id, orderNumber: order.orderNumber },
+        idempotencyKey: `order:${order.id}:bonus`,
       });
     }
   } else {

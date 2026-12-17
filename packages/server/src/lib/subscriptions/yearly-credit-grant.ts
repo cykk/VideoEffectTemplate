@@ -1,4 +1,4 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "@markless/server/src/lib/db/client";
 import { CreditService } from "@markless/server/src/lib/credits/service";
 import { userSubscriptions } from "@markless/server/src/lib/db/schema/subscriptions";
@@ -43,9 +43,7 @@ export async function processYearlySubscriptionCreditGrants(
     .where(
       and(
         eq(userSubscriptions.status, "active"),
-        eq(userSubscriptions.interval, "year"),
-        ne(userSubscriptions.provider, "waffo"),
-        ne(userSubscriptions.provider, "creem")
+        eq(userSubscriptions.interval, "year")
       )
     );
 

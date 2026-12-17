@@ -19,6 +19,7 @@ import { workspaceControlStyles } from "@/components/workspace/workspace-control
 import type { WorkspaceJobRow } from "@/components/workspace/workspace-job-types";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { resolveDisplayedCredits } from "@/lib/ai-pricing";
+import { creditsForProviderCost } from "@markless/shared/src/lib/credits/margin-pricing";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { useLocale } from "@/hooks/use-locale";
 import {
@@ -26,6 +27,7 @@ import {
   preflightVideoExtension,
   submitVideoExtension,
   uploadVideoForExtension,
+  VIDEO_EXTEND_REPROMPT_EVENT,
   type VideoExtensionModel,
 } from "./video-extend-api";
 import { VideoExtensionConfigSkeleton } from "./video-extension-config-skeleton";
@@ -108,11 +110,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     return () => { active = false; };
   }, []);
 
-  useEffect(() => {
-    if (!modelsReady || userLoading || !user?.authenticated || repromptAttempted.current) return;
-    const jobId = new URLSearchParams(window.location.search).get("repromptJob");
-    if (!jobId) return;
-    repromptAttempted.current = true;
+  const applyReprompt = useCallback((jobId: string) => {
     void (async () => {
       try {
         const jobResponse = await apiFetch(`/api/ai/jobs/${encodeURIComponent(jobId)}`, { cache: "no-store" });
@@ -152,7 +150,26 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         setPageError(dictionary.errors.draftUnavailable);
       }
     })();
-  }, [dictionary.errors.draftUnavailable, models, modelsReady, user?.authenticated, userLoading]);
+  }, [dictionary.errors.draftUnavailable, models]);
+
+  // 通过 URL 参数进入（如从 My Creations 页面跳转）
+  useEffect(() => {
+    if (!modelsReady || userLoading || !user?.authenticated || repromptAttempted.current) return;
+    const jobId = new URLSearchParams(window.location.search).get("repromptJob");
+    if (!jobId) return;
+    repromptAttempted.current = true;
+    applyReprompt(jobId);
+  }, [applyReprompt, modelsReady, user?.authenticated, userLoading]);
+
+  // 已在首页时（右侧 My Creations 标签）通过事件触发，避免同路由跳转不重新挂载
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const jobId = (event as CustomEvent<string>).detail;
+      if (typeof jobId === "string" && jobId) applyReprompt(jobId);
+    };
+    window.addEventListener(VIDEO_EXTEND_REPROMPT_EVENT, handler);
+    return () => window.removeEventListener(VIDEO_EXTEND_REPROMPT_EVENT, handler);
+  }, [applyReprompt]);
 
   useEffect(() => () => {
     selectionSequence.current += 1;
@@ -181,12 +198,28 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     && selectedDuration.resolutions.includes(resolution)
     && selectedDuration.aspectRatios.includes(aspectRatio));
   const sourceCompatible = Boolean(selectedModel && videoDuration !== null && (
-    (file && file.size <= selectedModel.sourceMaxBytes && videoDuration <= selectedModel.sourceMaxDurationSeconds)
+    (file && file.size <= selectedModel.sourceMaxBytes
+      && (!selectedModel.sourceContentTypes?.length || selectedModel.sourceContentTypes.includes(file.type))
+      && videoDuration >= selectedModel.sourceMinDurationSeconds
+      && videoDuration <= selectedModel.sourceMaxDurationSeconds)
     || (retryUploadToken && retrySourceBytes !== null && retrySourceBytes <= selectedModel.sourceMaxBytes
+      && videoDuration >= selectedModel.sourceMinDurationSeconds
       && videoDuration <= selectedModel.sourceMaxDurationSeconds)
   ));
   const estimatedCredits = selectedModel && selectedDuration
-    ? resolveDisplayedCredits(selectedDuration.credits, selectedModel.pricingRules, {
+    ? selectedModel.billingDuration === 'output_video'
+      ? selectedModel.providerCostPerSecondUsd && videoDuration !== null
+        ? creditsForProviderCost((videoDuration + selectedDuration.seconds) * selectedModel.providerCostPerSecondUsd)
+        : null
+      : selectedModel.billingDuration === 'extension_plus_source'
+        ? (() => {
+          const rate = selectedModel.providerCostPerSecondUsdByResolution?.[resolution];
+          const sourceMultiplier = selectedModel.sourceVideoCostMultiplier;
+          return rate && sourceMultiplier !== undefined && videoDuration !== null
+            ? creditsForProviderCost(rate * (selectedDuration.seconds + videoDuration * sourceMultiplier))
+            : null;
+        })()
+        : resolveDisplayedCredits(selectedDuration.credits, selectedModel.pricingRules, {
         extensionSeconds: selectedDuration.seconds,
         resolution,
         aspectRatio,
@@ -217,7 +250,10 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       setPreviewUrl(null);
       return;
     }
-    if (!allowedVideoTypes.has(nextFile.type)) {
+    const acceptedTypes = selectedModel?.sourceContentTypes?.length
+      ? new Set(selectedModel.sourceContentTypes)
+      : allowedVideoTypes
+    if (!acceptedTypes.has(nextFile.type)) {
       setFile(null);
       setVideoDuration(null);
       setPreviewUrl(null);
@@ -237,6 +273,14 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       const duration = await readVideoDuration(nextPreviewUrl);
       if (sequence !== selectionSequence.current) {
         URL.revokeObjectURL(nextPreviewUrl);
+        return;
+      }
+      if (selectedModel && duration < selectedModel.sourceMinDurationSeconds) {
+        URL.revokeObjectURL(nextPreviewUrl);
+        setFile(null);
+        setVideoDuration(null);
+        setPreviewUrl(null);
+        setPageError(dictionary.upload.invalid);
         return;
       }
       if (selectedModel && duration > selectedModel.sourceMaxDurationSeconds) {
@@ -264,6 +308,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
     file: File;
     model: VideoExtensionModel;
     extensionSeconds: number;
+    sourceDurationSeconds: number;
     resolution: string;
     aspectRatio: string;
     prompt: string;
@@ -299,6 +344,9 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       const preflight = await preflightVideoExtension({
         modelSlug: input.model.slug,
         extensionSeconds: option.seconds,
+        ...(input.model.billingDuration !== 'extension'
+          ? { sourceDurationSeconds: input.sourceDurationSeconds }
+          : {}),
         resolution: input.resolution,
         aspectRatio: input.aspectRatio,
         ...(input.model.optionValues?.generateAudio?.includes(true) && input.model.optionValues.generateAudio.includes(false)
@@ -445,6 +493,9 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         const preflight = await preflightVideoExtension({
           modelSlug: selectedModel.slug,
           extensionSeconds: selectedDuration.seconds,
+          ...(selectedModel.billingDuration !== 'extension' && videoDuration !== null
+            ? { sourceDurationSeconds: videoDuration }
+            : {}),
           resolution,
           aspectRatio,
           ...(canToggleAudio ? { generateAudio: defaultGenerateAudio } : {}),
@@ -486,6 +537,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
       file,
       model: selectedModel,
       extensionSeconds: selectedDuration.seconds,
+      sourceDurationSeconds: videoDuration ?? 0,
       resolution,
       aspectRatio,
       prompt,
@@ -532,7 +584,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
         setAspectRatio(draft.aspectRatio);
         setPrompt(draft.prompt);
         setPublicVisibility(draft.publicVisibility);
-        await runExtension({ ...draft, model });
+        await runExtension({ ...draft, model, sourceDurationSeconds: duration });
       } catch {
         URL.revokeObjectURL(preview);
         await deleteVideoExtensionDraft().catch(() => undefined);
@@ -612,7 +664,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
                 <input
                   className="sr-only"
                   type="file"
-                  accept="video/mp4,video/webm,video/quicktime"
+                  accept={selectedModel?.sourceContentTypes?.join(",") || "video/mp4,video/webm,video/quicktime"}
                   aria-label={dictionary.upload.label}
                   onChange={(event) => {
                     const nextFile = event.target.files?.[0];
@@ -651,7 +703,9 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
               <p className="rounded-lg border border-amber-200/15 bg-amber-200/5 px-3 py-2 text-sm text-amber-100/80" role="status">
                 {file.size > selectedModel.sourceMaxBytes
                   ? dictionary.upload.tooLarge
-                  : dictionary.upload.tooLong.replace("{seconds}", String(selectedModel.sourceMaxDurationSeconds))}
+                  : videoDuration !== null && videoDuration > selectedModel.sourceMaxDurationSeconds
+                    ? dictionary.upload.tooLong.replace("{seconds}", String(selectedModel.sourceMaxDurationSeconds))
+                    : dictionary.upload.invalid}
               </p>
             ) : null}
           </div>
@@ -725,7 +779,7 @@ export function VideoExtensionWorkspace({ locale, dictionary }: VideoExtensionWo
                 </div>
               ) : null}
 
-              {selectedDuration ? (
+              {selectedDuration && selectedDuration.resolutions.length > 1 ? (
                 <div className="flex gap-3" role="group" aria-label={dictionary.resolution.label}>
                   {selectedDuration.resolutions.map((item) => (
                     <button

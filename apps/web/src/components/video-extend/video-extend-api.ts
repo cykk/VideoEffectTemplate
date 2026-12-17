@@ -3,6 +3,8 @@ import { notifyStudioJobCreated } from '@/components/workspace/studio/studio-eve
 import type { AiPricingRule, AiPricingValue } from '@/lib/ai-pricing'
 
 export const VIDEO_EXTENSION_FEATURE_KEY = 'video-extend'
+/** 已在首页时，由 My Creations 面板通知工作台载入某个历史任务（detail 为 jobId） */
+export const VIDEO_EXTEND_REPROMPT_EVENT = 'video-extend:reprompt'
 
 export type VideoExtensionOption = {
   seconds: number
@@ -16,8 +18,14 @@ export type VideoExtensionModel = {
   name: string
   logo?: string | null
   version: string
+  billingDuration?: 'extension' | 'output_video' | 'extension_plus_source'
+  providerCostPerSecondUsd?: number
+  providerCostPerSecondUsdByResolution?: Record<string, number>
+  sourceVideoCostMultiplier?: number
+  sourceMinDurationSeconds: number
   sourceMaxDurationSeconds: number
   sourceMaxBytes: number
+  sourceContentTypes?: string[]
   outputMode: 'continuation' | 'full_video'
   inputMode: 'source_video' | 'tail_clip' | 'last_frame'
   options: VideoExtensionOption[]
@@ -43,6 +51,7 @@ export async function fetchVideoExtensionModels(): Promise<VideoExtensionModel[]
 export async function preflightVideoExtension(input: {
   modelSlug: string
   extensionSeconds: number
+  sourceDurationSeconds?: number
   resolution: string
   aspectRatio: string
   generateAudio?: boolean
@@ -56,6 +65,9 @@ export async function preflightVideoExtension(input: {
       modelSlug: input.modelSlug,
       options: {
         extensionSeconds: input.extensionSeconds,
+        ...(typeof input.sourceDurationSeconds === 'number'
+          ? { sourceDurationSeconds: input.sourceDurationSeconds }
+          : {}),
         resolution: input.resolution,
         aspectRatio: input.aspectRatio,
         ...(typeof input.generateAudio === 'boolean' ? { generateAudio: input.generateAudio } : {}),

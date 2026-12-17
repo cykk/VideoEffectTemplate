@@ -19,6 +19,7 @@ import { buildWorkspacePath, normalizeWorkspacePath } from "@/lib/workspace/path
 import {
   hasSidebarCollapsedCookie,
   persistWorkspaceSidebarCollapsed,
+  readSidebarCollapsedFromCookie,
   readSidebarCollapsedFromLocalStorage,
 } from "@/lib/workspace/sidebar-collapsed-preference";
 import { WorkspaceSidebarFlyout } from "./workspace-sidebar-flyout";
@@ -53,7 +54,6 @@ interface WorkspaceSidebarChromeProps {
   homeAriaLabel: string;
   onNavigate?: () => void;
   mode?: "desktop" | "mobile";
-  initialSidebarCollapsed?: boolean;
   className?: string;
 }
 
@@ -65,14 +65,12 @@ export function WorkspaceSidebarChrome({
   homeAriaLabel,
   onNavigate,
   mode = "desktop",
-  initialSidebarCollapsed = false,
   className,
 }: WorkspaceSidebarChromeProps) {
   const pathname = usePathname();
   const current = normalizeWorkspacePath(pathname, locale);
-  const [collapsed, setCollapsed] = useState(() => (
-    mode === "desktop" ? initialSidebarCollapsed : false
-  ));
+  // 服务端与首帧一律按展开渲染；真实折叠态由 <head> 脚本 + globals.css 首帧还原，hydrate 后在 layoutEffect 同步
+  const [collapsed, setCollapsed] = useState(false);
   const [sidebarPrefsReady, setSidebarPrefsReady] = useState(mode === "mobile");
   const [flyoutGroupId, setFlyoutGroupId] = useState<string | null>(null);
   const [flyoutAnchor, setFlyoutAnchor] = useState<{ top: number; left: number } | null>(null);
@@ -165,18 +163,12 @@ export function WorkspaceSidebarChrome({
     return () => clearFlyoutTimer();
   }, []);
 
-  // 无 Cookie 时从 localStorage 回填（迁移），同步前禁用宽度过渡以免闪动
+  // 读取持久化的折叠态（优先 Cookie，其次 localStorage 迁移）；同步前禁用宽度过渡以免闪动
   useLayoutEffect(() => {
     if (mode !== "desktop") return;
-    if (!hasSidebarCollapsedCookie()) {
-      const fromStorage = readSidebarCollapsedFromLocalStorage();
-      if (fromStorage === true) {
-        setCollapsed(true);
-        persistWorkspaceSidebarCollapsed(true);
-      } else if (fromStorage === false) {
-        persistWorkspaceSidebarCollapsed(false);
-      }
-    }
+    const stored = readSidebarCollapsedFromCookie() ?? readSidebarCollapsedFromLocalStorage();
+    if (stored === true) setCollapsed(true);
+    if (stored !== null && !hasSidebarCollapsedCookie()) persistWorkspaceSidebarCollapsed(stored);
     setSidebarPrefsReady(true);
   }, [mode]);
 
@@ -204,6 +196,7 @@ export function WorkspaceSidebarChrome({
   return (
     <>
       <aside
+        data-workspace-sidebar={mode}
         className={cn(
           "flex h-full shrink-0 flex-col bg-sidebar pt-2",
           sidebarPrefsReady ? "transition-[width] duration-300" : "transition-none",
@@ -217,6 +210,7 @@ export function WorkspaceSidebarChrome({
       >
         {mode === "desktop" ? (
           <div
+            data-sidebar-header
             className={cn(
               "flex shrink-0 items-center gap-1",
               collapsed ? "justify-center px-2 pb-1" : "h-16 px-3",
@@ -226,6 +220,7 @@ export function WorkspaceSidebarChrome({
               <Link
                 href={homeHref}
                 onClick={onNavigate}
+                data-sidebar-collapsible
                 className="flex min-w-0 flex-1 items-center gap-2"
                 aria-label={homeAriaLabel}
               >
@@ -385,14 +380,17 @@ function NavRow({
         onClick={onNavigate}
         onMouseEnter={onLinkHover}
         title={collapsed ? label : undefined}
+        data-sidebar-item
         className={cn(
           sidebarNavItemLayoutClass(collapsed),
           active ? sidebarNavItemActiveClass : sidebarNavItemIdleClass,
         )}
       >
         <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
-        {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
-        {!collapsed && item.badge ? <NavBadge badge={item.badge} dictionary={dictionary} /> : null}
+        {!collapsed ? <span data-sidebar-collapsible className="flex-1 truncate">{label}</span> : null}
+        {!collapsed && item.badge ? (
+          <span data-sidebar-collapsible className="contents"><NavBadge badge={item.badge} dictionary={dictionary} /></span>
+        ) : null}
       </Link>
     );
   }
@@ -422,6 +420,7 @@ function NavRow({
           href={defaultHref}
           onClick={onNavigate}
           title={collapsed ? label : undefined}
+          data-sidebar-item
           className={cn(
             "flex min-w-0 flex-1 items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
             active ? "text-indigo-400" : "text-neutral-400 group-hover/row:text-indigo-400",
@@ -429,10 +428,11 @@ function NavRow({
           )}
         >
           <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
-          {!collapsed ? <span className="flex-1 truncate text-left">{label}</span> : null}
+          {!collapsed ? <span data-sidebar-collapsible className="flex-1 truncate text-left">{label}</span> : null}
         </Link>
       ) : (
         <span
+          data-sidebar-item
           className={cn(
             "flex min-w-0 flex-1 items-center gap-3 px-3 py-2.5 text-sm font-medium transition-all",
             active ? "text-indigo-400" : "text-neutral-400",
@@ -440,11 +440,11 @@ function NavRow({
           )}
         >
           <Icon className={sidebarNavIconClass(active)} aria-hidden="true" />
-          {!collapsed ? <span className="flex-1 truncate">{label}</span> : null}
+          {!collapsed ? <span data-sidebar-collapsible className="flex-1 truncate">{label}</span> : null}
         </span>
       )}
       {!collapsed ? (
-        <>
+        <div data-sidebar-collapsible className="contents">
           {item.badge ? (
             <span className="pr-1">
               <NavBadge badge={item.badge} dictionary={dictionary} />
@@ -458,7 +458,7 @@ function NavRow({
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </span>
-        </>
+        </div>
       ) : null}
     </div>
   );

@@ -14,7 +14,7 @@ interface CreditDisplayProps {
   /** 首屏积分（通常来自 bootstrap） */
   credits?: number;
   locale: Locale;
-  /** 由父级接管升级弹窗时传入（如 ProductTopBar） */
+  /** 由父级接管升级弹窗时传入（如 WorkspaceHeader） */
   onRequestPricing?: () => void;
   upgradeEntrySurface?: string;
 }

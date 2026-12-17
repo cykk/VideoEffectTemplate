@@ -327,7 +327,7 @@ export function WorkspaceCreationsPage({ locale, dictionary, studioDictionary, c
   }
 
   function reprompt(job: WorkspaceJobRow) {
-    const page = job.featureKey === "music-video" ? "/music-video" : "/video-extend";
+    const page = job.featureKey === "music-video" ? "/music-video" : "/";
     router.push(`${buildWorkspacePath(page, locale)}?repromptJob=${encodeURIComponent(job.id)}`);
   }
 
@@ -335,10 +335,8 @@ export function WorkspaceCreationsPage({ locale, dictionary, studioDictionary, c
   const selectedAreAllFavorited = selectedIds.size > 0 && [...selectedIds].every((id) => jobsInPages.find((job) => job.id === id)?.isFavorited);
   const isLoading = !isFetched || (query.isLoading && jobsInPages.length === 0);
   const links = [
-    [dictionary.actions.openRaindance, "/raindance"],
-    [dictionary.actions.openImageToVideo, "/image-to-video"],
     [dictionary.actions.openMusicVideo, "/music-video"],
-    [dictionary.actions.openVideoExtend, "/video-extend"],
+    [dictionary.actions.openVideoExtend, "/"],
   ] as const;
 
   return (

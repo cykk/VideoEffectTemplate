@@ -3,7 +3,8 @@ import { nanoid } from 'nanoid'
 import { getEnv } from '@markless/shared/src/lib/config/env'
 import { getAiFeature, listVideoExtensionModels } from './features'
 import { VIDEO_EXTENSION_FEATURE_KEY } from './video-extension'
-import { headR2Object, uploadStreamToR2 } from '@markless/server/src/lib/storage/r2-storage'
+import { getPresignedUrl, headR2Object, uploadStreamToR2 } from '@markless/server/src/lib/storage/r2-storage'
+import { probeVideo, type VideoProbe } from '@markless/server/src/lib/video/probe'
 
 export const VIDEO_EXTENSION_UPLOAD_PREFIX = 'private/ai-video-extension-uploads/'
 export const VIDEO_EXTENSION_UPLOAD_RETENTION_MS = 24 * 60 * 60 * 1000
@@ -42,6 +43,9 @@ export async function storeVideoExtensionUpload(input: {
   const model = getConfiguredModel(input.modelSlug)
   if (!model) throw new Error('app.videoExtend.upload.modelUnavailable')
   if (!allowedContentTypes.has(input.contentType)) throw new Error('app.videoExtend.upload.invalid')
+  if (model.sourceContentTypes?.length && !model.sourceContentTypes.includes(input.contentType)) {
+    throw new Error('app.videoExtend.upload.invalid')
+  }
   if (!Number.isSafeInteger(input.size) || input.size < 1 || input.size > model.sourceMaxBytes) {
     throw new Error('app.videoExtend.upload.tooLarge')
   }
@@ -126,5 +130,21 @@ export async function validateVideoExtensionUpload(token: unknown, variantSlug: 
     || head.contentType !== upload.contentType) {
     throw new Error('app.ai.jobs.error.invalid')
   }
-  return { upload, extension }
+  let sourceMetadata: VideoProbe
+  try {
+    sourceMetadata = await probeVideo(await getPresignedUrl(upload.key, 6 * 3600))
+  } catch {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
+  if (sourceMetadata.durationSeconds < extension.sourceMinDurationSeconds
+    || sourceMetadata.durationSeconds > extension.sourceMaxDurationSeconds
+    || (extension.sourceContentTypes?.length && !extension.sourceContentTypes.includes(upload.contentType))
+    || (extension.sourceVideoCodecs?.length && !extension.sourceVideoCodecs.includes(sourceMetadata.videoCodec))) {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
+  if (extension.sourceContentTypes?.includes('video/mp4')
+    && !sourceMetadata.containerFormat.split(',').includes('mp4')) {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
+  return { upload, extension, sourceMetadata }
 }

@@ -1,12 +1,43 @@
 "use client";
 
+import Link from "next/link";
 import type { PricingPageDictionary } from "@markless/shared/src/i18n/types";
+import { usePublicBrand } from "@/components/providers/public-brand-provider";
+import { useLocale } from "@/hooks/use-locale";
 import { MarketingFAQ } from "@/components/marketing/marketing-faq";
 import { PricingSubscriptionGrid } from "@/components/pricing";
 import { useAuthenticatedUserCredits } from "@/hooks/use-authenticated-user-credits";
 
 interface PricingPageContentProps {
     dictionary: PricingPageDictionary;
+}
+
+/** 购买点附近的续费、退款与条款提示（订阅合规要求清晰展示） */
+function PricingLegalNote({ dictionary }: { dictionary: PricingPageDictionary["legalNote"] }) {
+    const { locale } = useLocale();
+    const { supportEmail } = usePublicBrand();
+    const prefix = locale === "en" ? "" : `/${locale}`;
+    const linkClassName = "underline underline-offset-2 transition-colors hover:text-foreground";
+    const [beforeTerms, afterTerms = ""] = dictionary.agreement.split("{terms}");
+    const [betweenLinks, afterPrivacy = ""] = afterTerms.split("{privacy}");
+
+    return (
+        <div className="mx-auto mt-10 max-w-3xl space-y-2 text-center text-sm text-muted-foreground">
+            <p>{dictionary.billing}</p>
+            <p>
+                {beforeTerms}
+                <Link href={`${prefix}/terms`} className={linkClassName}>{dictionary.termsLabel}</Link>
+                {betweenLinks}
+                <Link href={`${prefix}/privacy`} className={linkClassName}>{dictionary.privacyLabel}</Link>
+                {afterPrivacy}
+            </p>
+            {supportEmail ? (
+                <p>
+                    <a href={`mailto:${supportEmail}`} className={linkClassName}>{dictionary.supportLabel}</a>
+                </p>
+            ) : null}
+        </div>
+    );
 }
 
 export function PricingPageContent({ dictionary }: PricingPageContentProps) {
@@ -45,6 +76,7 @@ export function PricingPageContent({ dictionary }: PricingPageContentProps) {
                             subscriptionPlanId={bootstrap?.subscription?.planId ?? null}
                             currentCredits={creditsData?.credits ?? null}
                         />
+                        <PricingLegalNote dictionary={dictionary.legalNote} />
                     </section>
                 </div>
             </div>

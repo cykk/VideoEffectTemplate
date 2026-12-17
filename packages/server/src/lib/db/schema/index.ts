@@ -13,6 +13,8 @@ import * as aiJobs from "./ai-jobs";
 import * as aiJobFavorites from "./ai-job-favorites";
 import * as userAttributions from "./user-attributions";
 import * as showcaseVideos from "./showcase-videos";
+import * as marketingMedia from "./marketing-media";
+import * as creemCreditSync from "./creem-credit-sync";
 
 export const schema = {
   users,
@@ -30,6 +32,8 @@ export const schema = {
   ...aiJobFavorites,
   ...userAttributions,
   ...showcaseVideos,
+  ...marketingMedia,
+  ...creemCreditSync,
 };
 
 export type Schema = typeof schema;
@@ -49,3 +53,5 @@ export * from "./ai-jobs";
 export * from "./ai-job-favorites";
 export * from "./user-attributions";
 export * from "./showcase-videos";
+export * from "./marketing-media";
+export * from "./creem-credit-sync";

@@ -12,3 +12,5 @@ export * from "./ai-jobs";
 export * from "./ai-job-favorites";
 export * from "./user-attributions";
 export * from "./showcase-videos";
+export * from "./marketing-media";
+export * from "./creem-credit-sync";

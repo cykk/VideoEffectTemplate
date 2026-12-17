@@ -1,7 +1,6 @@
 export * from "./sidebar";
 export * from "./header";
 export * from "./admin-shell";
-export * from "./overview-page";
 export * from "./users-page";
 export * from "./orders-page";
 export * from "./subscriptions-page";

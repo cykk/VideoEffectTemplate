@@ -24,7 +24,7 @@ function isAuthRoute(pathname: string): boolean {
 
 /**
  * 全站壳层策略：全局 MarketingHeader / Footer 是否渲染。
- * Workspace、Settings 等产品区在各自 Shell 内嵌 ProductTopBar。
+ * Workspace、Settings 等产品区在各自 Shell 内嵌 WorkspaceHeader。
  */
 export function resolveSiteChrome(pathname: string | null): SiteChromeConfig {
   if (!pathname) {

@@ -1,20 +1,41 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export interface StudioDemoVideoSegmentLabels {
+  original: string;
+  extended: string;
+}
 
 interface StudioDemoVideoProps {
   video: string;
   poster: string;
   label: string;
+  segmentLabels: StudioDemoVideoSegmentLabels;
+}
+
+type DemoPhase = "original" | "extended";
+
+function resolvePhase(currentTime: number, duration: number): DemoPhase {
+  if (!Number.isFinite(duration) || duration <= 0) return "original";
+  return currentTime < duration / 2 ? "original" : "extended";
 }
 
 /**
  * 首屏演示视频：静默循环自动播放，滚出视口时暂停；
  * 用户开启「减少动态效果」时不自动播放，改为显示原生控件。
+ * 展示 Original / Extended 分段条，并按播放进度切换左上角阶段角标。
  */
-export function StudioDemoVideo({ video, poster, label }: StudioDemoVideoProps) {
+export function StudioDemoVideo({ video, poster, label, segmentLabels }: StudioDemoVideoProps) {
   const ref = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [phase, setPhase] = useState<DemoPhase>("original");
+
+  const syncPhaseFromVideo = useCallback(() => {
+    const element = ref.current;
+    if (!element) return;
+    setPhase(resolvePhase(element.currentTime, element.duration));
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -42,21 +63,51 @@ export function StudioDemoVideo({ video, poster, label }: StudioDemoVideoProps) 
     return () => observer.disconnect();
   }, [reducedMotion]);
 
+  const phaseLabel = phase === "original" ? segmentLabels.original : segmentLabels.extended;
+
   return (
     <div className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
-      <video
-        ref={ref}
-        className="aspect-video w-full bg-neutral-950 object-contain"
-        src={video}
-        poster={poster}
-        muted
-        loop
-        playsInline
-        autoPlay={!reducedMotion}
-        controls={reducedMotion}
-        preload="metadata"
-        aria-label={label}
-      />
+      <div className="relative aspect-video bg-neutral-950">
+        <video
+          ref={ref}
+          className="aspect-video h-full w-full object-contain"
+          src={video}
+          poster={poster}
+          muted
+          loop
+          playsInline
+          autoPlay={!reducedMotion}
+          controls={reducedMotion}
+          preload="metadata"
+          aria-label={label}
+          onLoadedMetadata={syncPhaseFromVideo}
+          onTimeUpdate={syncPhaseFromVideo}
+          onSeeked={syncPhaseFromVideo}
+        />
+        <span
+          className="absolute left-3 top-3 rounded-md bg-black/55 px-2.5 py-1 text-xs font-medium text-white"
+          aria-live="polite"
+        >
+          {phaseLabel}
+        </span>
+      </div>
+
+      <div className="px-3 pb-3 pt-2">
+        <div
+          className="flex h-1 w-full overflow-hidden rounded-full"
+          role="presentation"
+          aria-hidden="true"
+        >
+          <span className="h-full w-1/2 bg-neutral-500" />
+          <span className="h-full w-1/2 bg-primary" />
+        </div>
+        <div className="relative mt-2 h-4 text-xs">
+          <span className="text-neutral-400">{segmentLabels.original}</span>
+          <span className="absolute left-1/2 -translate-x-1/2 font-medium text-primary">
+            {segmentLabels.extended}
+          </span>
+        </div>
+      </div>
     </div>
   );
 }

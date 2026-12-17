@@ -50,6 +50,27 @@
       "when": 1797430566270,
       "tag": "20261216141606_legal_hammerhead",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797471088012,
+      "tag": "20261217013128_creem_credit_sync_outbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797520800000,
+      "tag": "20261217180000_showcase_video_processing",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797521400000,
+      "tag": "20261217193000_marketing_media_library",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,5 @@
 import type { AiFeature, AiFeatureVariant, AiPricingRule, VideoExtensionOption } from './features'
+import { creditsForProviderCost } from '@markless/shared/src/lib/credits/margin-pricing'
 
 /**
  * Model capabilities, Replicate input mappings, pinned versions and credit rules
@@ -105,6 +106,65 @@ function buildGeminiOmniFlashExtensionCatalog(): {
 
 const geminiOmniFlashExtensionCatalog = buildGeminiOmniFlashExtensionCatalog()
 
+const SEEDANCE_VIDEO_IN_COST_PER_OUTPUT_SECOND_USD: Record<string, number> = {
+  '480p': 0.4304,
+  '720p': 0.9676,
+}
+
+function buildSeedanceVideoInPricingRules(): AiPricingRule[] {
+  const rules: AiPricingRule[] = []
+  for (const seconds of [5, 10, 15, 20, 30]) {
+    for (const [resolution, costPerSecond] of Object.entries(SEEDANCE_VIDEO_IN_COST_PER_OUTPUT_SECOND_USD)) {
+      rules.push({
+        when: { extensionSeconds: seconds, resolution, aspectRatio: 'adaptive' },
+        credits: creditsForProviderCost(seconds * costPerSecond),
+      })
+    }
+  }
+  return rules
+}
+
+const seedanceVideoInPricingRules = buildSeedanceVideoInPricingRules()
+
+/** HappyWan Prime supports arbitrary 2–45 second extensions. The UI exposes
+ * common durations while keeping the provider's source limit at 45 seconds. */
+function buildHappyWanPrimeExtensionCatalog(): {
+  options: VideoExtensionOption[]
+} {
+  const durations = [5, 10, 15, 20, 30, 45]
+  const resolutions = ['480p', '720p', '1080p']
+  const providerCostPerSecondUsd: Record<string, number> = {
+    '480p': 0.068,
+    '720p': 0.14,
+    '1080p': 0.28,
+  }
+  const options: VideoExtensionOption[] = durations.map((seconds) => ({
+    seconds,
+    credits: creditsForProviderCost(providerCostPerSecondUsd['480p'] * seconds),
+    resolutions,
+    aspectRatios: ['adaptive'],
+  }))
+  return { options }
+}
+
+const happyWanPrimeExtensionCatalog = buildHappyWanPrimeExtensionCatalog()
+const happyWanPrimeVideoCostByResolution = {
+  '480p': 0.068,
+  '720p': 0.14,
+  '1080p': 0.28,
+}
+
+const grokExtensionDurations = [2, 4, 6, 8, 10]
+const grokExtensionCostPerSecondUsd = 0.05
+const grokExtensionCatalog = {
+  options: grokExtensionDurations.map((seconds) => ({
+    seconds,
+    credits: creditsForProviderCost(seconds * grokExtensionCostPerSecondUsd),
+    resolutions: ['source'],
+    aspectRatios: ['adaptive'],
+  })),
+}
+
 export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
   'video-extend': {
     kind: 'video_single',
@@ -130,18 +190,7 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
           generate_audio: true,
           output_format: 'mp4',
         },
-        pricingRules: [
-          { when: { extensionSeconds: 5, resolution: '480p', aspectRatio: 'adaptive' }, credits: 250 },
-          { when: { extensionSeconds: 5, resolution: '720p', aspectRatio: 'adaptive' }, credits: 500 },
-          { when: { extensionSeconds: 10, resolution: '480p', aspectRatio: 'adaptive' }, credits: 500 },
-          { when: { extensionSeconds: 10, resolution: '720p', aspectRatio: 'adaptive' }, credits: 1000 },
-          { when: { extensionSeconds: 15, resolution: '480p', aspectRatio: 'adaptive' }, credits: 750 },
-          { when: { extensionSeconds: 15, resolution: '720p', aspectRatio: 'adaptive' }, credits: 1500 },
-          { when: { extensionSeconds: 20, resolution: '480p', aspectRatio: 'adaptive' }, credits: 1000 },
-          { when: { extensionSeconds: 20, resolution: '720p', aspectRatio: 'adaptive' }, credits: 2000 },
-          { when: { extensionSeconds: 30, resolution: '480p', aspectRatio: 'adaptive' }, credits: 1500 },
-          { when: { extensionSeconds: 30, resolution: '720p', aspectRatio: 'adaptive' }, credits: 3000 },
-        ],
+        pricingRules: seedanceVideoInPricingRules,
         optionValues: {
           resolution: ['480p', '720p'],
           aspectRatio: ['adaptive'],
@@ -149,18 +198,73 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
           watermark: [false, true],
         },
         extension: {
+          sourceMinDurationSeconds: 1,
           sourceMaxDurationSeconds: 30,
           sourceMaxBytes: 104857600,
           maxOutputBytes: 536870912,
           inputMode: 'source_video',
           outputMode: 'continuation',
           options: [
-            { seconds: 5, credits: 250, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
-            { seconds: 10, credits: 500, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
-            { seconds: 15, credits: 750, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
-            { seconds: 20, credits: 1000, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
-            { seconds: 30, credits: 1500, resolutions: ['480p', '720p'], aspectRatios: ['adaptive'] },
+            ...[5, 10, 15, 20, 30].map((seconds) => ({
+              seconds,
+              credits: creditsForProviderCost(seconds * SEEDANCE_VIDEO_IN_COST_PER_OUTPUT_SECOND_USD['480p']),
+              resolutions: ['480p', '720p'],
+              aspectRatios: ['adaptive'],
+            })),
           ],
+        },
+      },
+      'alibaba/happywan-prime': {
+        name: 'HappyWan Prime',
+        version: '19f9a3db50c3c9082d358ff4f5c0f2086f4c133a426fc772c392694912304d14',
+        videoField: 'reference_videos',
+        videoInputFormat: 'url_array',
+        params: {
+          task_type: 'extend',
+          generate_audio: true,
+        },
+        optionValues: {
+          resolution: ['480p', '720p', '1080p'],
+          aspectRatio: ['adaptive'],
+          generateAudio: [true, false],
+        },
+        extension: {
+          sourceMinDurationSeconds: 1,
+          sourceMaxDurationSeconds: 45,
+          sourceMaxBytes: 104857600,
+          maxOutputBytes: 536870912,
+          inputMode: 'source_video',
+          outputMode: 'continuation',
+          options: happyWanPrimeExtensionCatalog.options,
+        },
+        billingDuration: 'extension_plus_source',
+        providerCostPerSecondUsdByResolution: happyWanPrimeVideoCostByResolution,
+        sourceVideoCostMultiplier: 0.6,
+      },
+      'xai/grok-imagine-video-extension': {
+        name: 'Grok Imagine Video',
+        version: '6ffffc2d6373514fc1fbf2859e54ae578c0e172e8b374904ea846babff147ada',
+        promptFallback: 'Continue the video naturally from its final frame.',
+        billingDuration: 'output_video',
+        providerCostPerSecondUsd: grokExtensionCostPerSecondUsd,
+        videoField: 'video',
+        videoInputFormat: 'url',
+        ignoredOptions: ['resolution', 'aspectRatio'],
+        showInExtension: true,
+        optionValues: {
+          resolution: ['source'],
+          aspectRatio: ['adaptive'],
+        },
+        extension: {
+          sourceMinDurationSeconds: 2,
+          sourceMaxDurationSeconds: 15,
+          sourceMaxBytes: 104857600,
+          sourceContentTypes: ['video/mp4'],
+          sourceVideoCodecs: ['h264', 'hevc', 'av1'],
+          maxOutputBytes: 536870912,
+          inputMode: 'source_video',
+          outputMode: 'full_video',
+          options: grokExtensionCatalog.options,
         },
       },
       'google/gemini-omni-1.2-flash': {
@@ -174,6 +278,7 @@ export const AI_MODEL_CATALOG: Record<string, ConfiguredAiFeature> = {
           aspectRatio: ['adaptive'],
         },
         extension: {
+          sourceMinDurationSeconds: 1,
           sourceMaxDurationSeconds: 15,
           sourceMaxBytes: 104857600,
           maxOutputBytes: 536870912,

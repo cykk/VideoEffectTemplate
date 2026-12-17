@@ -17,21 +17,3 @@ export function normalizeWorkspacePath(pathname: string, locale: Locale): string
   }
   return path !== "/" && path.endsWith("/") ? path.slice(0, -1) : path;
 }
-
-/** @deprecated 整条 workspace 壳已统一 .workspace-theme；保留供个别样式分支使用 */
-export function isWorkspaceDarkToolRoute(pathname: string, locale: Locale): boolean {
-  const current = normalizeWorkspacePath(pathname, locale);
-  return (
-    current === "/" ||
-    current === "/creations" ||
-    current.startsWith("/creations/") ||
-    current === "/raindance" ||
-    current.startsWith("/raindance/") ||
-    current === "/image-to-video" ||
-    current.startsWith("/image-to-video/") ||
-    current === "/music-video" ||
-    current.startsWith("/music-video/") ||
-    current === "/video-extend" ||
-    current.startsWith("/video-extend/")
-  );
-}

@@ -9,8 +9,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { usePublicBrand } from "@/components/providers/public-brand-provider";
 import type { HeaderDictionary, Locale } from "@markless/shared/src/i18n/types";
 import { defaultLocale } from "@markless/shared/src/i18n";
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -34,6 +36,7 @@ export function UserMenu({
 }: UserMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
   const signOut = useSignOut();
+  const { supportEmail } = usePublicBrand();
   const pathname = usePathname();
 
   if (!user) {
@@ -124,6 +127,18 @@ export function UserMenu({
             </Link>
           </DropdownMenuItem>
         ) : null}
+
+        <DropdownMenuSeparator />
+
+        {supportEmail ? (
+          <DropdownMenuItem asChild>
+            <a href={`mailto:${supportEmail}`} className="cursor-pointer">
+              <span>{dictionary.userMenu.support}</span>
+            </a>
+          </DropdownMenuItem>
+        ) : null}
+
+        <DropdownMenuSeparator />
 
         <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer">
           <span>{dictionary.userMenu.signOut}</span>

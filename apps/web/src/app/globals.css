@@ -981,3 +981,29 @@ textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
 .workspace-theme textarea[data-slot="textarea"]:focus::-webkit-scrollbar-thumb:hover {
     background-color: rgb(99 102 241 / 0.6);
 }
+
+
+/*
+ * 工作台桌面侧栏：折叠态首帧还原。
+ * root layout 的内联脚本会在首帧绘制前把 <html data-workspace-sidebar="collapsed"> 写好，
+ * 这里在 React hydrate 之前就让 SSR 出来的展开态侧栏呈现为折叠外观，避免展开→折叠的闪动。
+ * hydrate 后 React 状态与此一致（折叠时对应节点本就不渲染）。
+ */
+html[data-workspace-sidebar="collapsed"] aside[data-workspace-sidebar="desktop"] {
+  width: 72px;
+}
+html[data-workspace-sidebar="collapsed"] aside[data-workspace-sidebar="desktop"] [data-sidebar-collapsible] {
+  display: none;
+}
+html[data-workspace-sidebar="collapsed"] aside[data-workspace-sidebar="desktop"] [data-sidebar-item] {
+  justify-content: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+html[data-workspace-sidebar="collapsed"] aside[data-workspace-sidebar="desktop"] [data-sidebar-header] {
+  height: auto;
+  justify-content: center;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+  padding-bottom: 0.25rem;
+}

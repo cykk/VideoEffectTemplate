@@ -14,7 +14,7 @@ import { requestReplicatePrediction } from '@markless/server/src/lib/replicate/r
 import { logReplicateSubmissionFailure, redactSensitiveText, summarizeReplicateError } from '@markless/server/src/lib/replicate/errors'
 import { getReplicatePrediction } from '@markless/server/src/lib/replicate/request'
 import { screenPrompt } from '@markless/server/src/lib/payments/creem/moderation'
-import { debitAccount as creemDebitAccount, getCreditAccount, getCreditAccountBalance, reverseTransaction as creemReverseTransaction } from '@markless/server/src/lib/payments/creem/credits'
+import { debitAccount as creemDebitAccount, getCreditAccount, reverseTransaction as creemReverseTransaction } from '@markless/server/src/lib/payments/creem/credits'
 import { resolveCheckoutProvider } from '@markless/server/src/lib/payments/routing'
 import { getUserCreditBalance } from '@markless/server/src/lib/credits/balance'
 import { publishAiJobUpdate } from './events'
@@ -29,6 +29,7 @@ import { MUSIC_VIDEO_UPLOAD_PREFIX, resolveMusicVideoAudioKey } from './music-vi
 import { tasks } from '@trigger.dev/sdk/v3'
 import { validateVideoExtensionUpload } from './video-extension-uploads'
 import { VIDEO_EXTENSION_FEATURE_KEY } from './video-extension'
+import type { VideoProbe } from '@markless/server/src/lib/video/probe'
 
 type Prediction = {
   id: string
@@ -48,6 +49,7 @@ type ReserveInput = {
   imageKeys?: string[]
   audioKey?: string
   videoKey?: string
+  videoMetadata?: VideoProbe
   variantSlug?: string
   options?: Record<string, string | number | boolean>
 }
@@ -196,7 +198,7 @@ export async function preflightVideoExtensionCredits(
     throw new Error('app.ai.jobs.error.invalid')
   }
   const run = resolveAiFeatureRun(feature, variantSlug)
-  if (run.extension?.outputMode !== 'continuation') {
+  if (run.extension?.outputMode !== 'continuation' && !run.showInExtension) {
     throw new Error('app.ai.jobs.error.invalid')
   }
   const extension = run.extension
@@ -209,17 +211,29 @@ export async function preflightVideoExtensionCredits(
     || !durationOption.aspectRatios.includes(aspectRatio)) {
     throw new Error('app.ai.jobs.error.invalid')
   }
+  if (run.billingDuration !== 'extension'
+    && (typeof options.sourceDurationSeconds !== 'number'
+      || !Number.isFinite(options.sourceDurationSeconds)
+      || options.sourceDurationSeconds < extension.sourceMinDurationSeconds
+      || options.sourceDurationSeconds > extension.sourceMaxDurationSeconds)) {
+    throw new Error('app.ai.jobs.error.invalid')
+  }
   for (const [name, value] of Object.entries(options)) {
     if (name === 'extensionSeconds' || name === 'resolution' || name === 'aspectRatio') continue
+    if (name === 'sourceDurationSeconds' && run.billingDuration !== 'extension') {
+      if (typeof value !== 'number' || !Number.isFinite(value)
+        || value < extension.sourceMinDurationSeconds || value > extension.sourceMaxDurationSeconds) {
+        throw new Error('app.ai.jobs.error.invalid')
+      }
+      continue
+    }
     const allowedValues = feature.variants[variantSlug].optionValues?.[name] ?? feature.optionValues?.[name]
     if (!feature.optionFields?.[name] || !allowedValues?.includes(value)) {
       throw new Error('app.ai.jobs.error.invalid')
     }
   }
 
-  const requiredCredits = process.env.AI_CREDITS_DISABLED === 'true'
-    ? 0
-    : calculateAiFeatureCredits(feature, variantSlug, options)
+  const requiredCredits = calculateAiFeatureCredits(feature, variantSlug, options)
   const [balance, activeJobs] = await Promise.all([
     getUserCreditBalance(userId),
     countActiveJobs(db, userId, VIDEO_EXTENSION_FEATURE_KEY),
@@ -244,7 +258,8 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   if (!feature || !/^[a-z0-9_-]{1,40}$/.test(featureKey)) throw new Error('app.ai.jobs.error.unavailable')
   if (!/^[A-Za-z0-9_-]{12,100}$/.test(requestKey)) throw new Error('app.ai.jobs.error.invalid')
   const run = resolveAiFeatureRun(feature, input.variantSlug)
-  if (featureKey === VIDEO_EXTENSION_FEATURE_KEY && run.extension?.outputMode !== 'continuation') {
+  if (featureKey === VIDEO_EXTENSION_FEATURE_KEY
+    && run.extension?.outputMode !== 'continuation' && !run.showInExtension) {
     throw new Error('app.ai.jobs.error.invalid')
   }
   if (input.variantSlug && feature.variants && !feature.variants[input.variantSlug]) {
@@ -330,6 +345,7 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
     storedInput = {
       prompt: input.prompt?.trim() ?? '',
       videoKey: input.videoKey,
+      ...(input.videoMetadata ? { sourceMetadata: input.videoMetadata } : {}),
       variantSlug: input.variantSlug,
       options: storedOptions,
     }
@@ -337,14 +353,15 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
     if (!input.prompt?.trim() || input.prompt.length > 2000) throw new Error('app.ai.jobs.error.invalid')
     storedInput = { prompt: input.prompt.trim(), variantSlug: input.variantSlug, options: input.options ?? {} }
   }
-  const pricingOptions = input.options ?? {}
+  const pricingOptions = { ...(input.options ?? {}) }
+  if (run.billingDuration !== 'extension') {
+    if (!input.videoMetadata) throw new Error('app.ai.jobs.error.invalid')
+    pricingOptions.sourceDurationSeconds = input.videoMetadata.durationSeconds
+  }
   if (!validateAiFeatureOptions(feature, input.variantSlug, pricingOptions)) {
     throw new Error('app.ai.jobs.error.invalid')
   }
-  // Temporary: set AI_CREDITS_DISABLED=true to skip charging while the feature is being tested.
-  const chargeCredits = process.env.AI_CREDITS_DISABLED === 'true'
-    ? 0
-    : calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
+  const chargeCredits = calculateAiFeatureCredits(feature, input.variantSlug, pricingOptions)
 
   // 检查用户是否通过 Creem 支付（有 Creem 钱包）
   const [userRecord] = await db.select({
@@ -372,100 +389,111 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
   // ── Creem 双轨: Moderation → Creem Debit ──
   if (useCreemCredits && chargeCredits > 0) {
     // 获取用于审核的 prompt（video_single 可能没有 prompt）
-    const promptForModeration = (input.prompt?.trim()) || `[${featureKey}] generation request`
-
-    // 1. Moderation API 审核
-    const moderation = await screenPrompt(promptForModeration, userId)
+    const moderationPrompt = (input.prompt?.trim()) || `[${featureKey}] generation request`
+    const moderation = await screenPrompt(moderationPrompt, userId)
     if (moderation.decision === 'deny') {
       throw new Error('app.ai.jobs.error.moderation_denied')
     }
     if (moderation.decision === 'flag') {
       throw new Error('app.ai.jobs.error.moderation_flagged')
     }
+    if (!userRecord?.creemCreditAccountId) throw new Error('app.ai.jobs.error.unavailable')
+    const wallet = await getCreditAccount(userRecord.creemCreditAccountId)
+    if (wallet.name !== 'generation' || wallet.status !== 'active') {
+      throw new Error('app.ai.jobs.error.unavailable')
+    }
 
-    // 2. 在本地 DB 创建 job 记录 + 本地积分同步扣除
-    return db.transaction(async tx => {
+    const reservation = await db.transaction(async tx => {
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${userId}))`)
       const [existing] = await tx.select().from(aiJobs).where(and(eq(aiJobs.userId, userId), eq(aiJobs.requestKey, requestKey)))
       if (existing) return { job: existing, created: false }
       await assertActiveJobCapacity(tx, userId, featureKey, feature.kind)
-
-      // 本地积分检查 + 扣除（保持 UI 余额同步）
       await CreditService.getOrCreateUserCredits(userId, tx)
       const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, userId)).for('update')
-      if (!account) throw new Error('app.ai.jobs.error.unavailable')
-      if (!userRecord?.creemCreditAccountId) throw new Error('app.ai.jobs.error.unavailable')
-      const wallet = await getCreditAccount(userRecord.creemCreditAccountId)
-      const walletBalance = await getCreditAccountBalance(userRecord.creemCreditAccountId)
-      if (wallet.name !== 'generation' || wallet.status !== 'active'
-        || !Number.isSafeInteger(walletBalance)) {
-        throw new Error('app.ai.jobs.error.unavailable')
-      }
-      if (walletBalance < chargeCredits) throw new Error('app.ai.jobs.error.credits')
+      if (!account || account.totalBalance < chargeCredits) throw new Error('app.ai.jobs.error.credits')
+
       const normalizedBuckets = normalizeCreditBuckets({
         subscription: account.subscriptionCredits,
         bonus: account.bonusCredits,
         purchased: account.purchasedCredits,
-      }, walletBalance)
-      const { remaining: remainingBuckets, breakdown } = spendCreditBuckets(normalizedBuckets, chargeCredits)
-
+      }, account.totalBalance)
+      const { remaining, breakdown } = spendCreditBuckets(normalizedBuckets, chargeCredits)
       const id = nanoid()
-      const operationId = createHash('sha256').update(`${userId}:${requestKey}`).digest('hex')
-
-      // 3. Creem Debit（带 moderation_id）
-      let creemDebitTxn: { id: string } | null = null
-      try {
-        creemDebitTxn = await creemDebitAccount(userRecord.creemCreditAccountId!, {
-          amount: String(chargeCredits),
-          reference: `ai:${operationId}`,
-          idempotencyKey: `ai:reserve:${operationId}`,
-          moderationId: moderation.id,
-        })
-      } catch (err: unknown) {
-        const errMsg = err instanceof Error ? err.message : String(err)
-        if (errMsg.includes('insufficient_balance')) {
-          throw new Error('app.ai.jobs.error.credits')
-        }
-        throw new Error(`app.ai.jobs.error.creem_debit_failed`)
-      }
-      const updatedWallet = await getCreditAccount(userRecord.creemCreditAccountId).catch(() => null)
-      const updatedWalletBalance = updatedWallet
-        ? await getCreditAccountBalance(userRecord.creemCreditAccountId).catch(() => null)
-        : null
-      const balanceAfter = updatedWallet && updatedWallet.status === 'active'
-        && updatedWalletBalance !== null
-        ? updatedWalletBalance
-        : walletBalance - chargeCredits
-      const mirroredBuckets = normalizeCreditBuckets(remainingBuckets, balanceAfter)
-      const creemMirrorKey = `creem:${creemDebitTxn.id}`
-      const [existingMirror] = await tx.select().from(creditTransactions)
-        .where(eq(creditTransactions.idempotencyKey, creemMirrorKey)).limit(1)
-      const jobBreakdown = existingMirror
-        ? CreditService.extractBreakdown(existingMirror.metadata) ?? breakdown
-        : breakdown
-
-      // 4. 写入 job 记录 + 本地积分扣除
+      const balanceAfter = account.totalBalance - chargeCredits
+      const remainingBuckets = normalizeCreditBuckets(remaining, balanceAfter)
       const [job] = await tx.insert(aiJobs).values({
         id, userId, requestKey, featureKey,
         modelVersion: run.version, credits: chargeCredits, input: storedInput,
-        creditBreakdown: jobBreakdown,
+        creditBreakdown: breakdown,
         status: feature.kind === 'video_single' ? 'validating' : 'reserved',
-        creemDebitId: creemDebitTxn?.id ?? null,
         creemModerationId: moderation.id,
         waffoModerationId,
       }).returning()
-      if (!existingMirror) {
-        await tx.update(userCredits).set({ subscriptionCredits: mirroredBuckets.subscription,
-          bonusCredits: mirroredBuckets.bonus, purchasedCredits: mirroredBuckets.purchased,
-          paymentProvider: 'creem', totalBalance: balanceAfter, totalSpent: account.totalSpent + chargeCredits,
-          updatedAt: new Date() }).where(eq(userCredits.userId, userId))
-        await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
-          source: 'usage', balanceAfter,
-          idempotencyKey: creemMirrorKey, metadata: { provider: 'creem', jobId: id, featureKey, breakdown: job.creditBreakdown, creemDebitId: creemDebitTxn.id } })
-      }
-
+      await tx.update(userCredits).set({
+        subscriptionCredits: remainingBuckets.subscription,
+        bonusCredits: remainingBuckets.bonus,
+        purchasedCredits: remainingBuckets.purchased,
+        paymentProvider: 'creem',
+        totalBalance: balanceAfter,
+        totalSpent: account.totalSpent + chargeCredits,
+        updatedAt: new Date(),
+      }).where(eq(userCredits.userId, userId))
+      await tx.insert(creditTransactions).values({
+        id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
+        source: 'usage', balanceAfter,
+        idempotencyKey: `ai:reserve:${id}`,
+        metadata: { provider: 'creem', jobId: id, featureKey, breakdown },
+      })
       return { job, created: true }
     })
+
+    if (!reservation.created && (reservation.job.creemDebitId || terminal.includes(reservation.job.status))) {
+      return reservation
+    }
+
+    const pendingJob = reservation.job
+    const operationId = createHash('sha256').update(`${userId}:${requestKey}`).digest('hex')
+    let creemDebitTxn: { id: string }
+    try {
+      creemDebitTxn = await creemDebitAccount(userRecord.creemCreditAccountId, {
+        amount: String(chargeCredits),
+        reference: `ai:${operationId}`,
+        idempotencyKey: `ai:reserve:${operationId}`,
+        moderationId: pendingJob.creemModerationId ?? moderation.id,
+      })
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (message.includes('insufficient_balance')) {
+        await releaseAiJob(pendingJob.id, 'creem_insufficient_balance')
+        throw new Error('app.ai.jobs.error.credits')
+      }
+      const [uncertainJob] = await db.update(aiJobs).set({
+        status: 'unknown',
+        errorCode: 'creem_debit_outcome_unknown',
+        updatedAt: new Date(),
+      }).where(eq(aiJobs.id, pendingJob.id)).returning()
+      if (uncertainJob) await publishAiJobUpdate(uncertainJob)
+      throw new Error('app.ai.jobs.error.creem_debit_failed')
+    }
+
+    const creemMirrorKey = `creem:${creemDebitTxn.id}`
+    const [job] = await db.transaction(async tx => {
+      const [current] = await tx.select().from(aiJobs).where(eq(aiJobs.id, pendingJob.id)).for('update')
+      if (!current) throw new Error('AI job disappeared after Creem debit')
+      if (current.creemDebitId) return [current]
+      const [localTransaction] = await tx.select().from(creditTransactions)
+        .where(eq(creditTransactions.idempotencyKey, `ai:reserve:${pendingJob.id}`)).limit(1)
+      if (localTransaction) {
+        await tx.update(creditTransactions).set({
+          idempotencyKey: creemMirrorKey,
+          metadata: { provider: 'creem', jobId: pendingJob.id, featureKey,
+            breakdown: pendingJob.creditBreakdown, creemDebitId: creemDebitTxn.id },
+        }).where(eq(creditTransactions.id, localTransaction.id))
+      }
+      return tx.update(aiJobs).set({ creemDebitId: creemDebitTxn.id, updatedAt: new Date() })
+        .where(eq(aiJobs.id, pendingJob.id)).returning()
+    })
+    return { job, created: reservation.created }
   }
 
   // ── 本地积分扣除（非 Creem 用户 / 其他支付平台） ──
@@ -488,15 +516,79 @@ export async function reserveAiJob(userId: string, requestKey: string, featureKe
       creditBreakdown: { subscription, bonus, purchased },
       waffoModerationId,
       status: feature.kind === 'video_single' ? 'validating' : 'reserved' }).returning()
-    await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
-      bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
-      totalBalance: account.totalBalance - chargeCredits, totalSpent: account.totalSpent + chargeCredits,
-      updatedAt: new Date() }).where(eq(userCredits.userId, userId))
-    await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
-      source: 'usage', balanceAfter: account.totalBalance - chargeCredits,
-      idempotencyKey: `ai:reserve:${id}`, metadata: { jobId: id, featureKey, breakdown: job.creditBreakdown } })
+    if (chargeCredits > 0) {
+      await tx.update(userCredits).set({ subscriptionCredits: account.subscriptionCredits - subscription,
+        bonusCredits: account.bonusCredits - bonus, purchasedCredits: account.purchasedCredits - purchased,
+        totalBalance: account.totalBalance - chargeCredits, totalSpent: account.totalSpent + chargeCredits,
+        updatedAt: new Date() }).where(eq(userCredits.userId, userId))
+      await tx.insert(creditTransactions).values({ id: nanoid(), userId, type: 'usage', amount: -chargeCredits,
+        source: 'usage', balanceAfter: account.totalBalance - chargeCredits,
+        idempotencyKey: `ai:reserve:${id}`, metadata: { jobId: id, featureKey, breakdown: job.creditBreakdown } })
+    }
     return { job, created: true }
   })
+}
+
+async function retryPendingCreemDebits(limit = 20) {
+  const staleBefore = new Date(Date.now() - 60_000)
+  const pending = await db.select().from(aiJobs).where(and(
+    isNull(aiJobs.creemDebitId),
+    isNotNull(aiJobs.creemModerationId),
+    isNull(aiJobs.predictionId),
+    gt(aiJobs.credits, 0),
+    inArray(aiJobs.status, ['reserved', 'validating', 'submitting', 'unknown']),
+    lt(aiJobs.createdAt, staleBefore),
+  )).orderBy(aiJobs.createdAt).limit(limit)
+
+  let synchronized = 0
+  let failed = 0
+  for (const job of pending) {
+    try {
+      const [user] = await db.select({ creditAccountId: users.creemCreditAccountId })
+        .from(users).where(eq(users.id, job.userId)).limit(1)
+      if (!user?.creditAccountId || !job.creemModerationId) {
+        throw new Error('Creem debit reservation is missing its wallet or moderation ID')
+      }
+      const operationId = createHash('sha256').update(`${job.userId}:${job.requestKey}`).digest('hex')
+      const debit = await creemDebitAccount(user.creditAccountId, {
+        amount: String(job.credits),
+        reference: `ai:${operationId}`,
+        idempotencyKey: `ai:reserve:${operationId}`,
+        moderationId: job.creemModerationId,
+      })
+      const recoveredJob = await db.transaction(async tx => {
+        const [current] = await tx.select().from(aiJobs).where(eq(aiJobs.id, job.id)).for('update')
+        if (!current || current.creemDebitId) return null
+        const [localTransaction] = await tx.select().from(creditTransactions)
+          .where(eq(creditTransactions.idempotencyKey, `ai:reserve:${job.id}`)).limit(1)
+        if (localTransaction) {
+          await tx.update(creditTransactions).set({
+            idempotencyKey: `creem:${debit.id}`,
+            metadata: { provider: 'creem', jobId: job.id, featureKey: job.featureKey,
+              breakdown: job.creditBreakdown, creemDebitId: debit.id },
+          }).where(eq(creditTransactions.id, localTransaction.id))
+        }
+        const [updated] = await tx.update(aiJobs).set({
+          creemDebitId: debit.id,
+          status: 'unknown',
+          errorCode: 'creem_debit_recovered_submission_interrupted',
+          updatedAt: new Date(),
+        }).where(eq(aiJobs.id, job.id)).returning()
+        return updated ?? null
+      })
+      if (recoveredJob) await publishAiJobUpdate(recoveredJob)
+      synchronized += 1
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      if (message.includes('insufficient_balance')) {
+        await releaseAiJob(job.id, 'creem_insufficient_balance')
+      } else {
+        failed += 1
+      }
+      console.error('[AI jobs] Pending Creem debit requires attention', { jobId: job.id, error: message })
+    }
+  }
+  return { pending: pending.length, synchronized, failed }
 }
 
 const REFUND_MAX_ATTEMPTS = 8
@@ -649,12 +741,6 @@ async function performCreemRefund(job: typeof aiJobs.$inferSelect) {
     await db.update(aiJobs).set({ creemReversedAt: new Date() }).where(eq(aiJobs.id, job.id))
   }
 
-  const wallet = await getCreditAccount(accountId)
-  const walletBalance = await getCreditAccountBalance(accountId)
-  if (wallet.status !== 'active' || !Number.isSafeInteger(walletBalance) || walletBalance < 0) {
-    throw new Error('Creem wallet balance is unavailable after reversal')
-  }
-
   await db.transaction(async tx => {
     await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${job.userId}))`)
     const [current] = await tx.select().from(aiJobs).where(eq(aiJobs.id, job.id)).for('update')
@@ -665,6 +751,7 @@ async function performCreemRefund(job: typeof aiJobs.$inferSelect) {
     if (!existingMirror) {
       await CreditService.getOrCreateUserCredits(job.userId, tx)
       const [account] = await tx.select().from(userCredits).where(eq(userCredits.userId, job.userId)).for('update')
+      if (!account) throw new Error('Local credit account is unavailable after Creem reversal')
       const restoredSubscription = await restorableSubscriptionCredits(tx, current)
       const restored = restoredSubscription + current.creditBreakdown.bonus + current.creditBreakdown.purchased
       const review = current.refundReview ?? undefined
@@ -673,18 +760,18 @@ async function performCreemRefund(job: typeof aiJobs.$inferSelect) {
           subscription: account.subscriptionCredits + restoredSubscription,
           bonus: account.bonusCredits + current.creditBreakdown.bonus,
           purchased: account.purchasedCredits + current.creditBreakdown.purchased,
-        }, walletBalance)
+        }, account.totalBalance + restored)
         await tx.update(userCredits).set({
           subscriptionCredits: buckets.subscription,
           bonusCredits: buckets.bonus,
           purchasedCredits: buckets.purchased,
           paymentProvider: 'creem',
-          totalBalance: walletBalance,
+          totalBalance: account.totalBalance + restored,
           totalSpent: Math.max(0, account.totalSpent - restored),
           updatedAt: new Date(),
         }).where(eq(userCredits.userId, job.userId))
         await tx.insert(creditTransactions).values({ id: nanoid(), userId: job.userId, type: 'adjustment',
-          amount: restored, source: 'usage', balanceAfter: walletBalance, idempotencyKey,
+          amount: restored, source: 'usage', balanceAfter: account.totalBalance + restored, idempotencyKey,
           metadata: { provider: 'creem', jobId: job.id, reason: current.errorCode, review, creemReversed: true,
             expiredSubscriptionCredits: current.creditBreakdown.subscription - restoredSubscription } })
       } else if (review) {
@@ -819,7 +906,7 @@ export async function buildModelInput(job: typeof aiJobs.$inferSelect): Promise<
     return {
       ...run.params,
       ...mappedOptions,
-      [feature.promptField]: stored.prompt,
+      [feature.promptField]: stored.prompt || run.promptFallback || '',
       [resolvedVideoField]: resolvedVideoFormat === 'url_array' ? [videoUrl] : videoUrl,
     }
   }
@@ -834,6 +921,7 @@ export async function submitAiJob(userId: string, requestKey: string, featureKey
   let imageKeys: string[] | undefined
   let audioKey: string | undefined
   let videoKey: string | undefined
+  let videoMetadata: VideoProbe | undefined
   if (feature?.kind === 'image_pair' || feature?.kind === 'image_single') {
     const existing = await getAiJobByRequestKey(userId, requestKey)
     if (existing) return existing
@@ -859,8 +947,9 @@ export async function submitAiJob(userId: string, requestKey: string, featureKey
   }
   if (feature?.kind === 'video_single') {
     const variantSlug = typeof submitted.variantSlug === 'string' ? submitted.variantSlug : ''
-    const { upload } = await validateVideoExtensionUpload(submitted.video, variantSlug)
+    const { upload, sourceMetadata } = await validateVideoExtensionUpload(submitted.video, variantSlug)
     videoKey = upload.key
+    videoMetadata = sourceMetadata
   }
   const options =
     submitted.options && typeof submitted.options === 'object' && !Array.isArray(submitted.options)
@@ -872,6 +961,7 @@ export async function submitAiJob(userId: string, requestKey: string, featureKey
     imageKeys,
     audioKey,
     videoKey,
+    videoMetadata,
     variantSlug,
     options,
   })
@@ -981,7 +1071,8 @@ export async function completeAiJob(id: string, prediction: Prediction) {
 export async function reconcileAiJobs(limit = 20) {
   // 退款补偿与 Replicate 是否可用无关，始终优先处理
   const refunds = await settlePendingCreemRefunds(limit)
-  if (!getEnv('REPLICATE_API_TOKEN')) return { disabled: true, refunds }
+  const creemDebits = await retryPendingCreemDebits(limit)
+  if (!getEnv('REPLICATE_API_TOKEN')) return { disabled: true, refunds, creemDebits }
   const candidates = await db.select().from(aiJobs).where(and(isNotNull(aiJobs.predictionId),
     notInArray(aiJobs.status, terminal), lt(aiJobs.updatedAt, new Date(Date.now() - 2 * 60000))))
     .orderBy(aiJobs.updatedAt).limit(limit)
@@ -1026,7 +1117,7 @@ export async function reconcileAiJobs(limit = 20) {
     }
   }
   if (unresolved.length) console.error('[AI jobs] Remote submissions need manual verification', { jobIds: unresolved.map(job => job.id) })
-  return { processed, failed, unresolved: unresolved.length, refunds }
+  return { processed, failed: failed + creemDebits.failed, unresolved: unresolved.length, refunds, creemDebits }
 }
 
 export async function getAiJobsNeedingReview(limit = 100) {

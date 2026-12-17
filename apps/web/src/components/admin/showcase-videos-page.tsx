@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Film, Pencil, Plus, RefreshCw, Trash2, Upload } from "lucide-react";
 import { apiFetch } from "@markless/shared/src/lib/http/client";
 import { Button } from "@/components/ui/button";
@@ -14,63 +14,34 @@ type ShowcaseVideo = {
   sortOrder: number;
   videoUrl: string;
   videoKey: string;
+  sourceVideoKey: string | null;
   posterUrl: string | null;
   posterKey: string | null;
+  durationSeconds: number | null;
+  width: number | null;
+  height: number | null;
+  fileSizeBytes: number | null;
 };
 
 type FormState = Omit<ShowcaseVideo, "id">;
 
 const emptyForm: FormState = {
   title: "",
-  placement: "home",
+  placement: "workspace",
   status: "draft",
   sortOrder: 0,
   videoUrl: "",
   videoKey: "",
+  sourceVideoKey: null,
   posterUrl: null,
   posterKey: null,
+  durationSeconds: null,
+  width: null,
+  height: null,
+  fileSizeBytes: null,
 };
 
 const inputClassName = "w-full rounded-lg border border-studio-border bg-studio-black px-3 py-2 text-sm text-neutral-100 outline-none focus:border-indigo-400";
-
-async function createVideoPoster(file: File): Promise<File> {
-  const objectUrl = URL.createObjectURL(file);
-  const video = document.createElement("video");
-  video.preload = "metadata";
-  video.muted = true;
-  video.playsInline = true;
-  try {
-    await new Promise<void>((resolve, reject) => {
-      video.onloadedmetadata = () => resolve();
-      video.onerror = () => reject(new Error("Could not read video metadata"));
-      video.src = objectUrl;
-    });
-    const time = Math.min(0.15, Math.max(0, video.duration / 2));
-    if (time > 0) {
-      await new Promise<void>((resolve, reject) => {
-        video.onseeked = () => resolve();
-        video.onerror = () => reject(new Error("Could not capture a video frame"));
-        video.currentTime = time;
-      });
-    }
-    const scale = Math.min(1, 1200 / Math.max(video.videoWidth, video.videoHeight));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
-    canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Could not prepare a poster image");
-    context.drawImage(video, 0, 0, canvas.width, canvas.height);
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(result => result ? resolve(result) : reject(new Error("Could not encode poster image")), "image/webp", 0.84);
-    });
-    return new File([blob], `${file.name.replace(/\.[^.]+$/, "") || "showcase"}-poster.webp`, { type: "image/webp" });
-  } finally {
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    URL.revokeObjectURL(objectUrl);
-  }
-}
 
 export function ShowcaseVideosAdminPage() {
   const [items, setItems] = useState<ShowcaseVideo[]>([]);
@@ -81,6 +52,26 @@ export function ShowcaseVideosAdminPage() {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState<"video" | "poster" | null>(null);
+  const pendingUploadKeys = useRef(new Set<string>());
+
+  const deletePendingUploads = useCallback((keys: string[]) => {
+    if (!keys.length) return;
+    void apiFetch("/api/admin/showcase-videos/upload", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ keys }),
+    }).catch(() => undefined);
+  }, []);
+
+  function changeDialogOpen(open: boolean) {
+    if (!open) {
+      if (uploading !== null || saving) return;
+      const keys = [...pendingUploadKeys.current];
+      pendingUploadKeys.current.clear();
+      deletePendingUploads(keys);
+    }
+    setDialogOpen(open);
+  }
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -100,12 +91,14 @@ export function ShowcaseVideosAdminPage() {
   useEffect(() => { void refresh(); }, [refresh]);
 
   function openCreate() {
+    pendingUploadKeys.current.clear();
     setEditingId(null);
     setForm({ ...emptyForm });
     setDialogOpen(true);
   }
 
   function openEdit(item: ShowcaseVideo) {
+    pendingUploadKeys.current.clear();
     setEditingId(item.id);
     setForm({
       title: item.title ?? "",
@@ -114,8 +107,13 @@ export function ShowcaseVideosAdminPage() {
       sortOrder: item.sortOrder,
       videoUrl: item.videoUrl,
       videoKey: item.videoKey,
+      sourceVideoKey: item.sourceVideoKey,
       posterUrl: item.posterUrl,
       posterKey: item.posterKey,
+      durationSeconds: item.durationSeconds,
+      width: item.width,
+      height: item.height,
+      fileSizeBytes: item.fileSizeBytes,
     });
     setDialogOpen(true);
   }
@@ -130,24 +128,51 @@ export function ShowcaseVideosAdminPage() {
         body.set("kind", assetKind);
         const response = await apiFetch("/api/admin/showcase-videos/upload", { method: "POST", body });
         const payload = await response.json().catch(() => null);
-        if (!response.ok || typeof payload?.url !== "string" || typeof payload?.key !== "string") {
-          throw new Error(payload?.error || "Upload failed. Check the file type, size, and R2 configuration.");
+        if (!response.ok) {
+          const errors: Record<string, string> = {
+            invalid_video: "Choose a valid video file up to 120 MB.",
+            video_out_of_range: "Videos must be 60 seconds or shorter and no larger than 4096 × 4096 pixels.",
+            processing_failed: "Video processing failed. Try exporting an H.264 MP4 and upload it again.",
+            public_storage_unavailable: "Public R2 storage is not configured.",
+          };
+          throw new Error(errors[String(payload?.error)] || "Upload failed. Check the file type, size, and R2 configuration.");
         }
-        return payload as { url: string; key: string };
+        return payload as Record<string, unknown>;
       };
 
       const uploaded = await uploadAsset(file, kind);
-      setForm(current => kind === "video"
-        ? { ...current, videoUrl: uploaded.url, videoKey: uploaded.key }
-        : { ...current, posterUrl: uploaded.url, posterKey: uploaded.key });
       if (kind === "video") {
-        try {
-          const posterFile = await createVideoPoster(file);
-          const poster = await uploadAsset(posterFile, "poster");
-          setForm(current => ({ ...current, posterUrl: poster.url, posterKey: poster.key }));
-        } catch (cause) {
-          setError(cause instanceof Error ? `Video uploaded. Add a poster image manually. ${cause.message}` : "Video uploaded. Add a poster image manually.");
+        if (typeof uploaded.videoUrl !== "string" || typeof uploaded.videoKey !== "string"
+          || typeof uploaded.sourceVideoKey !== "string" || typeof uploaded.posterUrl !== "string"
+          || typeof uploaded.posterKey !== "string") throw new Error("Processed video response was incomplete.");
+        const previousKeys = [...pendingUploadKeys.current];
+        pendingUploadKeys.current = new Set([
+          uploaded.videoKey as string,
+          uploaded.sourceVideoKey as string,
+          uploaded.posterKey as string,
+        ]);
+        deletePendingUploads(previousKeys);
+        setForm(current => ({
+          ...current,
+          videoUrl: uploaded.videoUrl as string,
+          videoKey: uploaded.videoKey as string,
+          sourceVideoKey: uploaded.sourceVideoKey as string,
+          posterUrl: uploaded.posterUrl as string,
+          posterKey: uploaded.posterKey as string,
+          durationSeconds: typeof uploaded.durationSeconds === "number" ? uploaded.durationSeconds : null,
+          width: typeof uploaded.width === "number" ? uploaded.width : null,
+          height: typeof uploaded.height === "number" ? uploaded.height : null,
+          fileSizeBytes: typeof uploaded.fileSizeBytes === "number" ? uploaded.fileSizeBytes : null,
+        }));
+        if (uploaded.sizeWarning === true) setError("Processed video is over 15 MB. Preview the quality and consider a shorter or simpler clip.");
+      } else {
+        if (typeof uploaded.url !== "string" || typeof uploaded.key !== "string") throw new Error("Poster upload response was incomplete.");
+        const previousPosterKey = form.posterKey;
+        if (previousPosterKey && pendingUploadKeys.current.delete(previousPosterKey)) {
+          deletePendingUploads([previousPosterKey]);
         }
+        pendingUploadKeys.current.add(uploaded.key as string);
+        setForm(current => ({ ...current, posterUrl: uploaded.url as string, posterKey: uploaded.key as string }));
       }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Upload failed");
@@ -173,6 +198,7 @@ export function ShowcaseVideosAdminPage() {
         body: JSON.stringify(form),
       });
       if (!response.ok) throw new Error("Could not save this showcase video");
+      pendingUploadKeys.current.clear();
       setDialogOpen(false);
       await refresh();
     } catch (cause) {
@@ -196,8 +222,8 @@ export function ShowcaseVideosAdminPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold text-neutral-50">Showcase videos</h1>
-          <p className="mt-1 text-sm text-neutral-400">Manage published examples for the marketing home page and workspace.</p>
+          <h1 className="text-2xl font-semibold text-neutral-50">Workspace Examples</h1>
+          <p className="mt-1 text-sm text-neutral-400">Manage the published videos shown in the workspace Examples tab.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" onClick={() => void refresh()} disabled={loading}>
@@ -235,23 +261,25 @@ export function ShowcaseVideosAdminPage() {
         </div>
       )}
 
-      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <Dialog open={dialogOpen} onOpenChange={changeDialogOpen}>
         <DialogContent className="max-h-[90dvh] max-w-2xl overflow-y-auto border-studio-border bg-studio-card text-neutral-50">
           <DialogHeader>
-            <DialogTitle>{editingId ? "Edit showcase video" : "Add showcase video"}</DialogTitle>
-            <DialogDescription className="text-neutral-400">Upload public demo media and choose where it appears.</DialogDescription>
+            <DialogTitle>{editingId ? "Edit workspace example" : "Add workspace example"}</DialogTitle>
+            <DialogDescription className="text-neutral-400">Upload a processed video and choose whether it appears in the workspace Examples tab.</DialogDescription>
           </DialogHeader>
           <form className="space-y-4" onSubmit={save}>
             <label className="block space-y-1.5 text-sm text-neutral-300">
               Admin title
               <input className={inputClassName} maxLength={120} value={form.title ?? ""} onChange={event => setForm(current => ({ ...current, title: event.target.value }))} />
             </label>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <label className="block space-y-1.5 text-sm text-neutral-300">Placement
+            {editingId && form.placement === "home" ? (
+              <label className="block space-y-1.5 text-sm text-neutral-300">Legacy showcase placement
                 <select className={inputClassName} value={form.placement} onChange={event => setForm(current => ({ ...current, placement: event.target.value as FormState["placement"] }))}>
-                  <option value="home">Marketing home page</option><option value="workspace">Workspace examples</option>
+                  <option value="home">Marketing home showcase</option><option value="workspace">Workspace Examples</option>
                 </select>
               </label>
+            ) : null}
+            <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5 text-sm text-neutral-300">Status
                 <select className={inputClassName} value={form.status} onChange={event => setForm(current => ({ ...current, status: event.target.value as FormState["status"] }))}>
                   <option value="draft">Draft</option><option value="active">Active</option><option value="hidden">Hidden</option>
@@ -261,10 +289,24 @@ export function ShowcaseVideosAdminPage() {
                 <input className={inputClassName} type="number" min={0} step={1} value={form.sortOrder} onChange={event => setForm(current => ({ ...current, sortOrder: Number(event.target.value) || 0 }))} />
               </label>
             </div>
-            <label className="block space-y-2 text-sm text-neutral-300">Video file (MP4, WebM, or MOV, up to 120 MB)
+            <label className="block space-y-2 text-sm text-neutral-300">Video file (MP4, WebM, or MOV, up to 120 MB and 60 seconds)
+              <span className="block text-xs text-neutral-500">The web copy is encoded as H.264 MP4 at up to 720p. The original is kept as a private master. Keep the web copy under 15 MB when practical.</span>
               <input className="block w-full text-xs text-neutral-400 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-800 file:px-3 file:py-2 file:text-neutral-100" type="file" accept="video/mp4,video/webm,video/quicktime" disabled={uploading !== null} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadFile(file, "video"); event.currentTarget.value = ""; }} />
-              {uploading === "video" ? <span className="flex items-center gap-2 text-xs text-neutral-400"><Upload className="size-3 animate-pulse" /> Uploading video…</span> : null}
+              {uploading === "video" ? <span className="flex items-center gap-2 text-xs text-neutral-400"><Upload className="size-3 animate-pulse" /> Processing video and generating cover…</span> : null}
             </label>
+            {form.durationSeconds !== null && form.width !== null && form.height !== null && form.fileSizeBytes !== null ? (
+              <p className="text-xs text-neutral-400">
+                Web playback: {form.width} × {form.height} · {form.durationSeconds.toFixed(1)} sec · {(form.fileSizeBytes / (1024 * 1024)).toFixed(1)} MB
+              </p>
+            ) : null}
+            {editingId && form.sourceVideoKey ? (
+              <a
+                href={`/api/admin/showcase-videos/${encodeURIComponent(editingId)}`}
+                className="inline-flex text-sm font-medium text-indigo-300 underline-offset-4 hover:underline"
+              >
+                Download original master
+              </a>
+            ) : null}
             {form.videoUrl ? <video src={form.videoUrl} poster={form.posterUrl ?? undefined} muted controls playsInline preload="metadata" className="max-h-64 w-full rounded-lg bg-black object-contain" /> : null}
             <label className="block space-y-2 text-sm text-neutral-300">Poster image (optional, up to 8 MB)
               <input className="block w-full text-xs text-neutral-400 file:mr-3 file:rounded-md file:border-0 file:bg-neutral-800 file:px-3 file:py-2 file:text-neutral-100" type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={uploading !== null} onChange={event => { const file = event.target.files?.[0]; if (file) void uploadFile(file, "poster"); event.currentTarget.value = ""; }} />

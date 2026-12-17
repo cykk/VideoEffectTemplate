@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SettingsSidebar } from "@/components/settings/settings-sidebar";
-import { ProductTopBar } from "@/components/layout/product-top-bar";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import type { Locale } from "@markless/shared/src/i18n/types";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { useLocale } from "@/hooks";
@@ -35,7 +35,7 @@ export function SettingsShell({ children, locale }: SettingsShellProps) {
 
   return (
     <div className="workspace-theme flex h-[100dvh] flex-col overflow-hidden bg-studio-black text-neutral-50">
-      <ProductTopBar
+      <WorkspaceHeader
         locale={locale}
         headerDictionary={dictionary.header}
         onOpenMobileNav={() => setMobileNavOpen(true)}
@@ -48,7 +48,7 @@ export function SettingsShell({ children, locale }: SettingsShellProps) {
           mobileOpen={mobileNavOpen}
           onMobileOpenChange={setMobileNavOpen}
         />
-        <main className="min-h-0 flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent">
+        <main className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent">
           <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>

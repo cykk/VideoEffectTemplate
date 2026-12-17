@@ -1,5 +1,5 @@
-import { AdminOverviewPage } from "@/components/admin/overview-page";
+import { redirect } from "next/navigation";
 
 export default function AdminPage() {
-  return <AdminOverviewPage />;
+  redirect("/admin/users");
 }

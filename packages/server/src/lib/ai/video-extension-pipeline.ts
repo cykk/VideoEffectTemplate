@@ -35,6 +35,7 @@ export async function prepareAndSubmitVideoExtension(jobId: string) {
     videoKey?: unknown
     variantSlug?: unknown
     options?: Record<string, string | number | boolean>
+    sourceMetadata?: VideoProbe
   }
   if (typeof input.videoKey !== 'string' || typeof input.variantSlug !== 'string') {
     await releaseAiJob(jobId, 'invalid_extension_input')
@@ -50,7 +51,7 @@ export async function prepareAndSubmitVideoExtension(jobId: string) {
 
   let sourceUrl: string
   let uploadMetadata
-  let metadata
+  let metadata: VideoProbe
   try {
     uploadMetadata = await headR2Object(input.videoKey)
     if (uploadMetadata.contentLength > run.extension.sourceMaxBytes) {
@@ -58,14 +59,25 @@ export async function prepareAndSubmitVideoExtension(jobId: string) {
       return null
     }
     sourceUrl = await getPresignedUrl(input.videoKey, 6 * 3600)
-    metadata = await probeVideo(sourceUrl)
+    metadata = input.sourceMetadata ?? await probeVideo(sourceUrl)
   } catch (error) {
     console.error('[Video extension] Source video validation failed', { jobId, error })
     await releaseAiJob(jobId, 'source_video_invalid')
     return null
   }
+  if (metadata.durationSeconds < run.extension.sourceMinDurationSeconds) {
+    await releaseAiJob(jobId, 'source_video_too_short')
+    return null
+  }
   if (metadata.durationSeconds > run.extension.sourceMaxDurationSeconds) {
     await releaseAiJob(jobId, 'source_video_too_long')
+    return null
+  }
+  if ((run.extension.sourceVideoCodecs?.length
+      && !run.extension.sourceVideoCodecs.includes(metadata.videoCodec))
+    || (run.extension.sourceContentTypes?.includes('video/mp4')
+      && (uploadMetadata.contentType !== 'video/mp4' || !metadata.containerFormat.split(',').includes('mp4')))) {
+    await releaseAiJob(jobId, 'source_video_unsupported_encoding')
     return null
   }
   const storedInput = { ...input, sourceMetadata: metadata }
@@ -153,6 +165,7 @@ export async function assembleVideoExtensionJob(jobId: string) {
     generatedUrl,
     sourceMetadata: input.sourceMetadata,
     outputMode: run.extension.outputMode,
+    requireSourcePlusExtensionDuration: run.billingDuration === 'output_video',
     requestedExtensionSeconds: Number(input.options?.extensionSeconds),
     targetWidth: dimensionsFor(input.sourceMetadata.width, input.sourceMetadata.height,
       String(input.options?.resolution), String(input.options?.aspectRatio)).width,
@@ -180,6 +193,7 @@ export async function assembleVideoExtensionJob(jobId: string) {
 }
 
 function dimensionsFor(sourceWidth: number, sourceHeight: number, resolution: string, aspectRatio: string) {
+  if (resolution === 'source') return { width: sourceWidth, height: sourceHeight }
   const longEdge = resolution === '4k' ? 2160 : Number.parseInt(resolution, 10)
   if (!Number.isFinite(longEdge) || longEdge < 360 || longEdge > 2160) throw new Error('Unsupported extension resolution')
   const ratio = aspectRatio === 'adaptive'

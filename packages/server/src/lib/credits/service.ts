@@ -8,11 +8,24 @@ import {
     type CreditTransaction,
     type NewCreditTransaction,
 } from "@markless/server/src/lib/db/schema/credits"
+import { creemCreditSyncJobs } from "@markless/server/src/lib/db/schema/creem-credit-sync"
 import { eq, desc, sql } from "drizzle-orm"
 import { nanoid } from "nanoid"
 
 type DbTransaction = Parameters<Parameters<DrizzleClient["transaction"]>[0]>[0]
 type DbClient = DrizzleClient | DbTransaction
+
+async function enqueueCreemSync(
+    dbClient: DbClient,
+    input: { userId: string; transactionId: string; operation: "credit" | "debit"; amount: number },
+) {
+    await dbClient.insert(creemCreditSyncJobs).values({
+        userId: input.userId,
+        creditTransactionId: input.transactionId,
+        operation: input.operation,
+        amount: input.amount,
+    }).onConflictDoNothing()
+}
 
 /**
  * 积分管理服务
@@ -113,12 +126,13 @@ export class CreditService {
             }
 
             const metadataProvider = metadata?.provider
-            const paymentProvider = metadataProvider === "creem" || metadataProvider === "waffo"
+            const requestedProvider = metadataProvider === "creem" || metadataProvider === "waffo"
                 ? metadataProvider
                 : null
-            if (paymentProvider && account.paymentProvider && account.paymentProvider !== paymentProvider) {
+            if (requestedProvider && account.paymentProvider && account.paymentProvider !== requestedProvider) {
                 throw new Error("Credit account is locked to a different payment provider")
             }
+            const paymentProvider = requestedProvider ?? account.paymentProvider
 
             const newTotalBalance = account.totalBalance + amount
             const transaction: NewCreditTransaction = {
@@ -178,6 +192,14 @@ export class CreditService {
                     .returning()
 
                 const createdTransaction = created[0]
+                if (paymentProvider === "creem" && amount > 0) {
+                    await enqueueCreemSync(dbClient, {
+                        userId,
+                        transactionId: createdTransaction.id,
+                        operation: "credit",
+                        amount,
+                    })
+                }
 
                 console.log("[CreditService] Credits granted:", {
                     userId,
@@ -215,6 +237,15 @@ export class CreditService {
                 .insert(creditTransactions)
                 .values(transaction)
                 .returning()
+
+            if (paymentProvider === "creem" && amount > 0) {
+                await enqueueCreemSync(dbClient, {
+                    userId,
+                    transactionId: createdTransaction.id,
+                    operation: "credit",
+                    amount,
+                })
+            }
 
             console.log("[CreditService] Credits granted:", {
                 userId,
@@ -358,6 +389,9 @@ export class CreditService {
             }
 
             const [createdTransaction] = await tx.insert(creditTransactions).values(transactionRecord).returning()
+            if (account.paymentProvider === "creem") {
+                await enqueueCreemSync(tx, { userId, transactionId: createdTransaction.id, operation: "debit", amount })
+            }
 
             console.log("[CreditService] Credits deducted:", {
                 userId,
@@ -467,6 +501,9 @@ export class CreditService {
                 .insert(creditTransactions)
                 .values(transactionRecord)
                 .returning();
+            if (account.paymentProvider === "creem") {
+                await enqueueCreemSync(tx, { userId, transactionId: createdTransaction.id, operation: "debit", amount })
+            }
 
             console.log("[CreditService] Purchased credits deducted:", {
                 userId,
@@ -560,6 +597,9 @@ export class CreditService {
                 .insert(creditTransactions)
                 .values(transactionRecord)
                 .returning();
+            if (account.paymentProvider === "creem") {
+                await enqueueCreemSync(tx, { userId, transactionId: createdTransaction.id, operation: "credit", amount })
+            }
 
             console.log("[CreditService] Credits refunded:", {
                 userId,
@@ -616,7 +656,15 @@ export class CreditService {
      */
     static async expireSubscriptionCredits(userId: string, dbClient?: DbClient): Promise<void> {
         const client = dbClient || db
-        const account = await this.getOrCreateUserCredits(userId, client)
+        await this.getOrCreateUserCredits(userId, client)
+        const [account] = await client
+            .select()
+            .from(userCredits)
+            .where(eq(userCredits.userId, userId))
+            .limit(1)
+            .for("update")
+
+        if (!account) throw new Error("Credit account not found")
 
         if (account.subscriptionCredits === 0) {
             return // 没有订阅积分需要清除
@@ -645,7 +693,15 @@ export class CreditService {
             description: "SUBSCRIPTION_CREDITS_EXPIRED",
         }
 
-        await client.insert(creditTransactions).values(transaction)
+        const [createdTransaction] = await client.insert(creditTransactions).values(transaction).returning()
+        if (account.paymentProvider === "creem") {
+            await enqueueCreemSync(client, {
+                userId,
+                transactionId: createdTransaction.id,
+                operation: "debit",
+                amount: expiredAmount,
+            })
+        }
 
         console.log("[CreditService] Subscription credits expired:", {
             userId,

@@ -82,7 +82,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <AdminSidebar />
       <div className="flex-1 flex flex-col h-screen overflow-hidden">
         <AdminHeader user={bootstrap.user} />
-        <main className="flex-1 overflow-y-auto bg-studio-black p-8">
+        <main className="relative flex-1 overflow-y-auto overscroll-contain bg-studio-black p-8">
           <div className="mx-auto max-w-7xl">{children}</div>
         </main>
       </div>

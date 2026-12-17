@@ -14,10 +14,12 @@ export type VideoProbe = {
   width: number
   height: number
   hasAudio: boolean
+  videoCodec: string
+  containerFormat: string
 }
 
 type ProbeJson = {
-  format?: { duration?: string }
+  format?: { duration?: string; format_name?: string }
   streams?: ProbeStream[]
 }
 
@@ -25,7 +27,7 @@ export function probeVideo(input: string): Promise<VideoProbe> {
   return new Promise((resolve, reject) => {
     const child = spawn('ffprobe', [
       '-v', 'error',
-      '-show_entries', 'format=duration:stream=codec_type,width,height',
+      '-show_entries', 'format=duration,format_name:stream=codec_type,width,height,codec_name',
       '-of', 'json',
       input,
     ], { stdio: ['ignore', 'pipe', 'pipe'] })
@@ -64,7 +66,8 @@ export function probeVideo(input: string): Promise<VideoProbe> {
         const video = result.streams?.find((stream) => stream.codec_type === 'video')
         const durationSeconds = Number(result.format?.duration)
         if (!video || !Number.isFinite(durationSeconds) || durationSeconds <= 0
-          || !Number.isFinite(video.width) || !Number.isFinite(video.height)) {
+          || !Number.isFinite(video.width) || !Number.isFinite(video.height)
+          || !video.codec_name || !result.format?.format_name) {
           throw new Error('Video metadata is incomplete')
         }
         resolve({
@@ -72,6 +75,8 @@ export function probeVideo(input: string): Promise<VideoProbe> {
           width: Number(video.width),
           height: Number(video.height),
           hasAudio: result.streams?.some((stream) => stream.codec_type === 'audio') ?? false,
+          videoCodec: video.codec_name,
+          containerFormat: result.format.format_name,
         })
       } catch (error) {
         reject(error)

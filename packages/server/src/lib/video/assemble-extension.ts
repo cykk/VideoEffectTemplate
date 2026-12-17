@@ -12,6 +12,7 @@ type AssembleVideoExtensionInput = {
   generatedUrl: string
   sourceMetadata: VideoProbe
   outputMode: VideoExtensionOutputMode
+  requireSourcePlusExtensionDuration?: boolean
   requestedExtensionSeconds: number
   targetWidth: number
   targetHeight: number
@@ -64,6 +65,10 @@ export async function assembleVideoExtension(input: AssembleVideoExtensionInput)
     input.outputMode === 'continuation'
       ? input.requestedExtensionSeconds + 1
       : source.durationSeconds + input.requestedExtensionSeconds + 1)
+  if (input.outputMode === 'full_video' && input.requireSourcePlusExtensionDuration
+    && generated.durationSeconds + 1 < source.durationSeconds + input.requestedExtensionSeconds) {
+    throw new Error('Generated video does not contain the source video and requested continuation')
+  }
   const probeMs = Date.now() - probeStartedAt
   const directory = await mkdtemp(join(tmpdir(), 'video-extension-'))
   const outputPath = join(directory, 'extended.mp4')

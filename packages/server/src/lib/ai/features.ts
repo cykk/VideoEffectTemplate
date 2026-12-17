@@ -1,4 +1,5 @@
 import { getEnv } from '@markless/shared/src/lib/config/env'
+import { creditsForProviderCost } from '@markless/shared/src/lib/credits/margin-pricing'
 import { AI_MODEL_CATALOG } from './model-catalog'
 
 export type AiFeatureKind = 'text' | 'image_pair' | 'image_single' | 'audio_single' | 'video_single'
@@ -8,6 +9,7 @@ export type VideoExtensionInputMode = 'source_video' | 'tail_clip' | 'last_frame
 export type AiPricingValue = string | number | boolean
 export type AiPricingRule = { when: Record<string, AiPricingValue>; credits: number }
 export type AiOptionValues = Record<string, AiPricingValue[]>
+export type AiBillingDuration = 'extension' | 'output_video' | 'extension_plus_source'
 
 export type VideoExtensionOption = {
   seconds: number
@@ -17,8 +19,11 @@ export type VideoExtensionOption = {
 }
 
 export type VideoExtensionModelConfig = {
+  sourceMinDurationSeconds: number
   sourceMaxDurationSeconds: number
   sourceMaxBytes: number
+  sourceContentTypes?: string[]
+  sourceVideoCodecs?: string[]
   maxOutputBytes: number
   outputMode: VideoExtensionOutputMode
   inputMode: VideoExtensionInputMode
@@ -28,6 +33,11 @@ export type VideoExtensionModelConfig = {
 export type AiFeatureVariant = {
   name: string
   version: string
+  promptFallback?: string
+  billingDuration?: AiBillingDuration
+  providerCostPerSecondUsd?: number
+  providerCostPerSecondUsdByResolution?: Record<string, number>
+  sourceVideoCostMultiplier?: number
   credits: number
   params?: Record<string, string | number | boolean>
   pricingRules?: AiPricingRule[]
@@ -37,6 +47,7 @@ export type AiFeatureVariant = {
   videoInputFormat?: AiVideoInputFormat
   /** 站内选项（如 aspectRatio）不转发给模型：模型 schema 不支持或会忽略该字段时使用 */
   ignoredOptions?: string[]
+  showInExtension?: boolean
 }
 
 export type AiFeature = {
@@ -63,6 +74,12 @@ export type ResolvedAiFeatureRun = {
   params: Record<string, string | number | boolean>
   extension?: VideoExtensionModelConfig
   modelName?: string
+  promptFallback?: string
+  billingDuration?: AiBillingDuration
+  providerCostPerSecondUsd?: number
+  providerCostPerSecondUsdByResolution?: Record<string, number>
+  sourceVideoCostMultiplier?: number
+  showInExtension?: boolean
   videoField?: string
   videoInputFormat?: AiVideoInputFormat
   ignoredOptions?: string[]
@@ -147,6 +164,9 @@ function parseVideoExtensionConfig(raw: unknown): VideoExtensionModelConfig | un
   if (outputMode !== 'continuation' && outputMode !== 'full_video') return undefined
   if (inputMode !== 'source_video') return undefined
   if (!Number.isSafeInteger(value.sourceMaxDurationSeconds) || Number(value.sourceMaxDurationSeconds) < 1) return undefined
+  const sourceMinDurationSeconds = value.sourceMinDurationSeconds === undefined ? 1 : Number(value.sourceMinDurationSeconds)
+  if (!Number.isSafeInteger(sourceMinDurationSeconds) || sourceMinDurationSeconds < 1
+    || sourceMinDurationSeconds > Number(value.sourceMaxDurationSeconds)) return undefined
   if (!Number.isSafeInteger(value.sourceMaxBytes) || Number(value.sourceMaxBytes) < 1) return undefined
   if (!Number.isSafeInteger(value.maxOutputBytes) || Number(value.maxOutputBytes) < 1) return undefined
   if (!Array.isArray(value.options) || value.options.length === 0) return undefined
@@ -157,7 +177,7 @@ function parseVideoExtensionConfig(raw: unknown): VideoExtensionModelConfig | un
     const option = rawOption as Record<string, unknown>
     if (!Number.isSafeInteger(option.seconds) || Number(option.seconds) < 1) return undefined
     if (!Number.isSafeInteger(option.credits) || Number(option.credits) < 1) return undefined
-    if (!Array.isArray(option.resolutions) || !option.resolutions.every((item) => typeof item === 'string' && /^([0-9]{3,4}p|4k)$/.test(item))) return undefined
+    if (!Array.isArray(option.resolutions) || !option.resolutions.every((item) => typeof item === 'string' && /^([0-9]{3,4}p|4k|source)$/.test(item))) return undefined
     if (!Array.isArray(option.aspectRatios) || !option.aspectRatios.every((item) => typeof item === 'string' && /^(\d{1,2}:\d{1,2}|adaptive)$/.test(item))) return undefined
     options.push({
       seconds: Number(option.seconds),
@@ -169,8 +189,15 @@ function parseVideoExtensionConfig(raw: unknown): VideoExtensionModelConfig | un
 
   if (new Set(options.map((option) => option.seconds)).size !== options.length) return undefined
   return {
+    sourceMinDurationSeconds,
     sourceMaxDurationSeconds: Number(value.sourceMaxDurationSeconds),
     sourceMaxBytes: Number(value.sourceMaxBytes),
+    sourceContentTypes: Array.isArray(value.sourceContentTypes)
+      ? value.sourceContentTypes.filter((item): item is string => typeof item === 'string' && /^video\/[a-z0-9.+-]+$/.test(item))
+      : undefined,
+    sourceVideoCodecs: Array.isArray(value.sourceVideoCodecs)
+      ? value.sourceVideoCodecs.filter((item): item is string => typeof item === 'string' && /^[a-z0-9_-]{1,20}$/i.test(item))
+      : undefined,
     maxOutputBytes: Number(value.maxOutputBytes),
     outputMode,
     inputMode,
@@ -201,6 +228,23 @@ function parseVariants(
     variants[slug] = {
       name: typeof variant.name === 'string' && variant.name.trim() ? variant.name.trim() : slug,
       version: variant.version,
+      promptFallback: typeof variant.promptFallback === 'string' ? variant.promptFallback : undefined,
+      billingDuration: variant.billingDuration === 'output_video'
+        ? 'output_video'
+        : variant.billingDuration === 'extension_plus_source' ? 'extension_plus_source' : 'extension',
+      providerCostPerSecondUsd: typeof variant.providerCostPerSecondUsd === 'number'
+        && Number.isFinite(variant.providerCostPerSecondUsd) && variant.providerCostPerSecondUsd > 0
+        ? variant.providerCostPerSecondUsd
+        : undefined,
+      providerCostPerSecondUsdByResolution: variant.providerCostPerSecondUsdByResolution
+        && typeof variant.providerCostPerSecondUsdByResolution === 'object'
+        ? Object.fromEntries(Object.entries(variant.providerCostPerSecondUsdByResolution)
+          .filter((entry): entry is [string, number] => typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] > 0))
+        : undefined,
+      sourceVideoCostMultiplier: typeof variant.sourceVideoCostMultiplier === 'number'
+        && Number.isFinite(variant.sourceVideoCostMultiplier) && variant.sourceVideoCostMultiplier >= 0
+        ? variant.sourceVideoCostMultiplier
+        : undefined,
       credits: fallbackCredits,
       params: parseParams(variant.params, promptField, reservedFields),
       pricingRules,
@@ -211,6 +255,7 @@ function parseVariants(
       ignoredOptions: Array.isArray(variant.ignoredOptions)
         ? variant.ignoredOptions.filter((name): name is string => typeof name === 'string' && FIELD_NAME.test(name))
         : undefined,
+      showInExtension: variant.showInExtension === true,
     }
   }
   return Object.keys(variants).length ? variants : undefined
@@ -226,6 +271,12 @@ export function resolveAiFeatureRun(feature: AiFeature, variantSlug?: string): R
       params: { ...feature.params, ...(variant.params ?? {}) },
       extension: variant.extension,
       modelName: variant.name,
+      promptFallback: variant.promptFallback,
+      billingDuration: variant.billingDuration,
+      providerCostPerSecondUsd: variant.providerCostPerSecondUsd,
+      providerCostPerSecondUsdByResolution: variant.providerCostPerSecondUsdByResolution,
+      sourceVideoCostMultiplier: variant.sourceVideoCostMultiplier,
+      showInExtension: variant.showInExtension,
       videoField: variant.videoField ?? feature.videoField,
       videoInputFormat: variant.videoInputFormat ?? feature.videoInputFormat,
       ignoredOptions: variant.ignoredOptions,
@@ -249,6 +300,30 @@ export function calculateAiFeatureCredits(
   options: Record<string, string | number | boolean> = {},
 ): number {
   const variant = variantSlug ? feature.variants?.[variantSlug] : undefined
+  if (variant?.billingDuration === 'output_video') {
+    const sourceDurationSeconds = Number(options.sourceDurationSeconds)
+    const extensionSeconds = Number(options.extensionSeconds)
+    if (!Number.isFinite(sourceDurationSeconds) || sourceDurationSeconds <= 0
+      || !Number.isFinite(extensionSeconds) || extensionSeconds <= 0
+      || !variant.providerCostPerSecondUsd) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    return creditsForProviderCost((sourceDurationSeconds + extensionSeconds) * variant.providerCostPerSecondUsd)
+  }
+  if (variant?.billingDuration === 'extension_plus_source') {
+    const sourceDurationSeconds = Number(options.sourceDurationSeconds)
+    const extensionSeconds = Number(options.extensionSeconds)
+    const resolution = String(options.resolution)
+    const providerCostPerSecondUsd = variant.providerCostPerSecondUsdByResolution?.[resolution]
+    if (!Number.isFinite(sourceDurationSeconds) || sourceDurationSeconds <= 0
+      || !Number.isFinite(extensionSeconds) || extensionSeconds <= 0
+      || !providerCostPerSecondUsd || variant.sourceVideoCostMultiplier === undefined) {
+      throw new Error('app.ai.jobs.error.invalid')
+    }
+    const providerCostUsd = providerCostPerSecondUsd
+      * (extensionSeconds + sourceDurationSeconds * variant.sourceVideoCostMultiplier)
+    return creditsForProviderCost(providerCostUsd)
+  }
   const pricingRules = variant?.pricingRules ?? feature.pricingRules
   if (pricingRules) {
     const match = pricingRules
@@ -295,11 +370,15 @@ export function listVideoExtensionModels(featureKey = 'video-extend') {
   const feature = getAiFeature(featureKey)
   if (!feature || feature.kind !== 'video_single') return []
   return Object.entries(feature.variants ?? {}).flatMap(([slug, variant]) => {
-    if (!variant.extension || variant.extension.outputMode !== 'continuation') return []
+    if (!variant.extension || (variant.extension.outputMode !== 'continuation' && !variant.showInExtension)) return []
     return [{
       slug,
       name: variant.name,
       version: variant.version,
+      billingDuration: variant.billingDuration,
+      providerCostPerSecondUsd: variant.providerCostPerSecondUsd,
+      providerCostPerSecondUsdByResolution: variant.providerCostPerSecondUsdByResolution,
+      sourceVideoCostMultiplier: variant.sourceVideoCostMultiplier,
       ...variant.extension,
       pricingRules: variant.pricingRules ?? feature.pricingRules ?? null,
       optionValues: { ...(feature.optionValues ?? {}), ...(variant.optionValues ?? {}) },
@@ -370,5 +449,9 @@ export function getAiFeature(key: string): AiFeature | null {
   const prompt = typeof feature.prompt === 'string' && feature.prompt.trim() && feature.prompt.length <= 2000
     ? feature.prompt.trim()
     : undefined
-  return { version, credits, kind, prompt, promptField, imageFields, audioField, videoField, videoInputFormat, optionFields, params, pricingRules, optionValues, variants, defaultVariant }
+  return {
+    version, credits, kind, prompt, promptField, imageFields, audioField, videoField,
+    videoInputFormat, optionFields, params, pricingRules, optionValues, variants,
+    defaultVariant,
+  }
 }

@@ -112,6 +112,9 @@
       "billing": "Billing",
       "account": "Account",
       "adminMenu": "Admin Panel",
+      "privacy": "Privacy Policy",
+      "terms": "Terms of Service",
+      "support": "Contact support",
       "signOut": "Sign Out"
     },
     "notificationCenter": {
@@ -264,7 +267,11 @@
         },
         "templates": {
           "empty": "Featured videos will appear here soon.",
-          "videoAlt": "Featured video"
+          "videoAlt": "Featured video",
+          "demoSegment": {
+            "original": "Original",
+            "extended": "+ Extended"
+          }
         },
         "tasks": {
           "title": "My Creations",
@@ -663,6 +670,13 @@
       "description": "",
       "faqTitle": "FAQs",
       "faqSubtitle": "",
+      "legalNote": {
+        "billing": "Subscriptions renew automatically until cancelled. You can cancel anytime from Billing settings. Unused purchased credits can be refunded on request.",
+        "agreement": "By purchasing, you agree to our {terms} and {privacy}.",
+        "termsLabel": "Terms of Service",
+        "privacyLabel": "Privacy Policy",
+        "supportLabel": "Questions about a charge? Contact support"
+      },
       "faqs": [
         {
           "question": "Can I try Reeloop before buying credits?",
@@ -1277,17 +1291,18 @@
     "privacy": {
       "title": "Privacy Policy",
       "subtitle": "How Reeloop collects, uses, and protects personal information",
-      "description": "Learn what information Reeloop collects when you use our AI video generation and extension features, how we use it, and what privacy rights you may have.",
-      "lastUpdated": "Last updated: December 15, 2026",
+      "description": "Learn what information Reeloop collects when you use its AI media tools, how that information is used, and how to exercise your privacy rights.",
+      "lastUpdated": "Last updated: December 17, 2026",
       "legalSummary": {
         "title": "Privacy at a Glance",
         "items": [
-          "This policy applies to https://reeloop.app, https://api.reeloop.app, and related Reeloop services.",
-          "We process your prompts and inputs only to generate AI video outputs and deliver features you request.",
+          "This policy applies to Reeloop websites, APIs, and related services.",
+          "We process your account information, prompts, and uploaded images, audio, and video to provide the features you request.",
           "We do not sell your personal information.",
-          "We do not use your content or prompts to train general-purpose AI models for public use.",
-          "User prompts are transmitted to our payment processor Creem (acting as merchant of record) for content moderation screening before AI generation.",
-          "Registered users may request deletion of account-associated data by emailing support@reeloop.app.",
+          "Reeloop does not use your content to train its own general-purpose AI models. Third-party providers process content to provide the requested features under their applicable terms.",
+          "Prompts are screened by Creem or Waffo according to your credit ledger and the active payment configuration.",
+          "Temporary uploaded media is scheduled for deletion after 24 hours. Generated outputs remain available until you delete them.",
+          "You can request account or privacy-related action by emailing support@reeloop.app.",
           "Privacy requests: support@reeloop.app"
         ]
       },
@@ -1297,7 +1312,7 @@
           "title": "Scope of This Privacy Policy",
           "paragraphs": [
             "This Privacy Policy describes how Reeloop (\"we\", \"us\", or \"our\") handles personal information when you use our website, API, and related services.",
-            "This includes when you create or use an account, submit prompts or source videos, generate AI video outputs, contact support, purchase credits or subscriptions, or otherwise interact with the Service.",
+            "This includes when you create or use an account, select or upload media, submit prompts, generate or manage AI outputs, contact support, purchase credits or subscriptions, or otherwise interact with the Service.",
             "This Privacy Policy does not apply to third-party websites, applications, products, or services that may be linked from or integrated with the Service. Those third parties are governed by their own privacy policies."
           ]
         },
@@ -1308,20 +1323,21 @@
             "We may collect personal information in the categories below."
           ],
           "items": [
-            "Account and identity information, such as email address, display name, authentication identifiers (including OAuth provider data), account settings, and subscription status.",
-            "Content you submit, including text prompts, instructions, source videos, generated video outputs, file names, file types, file sizes, durations, and metadata associated with your AI generation requests.",
-            "Payment and transaction information, such as plan type, credit balance, billing status, purchase history, invoice records, transaction identifiers, and limited payment-related metadata provided by our payment processors (Creem and Waffo). We do not store full payment card numbers on our servers.",
-            "Device, usage, and log information, such as IP address, browser type, device type, operating system, language settings, referring URLs, timestamps, feature usage, diagnostics, and security events.",
+            "Account and identity information, such as email address, display name, authentication identifiers, sign-in method, account settings, subscription status, and credit balance.",
+            "Content and generation information, including prompts, instructions, uploaded images, source videos, audio files, generated outputs, file names, file types, sizes, durations, dimensions, model choices, and generation settings.",
+            "Payment and transaction information, such as plan type, credit balance and activity, billing status, purchase history, invoices, transaction identifiers, and limited payment metadata provided by Creem or Waffo. We do not store full payment card numbers on our servers.",
+            "Device, usage, and technical information, such as browser and device type, operating system, language, referring website, page path, timestamps, feature usage, diagnostic data, and security events. Our infrastructure or security providers may process IP addresses in connection with service delivery, logs, and abuse prevention.",
             "Communications and support information, such as emails, support tickets, and other messages you send to us.",
-            "Cookie and similar technology data used for authentication, security, preferences, and Service functionality."
+            "Acquisition attribution information, including campaign parameters, referring website hostname, a sanitized landing page path, and first and most recent qualifying source information. If you register within the attribution binding window, we may associate this information with your account along with an approximate country, broad device category, browser language, sign-in method, and registration time.",
+            "Cookie and similar technology data used for authentication, security, interface preferences, first-party attribution, and analytics when enabled."
           ]
         },
         {
           "id": "how-we-collect-information",
           "title": "How We Collect Information",
           "paragraphs": [
-            "We collect information directly from you when you create an account, submit prompts, upload source videos, purchase credits or a subscription, generate outputs, communicate with us, or otherwise use the Service.",
-            "We also collect information automatically when you use the Service and may receive information from third-party service providers that help us operate the Service, such as authentication, payment, infrastructure, communications, content moderation, and AI processing vendors."
+            "We collect information directly from you when you create an account, select or upload media, submit prompts, purchase credits or a subscription, generate outputs, communicate with us, or otherwise use the Service.",
+            "We collect some technical and attribution information automatically when you use the Service. We may also receive information from authentication, payment, infrastructure, communications, content moderation, analytics, and AI processing providers."
           ]
         },
         {
@@ -1329,33 +1345,50 @@
           "title": "How We Use Information",
           "items": [
             "Provide, operate, maintain, and improve the Service.",
-            "Process your prompts and source videos and generate AI video outputs you request.",
+            "Process prompts and uploaded images, audio, and video to generate the outputs you request.",
             "Screen prompts for content policy compliance before initiating AI generation (see Content Moderation section below).",
             "Authenticate users, manage accounts, and enforce usage limits and credit balances.",
             "Deliver paid features, subscriptions, credit packs, invoices, and downloads.",
             "Communicate with you about account activity, transactions, support matters, updates, and notices.",
             "Monitor usage, troubleshoot issues, and improve reliability, performance, and security.",
             "Detect, investigate, and prevent fraud, abuse, security incidents, and harmful activity.",
+            "Understand how people discover Reeloop and which campaigns and pages lead to registrations, using first-party attribution and analytics when enabled.",
             "Enforce our Terms of Service and other policies.",
             "Comply with legal obligations and respond to lawful requests."
+          ]
+        },
+        {
+          "id": "video-drafts-before-sign-in",
+          "title": "Video Drafts Before Sign-In",
+          "paragraphs": [
+            "You can select a source video and explore extension settings before signing in. If you choose to continue to sign-in, the video and settings are saved temporarily in your browser's IndexedDB so you can resume afterward. The draft is marked to expire after 30 minutes. It is not uploaded to our servers until you are signed in and submit a generation request.",
+            "Browser storage is controlled by your device and browser. Clearing site data, using private browsing, or browser storage limits may remove the draft or prevent it from being restored."
+          ]
+        },
+        {
+          "id": "first-party-acquisition-attribution",
+          "title": "First-Party Acquisition Attribution",
+          "paragraphs": [
+            "Reeloop uses a signed, HttpOnly first-party cookie named reeloop_attribution to record limited source information, such as UTM campaign values, an external referrer hostname, and a sanitized landing page path. The cookie can remain in your browser for up to 90 days. We do not use it to follow you across unrelated websites or devices.",
+            "When a new account is registered and attribution can be bound within the registration window, we may associate first and most recent qualifying source information with the account. We may also record the sign-in method, approximate registration country supplied by our infrastructure provider, broad device category, browser language, and registration time. Our attribution database does not store the raw referring URL or raw IP address."
           ]
         },
         {
           "id": "content-moderation-and-creem",
           "title": "Content Moderation and Prompt Screening",
           "paragraphs": [
-            "Before an AI generation request is processed, prompts are screened by the moderation service associated with your credit ledger and the active payment configuration. Creem Moderation is used for Creem credit ledgers. Waffo Prompt Sift is used when Waffo is active or your credit ledger is maintained through Waffo, and its request identifier is retained with the generation record.",
-            "If the prompt passes moderation screening, the generation proceeds normally. If the prompt is flagged as non-compliant, the generation request is blocked and no credits are consumed. We do not send source video files or generated output files to Creem for moderation — only the text prompt and a user identifier are transmitted.",
-            "Prompt screening is used to enforce our content policies and meet applicable payment provider requirements. Creem's handling of moderation data is described in its privacy policy. Waffo Prompt Sift states that it does not retain prompt text after returning a verdict."
+            "Before a paid AI generation request is processed, its prompt is screened by the service associated with your credit ledger and the active payment configuration. Creem Moderation is used for Creem credit ledgers. Waffo Prompt Sift is used when Waffo is active or your credit ledger is maintained through Waffo. The moderation request identifier may be stored with the generation record.",
+            "Creem receives the prompt text and a user identifier for moderation. Waffo receives the prompt text and screening parameters. Source media and generated output files are not sent to these prompt-screening services. If a prompt is blocked or requires review, the generation request does not proceed.",
+            "Creem and Waffo process moderation data under their own applicable terms and privacy practices. Please review their policies for information about their handling and retention of moderation requests."
           ]
         },
         {
           "id": "ai-processing-and-generated-content",
           "title": "AI Processing and Generated Content",
           "paragraphs": [
-            "A core part of the Service involves processing prompts and video inputs through automated systems and authorized third-party AI model providers acting on our instructions.",
-            "When you use features such as AI Video Extender, video generation, or similar tools, your prompts, source videos, and related instructions may be processed by our systems and approved service providers (including Replicate, which hosts models such as Seedance and Gemini) solely to generate the outputs you request.",
-            "Unless we are required by law or you provide separate consent, we do not use your content or prompts to train general-purpose artificial intelligence models for public or commercial reuse. Our service providers process content under contractual restrictions appropriate to the Service.",
+            "Reeloop uses automated systems and third-party AI model providers to process the prompts and media you submit for generation.",
+            "Depending on the feature and model you choose, Replicate may receive your prompt and the relevant source image, video, or audio input to run the requested model. Our systems also store generation inputs, settings, status, and outputs so the feature can run and you can access your creations.",
+            "Reeloop does not use your submitted content to train its own general-purpose AI models. Third-party AI providers process content to provide the requested generation and may handle it under their own terms and privacy policies.",
             "Generated video outputs may contain visual artifacts, inconsistencies, or unexpected results. You are responsible for reviewing outputs before relying on them or distributing them."
           ]
         },
@@ -1368,7 +1401,7 @@
           "items": [
             "Contract, where processing is necessary to provide the Service you requested, including account creation, AI video generation, credit management, billing, and support.",
             "Legitimate interests, where necessary for service improvement, content moderation, fraud prevention, security, abuse detection, and business operations, provided those interests are not overridden by your rights.",
-            "Consent, where required by applicable law, such as for optional marketing communications.",
+            "Consent, where required by applicable law for specific processing activities.",
             "Legal obligation, where processing is necessary to comply with applicable law, regulation, court order, or lawful request."
           ]
         },
@@ -1379,11 +1412,14 @@
             "We do not sell your personal information. We may share personal information with the categories of recipients below only as reasonably necessary to operate the Service, complete transactions, comply with law, or protect legitimate interests."
           ],
           "items": [
-            "Cloud hosting, storage (including Cloudflare R2 for video storage), CDN, and infrastructure providers.",
-            "Authentication and identity providers (Better Auth, OAuth providers).",
-            "Payment processors and billing providers (Creem as merchant of record, Waffo).",
-            "Content moderation services (Creem Moderation API — receives prompt text and user identifier for content policy screening).",
-            "AI model and inference providers (Replicate, hosting models such as Seedance and Gemini).",
+            "Cloud hosting, storage (including Cloudflare R2), CDN, database, and infrastructure providers.",
+            "Authentication providers and social sign-in providers, such as Google or Facebook when configured.",
+            "Payment processors and billing providers (Creem or Waffo, depending on the active payment configuration and your credit ledger).",
+            "Prompt-screening services (Creem Moderation or Waffo Prompt Sift, depending on the active payment configuration and your credit ledger).",
+            "AI model and inference providers, including Replicate, which hosts models used by Reeloop features.",
+            "Email delivery providers, including Zoho CPaaS for sign-in codes.",
+            "Task orchestration providers, including Trigger.dev, for background generation, payment, and reconciliation tasks.",
+            "Analytics providers, including Google Analytics when analytics is enabled for the Service.",
             "Monitoring, diagnostics, and error-reporting providers.",
             "Customer support and communications vendors.",
             "Security, fraud-prevention, and abuse-detection providers.",
@@ -1396,8 +1432,8 @@
           "id": "service-providers-and-subprocessors",
           "title": "Service Providers and Subprocessors",
           "paragraphs": [
-            "We use carefully selected service providers to help us operate the Service. These providers may process personal information on our behalf only for the purposes described in this Privacy Policy and subject to appropriate contractual safeguards.",
-            "Key subprocessors include: Creem (payment processing and prompt moderation for Creem credit ledgers), Waffo (payment processing and Prompt Sift prompt moderation when Waffo is active or maintains your credit ledger), Replicate (AI model inference — receives prompts and source video data), Cloudflare (infrastructure and R2 video storage), and Better Auth-compatible OAuth providers (authentication).",
+            "We use service providers to help operate the Service. They may process personal information as needed to provide their services, under applicable contractual and legal protections. Some providers, including payment and analytics services, may also process information under their own privacy terms.",
+            "Key service providers include Cloudflare (infrastructure and R2 storage), Replicate (AI model inference), Creem and Waffo (payment processing and conditional prompt screening), Zoho CPaaS (email delivery), Trigger.dev (background task orchestration), Google Analytics (when enabled), and configured social sign-in providers. Database, cache, and application hosting providers may also process information to operate the Service.",
             "We may update providers over time as the Service evolves."
           ]
         },
@@ -1414,18 +1450,19 @@
           "title": "Data Retention",
           "paragraphs": [
             "We retain personal information only for as long as reasonably necessary for the purposes described in this Privacy Policy, including to provide the Service, maintain security, comply with legal obligations, resolve disputes, and enforce our agreements.",
-            "Generated video files are stored on Cloudflare R2 and retained while your account is active. You may delete individual generations from your account dashboard. Upon account deletion, associated video files are removed after a reasonable wind-down period.",
-            "Billing and transaction records may be retained for tax, accounting, audit, and compliance purposes. Logs and diagnostics may be retained for limited periods for security and reliability purposes.",
-            "Moderation request logs (prompt text and screening results transmitted to Creem) are subject to Creem's own data retention practices as described in their privacy policy."
+            "Temporary image, audio, and source-video uploads are scheduled for deletion after they are more than 24 hours old. The cleanup schedule runs periodically, so removal may occur after that point rather than at an exact time.",
+            "Generated outputs are stored in private storage and remain available in your account until you delete the creation. Deleting a creation removes its generated output file from storage and hides the task in your account. The related database job record, which may include the prompt, settings, status, and file references, is retained for service operations, credit and refund reconciliation, security, and legal obligations. The Service does not currently set an automatic deletion deadline for these job records.",
+            "You may request account deletion by contacting support@reeloop.app. Reeloop does not currently provide a self-service account deletion control. We will review and handle verified requests under applicable law. Some payment, credit, security, and transaction records may need to be retained where permitted or required by law.",
+            "Billing and transaction records may be retained for tax, accounting, audit, and compliance purposes. Technical logs are retained as needed for security and reliability. Creem and Waffo independently determine retention for moderation requests they receive."
           ]
         },
         {
           "id": "cookies-and-similar-technologies",
           "title": "Cookies and Similar Technologies",
           "paragraphs": [
-            "We use cookies and similar technologies that are necessary to operate the Service, keep users signed in, maintain sessions, secure accounts, remember preferences, and prevent abuse.",
-            "A first-party attribution cookie named reeloop_attribution may store campaign parameters, an external referrer domain, and a landing page for up to 90 days. When you register, we may associate the first and most recent non-direct source with your account, along with approximate country, device category, browser language, and signup method. We use this information to understand acquisition and improve the Service. Account-linked attribution records are retained while the account exists and are deleted with the account, subject to any legal retention requirements.",
-            "Reeloop does not currently provide a separate cookie consent banner or preference center. Where cookies are not strictly necessary for the Service to function, you may limit them through your browser settings. Disabling certain cookies or storage may affect sign-in or other functionality."
+            "We use cookies and similar technologies to keep you signed in, maintain sessions, secure accounts, remember interface preferences, and prevent abuse.",
+            "The signed, HttpOnly first-party reeloop_attribution cookie stores limited campaign and referral information for up to 90 days. When attribution is linked to a new account, we may also store the source information and limited registration context described in the First-Party Acquisition Attribution section.",
+            "Google Analytics may use cookies or similar technologies when analytics is enabled. Reeloop does not currently provide a separate cookie consent banner or preference center. You can manage cookies through your browser settings. Blocking authentication or storage cookies may affect sign-in, drafts, or other Service features."
           ]
         },
         {
@@ -1468,6 +1505,14 @@
           "paragraphs": [
             "The Service is not directed to children under 13, and we do not knowingly collect personal information from children under 13 without legally valid authorization.",
             "If you believe a child has provided personal information to us in violation of applicable law, please contact support@reeloop.app, and we will take appropriate steps."
+          ]
+        },
+        {
+          "id": "sensitive-and-regulated-content",
+          "title": "Sensitive and Regulated Content",
+          "paragraphs": [
+            "Videos, images, and audio you upload may contain identifiable people, voices, locations, or other personal information. Only upload content you have the right to use and share with Reeloop and its service providers.",
+            "The Service is not designed for protected health information, payment card data, government secrets, or other highly sensitive or regulated information unless we have separately agreed in writing that the Service is suitable for that use."
           ]
         },
         {
@@ -1527,7 +1572,7 @@
           "id": "the-service",
           "title": "The Service",
           "paragraphs": [
-            "Reeloop provides AI-powered tools for generating and extending video content, including the AI Video Extender and other video generation features powered by third-party AI models (such as Seedance 2.5 and Gemini Omni) through our website, application interfaces, and related infrastructure.",
+            "Reeloop provides AI-powered tools for generating and extending video content, including the AI Video Extender and other video generation features powered by third-party AI models (such as Seedance 2.5, HappyWan Prime, and Gemini Omni) through our website, application interfaces, and related infrastructure.",
             "We may add, remove, change, improve, suspend, or discontinue any part of the Service at any time. We do not guarantee that every feature will always be available, that any feature will remain unchanged, that generation quality will meet a specific standard, or that the Service will meet every use case."
           ]
         },
@@ -1727,14 +1772,14 @@
       "title": "Cookie Policy",
       "subtitle": "How we use cookies",
       "description": "Learn how Reeloop uses cookies for sign-in, security, preferences, and attribution.",
-      "lastUpdated": "Last updated: December 15, 2026",
+      "lastUpdated": "Last updated: December 17, 2026",
       "introduction": {
         "title": "What are Cookies",
         "content": "Cookies are small text files that are stored on your device when you visit a website. They are widely used to make websites work more efficiently and to provide information to website owners."
       },
       "howWeUseCookies": {
         "title": "How We Use Cookies",
-        "subtitle": "We use cookies for account access, security, preferences, and first-party acquisition attribution.",
+        "subtitle": "We use essential cookies, first-party attribution, and analytics technologies when enabled.",
         "essential": {
           "title": "Essential Cookies",
           "description": "These cookies are necessary for the website to function properly and cannot be switched off. They are usually only set in response to actions made by you which amount to a request for services, such as setting your privacy preferences, logging in or filling in forms.",
@@ -1746,19 +1791,19 @@
         },
         "analytics": {
           "title": "Analytics Cookies",
-          "description": "When enabled, analytics and attribution cookies help us understand site usage and which campaigns lead to registrations. Attribution data is associated with an account only when a visitor registers.",
+          "description": "Google Analytics may use cookies or similar technologies when analytics is enabled. Separately, our first-party attribution cookie records limited referral and campaign information and is linked to an account only when attribution is bound during registration.",
           "examples": [
-            "reeloop_attribution - first and last non-direct source, campaign, referrer domain, and landing page; expires after 90 days",
-            "Approximate country, device category, browser language, and signup method may be recorded with a new account"
+            "reeloop_attribution - a signed, HttpOnly first-party cookie with campaign parameters, external referrer hostname, sanitized landing path, and first and most recent qualifying source; expires after 90 days",
+            "When attribution is linked at registration, approximate country, broad device category, browser language, sign-in method, and registration time may be associated with the account",
+            "Google Analytics cookies or similar identifiers may be used when a measurement ID is configured"
           ]
         },
         "functional": {
           "title": "Functional Cookies",
-          "description": "These cookies enable the website to provide enhanced functionality and personalization. They may be set by us or by third parties.",
+          "description": "These technologies remember interface preferences and settings you choose. They may be stored in cookies or browser storage.",
           "examples": [
-            "Remember your preference settings",
-            "Personalized content recommendations",
-            "Social media integration"
+            "Remember interface preferences, such as workspace layout settings",
+            "Restore a video-extension draft locally while you complete sign-in"
           ]
         },
         "marketing": {
@@ -1805,17 +1850,16 @@
         },
         "optOut": {
           "title": "Opt Out",
-          "description": "You can opt out of certain third-party cookies, particularly those used for advertising purposes.",
+          "description": "You can limit cookies through your browser settings. If Google Analytics is enabled, Google also provides browser-based opt-out tools.",
           "links": [
-            "Google Analytics Opt-out",
-            "Facebook Ad Preferences",
-            "Other Ad Network Opt-outs"
+            "Browser cookie settings",
+            "Google Analytics opt-out tools"
           ]
         }
       },
       "dataRetention": {
         "title": "Data Retention",
-        "content": "The reeloop_attribution cookie expires after 90 days. Account-linked attribution records are retained while the account exists and are deleted with the account, subject to legal retention requirements. Authentication and preference cookies follow their own expiry periods."
+        "content": "The reeloop_attribution cookie expires after 90 days and is cleared after successful account binding. Account-linked attribution records are handled with account and privacy deletion requests, subject to records we must retain. Authentication and preference cookies follow their own expiry periods."
       },
       "updates": {
         "title": "Policy Updates",
@@ -1824,7 +1868,7 @@
       "contact": {
         "title": "Contact Us",
         "content": "If you have any questions about this Cookie Policy or need more information, please contact us at:",
-        "email": "Support contact to be announced"
+        "email": "support@reeloop.app"
       },
       "consent": {
         "content": "Reeloop does not currently provide a separate cookie consent banner or preference center. You can limit cookies through your browser settings. Disabling some cookies may affect sign-in or other Service functionality."
@@ -2910,14 +2954,14 @@
     },
     "videoExtendHome": {
       "metadata": {
-        "title": "AI Video Extender: Extend Any Video Free | Reeloop",
-        "description": "Extend any video with AI. Upload an MP4, WebM, or MOV, pick Seedance 2.5 or Gemini Omni, add up to 30 seconds, and try it free with a new account.",
+        "title": "AI Video Extender: Make Videos Longer | Reeloop",
+        "description": "Extend videos with Reeloop's AI video extender. Upload MP4, WebM, or MOV clips and generate up to 30 seconds of new footage. Try it free, no card required.",
         "openGraph": {
-          "description": "Create, extend, and transform videos with AI."
+          "description": "Extend videos with Reeloop's AI video extender. Upload MP4, WebM, or MOV clips and generate up to 30 seconds of new footage. Try it free, no card required."
         }
       },
-      "title": "AI Video Extender: Extend Any Video",
-      "description": "Continue a clip beyond its original ending. Choose an extension model and duration, then guide what happens next with an optional prompt.",
+      "title": "AI Video Extender",
+      "description": "Upload a short clip and let our AI video extender keep the scene going with matching motion and sound. Start free with a new account.",
       "upload": {
         "label": "Add a reference video",
         "hint": "Add a reference video",
@@ -2935,6 +2979,8 @@
         "loading": "Loading extension settings",
         "descriptions": {
           "bytedance/seedance-2.5": "Continue your source video with synchronized audio.",
+          "alibaba/happywan-prime": "Continue your source video for up to 45 seconds with generated audio.",
+          "xai/grok-imagine-video-extension": "Get the complete extended video, including your original clip and the generated continuation.",
           "google/gemini-omni-1.2-flash": "Transform your source video into a complete generated clip."
         }
       },
@@ -3027,242 +3073,220 @@
       },
       "landing": {
         "startAnchorLabel": "Back to the extender",
-        "intro": {
-          "title": "What is an AI video extender?",
-          "paragraphs": [
-            "An AI video extender takes a short clip and generates new footage that picks up where it ends. The model reads the motion, lighting, and sound of your video, then predicts what happens next. It does not loop the clip or slow it down.",
-            "Reeloop's AI video extender runs two models, Seedance 2.5 and Gemini Omni 1.2 Flash. You upload a video, choose how many seconds to add, and add a prompt if you want to steer the scene.",
-            "It suits shots that end too soon: a product clip that needs room for a voiceover, a social video a few seconds short of the platform sweet spot, or a scene you cannot reshoot."
-          ]
-        },
-        "keyFeatures": {
-          "title": "Key features of the Reeloop AI video extender",
-          "description": "What you get when you extend a video with Reeloop.",
+        "useCases": {
+          "title": "What Can You Make with an AI Video Extender?",
+          "description": "Extend product videos, social clips, cinematic shots, or AI-generated footage to give each scene more room to play out.",
           "items": [
             {
-              "title": "Two extension models",
-              "description": "Choose Seedance 2.5 or Gemini Omni 1.2 Flash, depending on whether you want to continue your scene or build a fresh take."
+              "title": "Product Videos & Commercials",
+              "description": "A product shot rarely runs long enough for a voiceover, a price, and a call to action. Extend the clip by 5 or 10 seconds and you get the breathing room without booking another shoot. Keep the prompt simple: a slow rotation, a light sweep, steam rising off a cup.",
+              "videoAlt": "Original product clip next to the extended version"
             },
             {
-              "title": "Add up to 30 seconds",
-              "description": "Seedance 2.5 adds 5 to 30 seconds. Gemini Omni 1.2 Flash adds any length from 3 to 15 seconds."
+              "title": "Social Media Videos",
+              "description": "Reels, Shorts, and TikToks live or die on pacing. If your clip is three seconds shy of the length you need, extend it instead of re-recording. It's also a quick way to turn one good take into a longer loop for a background visual.",
+              "videoAlt": "Vertical social clip, before and after"
             },
             {
-              "title": "Up to 4K output",
-              "description": "Gemini Omni 1.2 Flash exports at 360p, 720p, 1080p, or 4K. Seedance 2.5 exports at 480p or 720p."
+              "title": "Cinematic Footage",
+              "description": "Sometimes the scene is right and the cut is too early. Maybe the actor turned a beat late, or the camera stopped before the payoff. Extending lets the shot carry past its original ending, so you can test an edit before deciding whether a reshoot is worth the money.",
+              "videoAlt": "Film-style shot continuing past its last frame"
             },
             {
-              "title": "Synchronized audio",
-              "description": "Seedance 2.5 continues your clip with matching sound, so the extension does not go silent."
+              "title": "AI-Generated Videos",
+              "description": "Generated clips often come out short. Feed one back into the extender and keep building the scene, one segment at a time. It's a practical way to grow a five-second generation into something you can actually cut with.",
+              "videoAlt": "Generated clip extended into a longer sequence"
+            }
+          ],
+          "labels": {
+            "before": "Original",
+            "after": "Extended"
+          }
+        },
+        "keyFeatures": {
+          "title": "Why Use Reeloop to Extend Videos?",
+          "description": "Continue the scene, guide what happens next, and choose the model and settings that fit your video.",
+          "items": [
+            {
+              "title": "Continue from the Final Frame",
+              "description": "Upload a clip and the model will continue the scene from its final frame, rather than looping or slowing down the existing footage."
             },
             {
-              "title": "Optional prompt control",
-              "description": "Describe what happens next, or leave the prompt blank and let the scene continue naturally."
+              "title": "Carry Motion into the Next Scene",
+              "description": "The model uses the movement in your clip to shape what happens next, helping the continuation feel like a natural part of the shot."
             },
             {
-              "title": "Price shown before you submit",
-              "description": "The credit cost appears on the Create button before you start, so there are no surprises."
+              "title": "Guide the Continuation with a Prompt",
+              "description": "Add a prompt to describe what should happen next, or leave it blank to let the model continue the scene."
+            },
+            {
+              "title": "Choose How Much to Add",
+              "description": "Extension lengths vary by model. Seedance 2.5 offers 5 to 30 seconds, HappyWan Prime offers 5 to 45 seconds, and Grok Imagine Video adds 2 to 10 seconds."
+            },
+            {
+              "title": "Choose the Output Resolution",
+              "description": "Resolution options vary by model, from 480p to 1080p or the source resolution. The credit cost is shown before you create the video."
+            },
+            {
+              "title": "Add Synchronized Audio",
+              "description": "Seedance 2.5 and HappyWan Prime can generate audio with the continuation. Enable audio when choosing either model."
             }
           ]
         },
         "howItWorks": {
-          "title": "How to extend a video with AI",
-          "description": "Three steps from a short clip to a longer one.",
+          "title": "How to Extend a Video With AI",
+          "description": "It takes three steps. Honestly, most people finish the first one in under a minute.",
           "steps": [
             {
-              "title": "Upload your clip",
-              "description": "Add an MP4, WebM, or MOV video. Reeloop shows each model's upload limits as soon as you pick one."
+              "title": "Upload Your Video",
+              "description": "Drop in an MP4, WebM, or MOV file up to 100 MB. Seedance 2.5 accepts sources up to 30 seconds. Gemini Omni 1.2 Flash accepts up to 15 seconds. You can open the page and try the settings before you sign in, and your video stays put while you do."
             },
             {
-              "title": "Choose a model and duration",
-              "description": "Pick the extension model, how many seconds to add, and the resolution. Add a prompt if you want to guide what happens next."
+              "title": "Describe What Happens Next",
+              "description": "Pick a model, choose how many seconds to add, and set the resolution. Then write a short prompt if you want control over the next moment. Skip it if you'd rather let the model decide."
             },
             {
-              "title": "Generate and download",
-              "description": "Your extended video appears in My Creations when it is ready, so you can preview and download it."
+              "title": "Generate and Download",
+              "description": "Hit Create. The finished video shows up in My Creations, where you can preview it and download it. Generation isn't instant, so give it a few minutes."
             }
           ]
         },
-        "models": {
-          "title": "Choose the right AI video extender model",
-          "description": "Each model continues your clip in a different way. The table shows the real limits of both, so you can pick before you upload.",
-          "table": {
-            "caption": "Seedance 2.5 compared with Gemini Omni 1.2 Flash for video extension",
-            "featureHeader": "Feature",
-            "columns": ["Seedance 2.5", "Gemini Omni 1.2 Flash"],
-            "rows": [
-              { "label": "How it extends", "values": ["Continues your source video", "Builds a complete generated clip from your footage"] },
-              { "label": "Best for", "values": ["Clips where sound matters as much as motion", "A fresh take built on your footage"] },
-              { "label": "Source video length", "values": ["Up to 30 seconds", "Up to 15 seconds"] },
-              { "label": "Seconds you can add", "values": ["5, 10, 15, 20, or 30", "Any length from 3 to 15"] },
-              { "label": "Output resolution", "values": ["480p or 720p", "360p, 720p, 1080p, or 4K"] },
-              { "label": "Source file", "values": ["MP4, WebM, or MOV, up to 100 MB", "MP4, WebM, or MOV, up to 100 MB"] },
-              { "label": "Credits from", "values": ["250 credits (5 seconds, 480p)", "90 credits (3 seconds, 360p)"] }
-            ]
-          },
+        "promptExamples": {
+          "title": "Video Extension Prompt Examples",
+          "description": "Use these prompts as a starting point. Describe one clear action, and include camera movement when it matters.",
           "items": [
             {
-              "name": "Seedance 2.5",
-              "description": "Continue your source video with synchronized audio. A good fit when sound matters as much as motion."
+              "title": "Camera Movement",
+              "prompt": "Continue the slow forward move down the corridor. Keep the same perspective as the overhead lights switch on one by one.",
+              "description": "Use this when you want to continue a camera move already present in your clip."
             },
             {
-              "name": "Gemini Omni 1.2 Flash",
-              "description": "Transform your source video into a complete generated clip. A good fit when you want a fresh take built from your footage."
-            }
-          ]
-        },
-        "examples": {
-          "title": "AI video extender use cases: what you can make",
-          "description": "Four common jobs, with the model, length, and prompt that suit each one.",
-          "labels": {
-            "model": "Model",
-            "length": "Added length",
-            "prompt": "Prompt",
-            "before": "Original",
-            "after": "Extended"
-          },
-          "items": [
-            {
-              "title": "Extend a video for TikTok, Reels, and Shorts",
-              "description": "Add the few seconds a short clip needs to hold attention or reach a platform's sweet spot.",
-              "model": "Seedance 2.5",
-              "length": "+5 seconds",
-              "prompt": "The camera keeps drifting forward as the crowd cheers and confetti falls."
+              "title": "Character Action",
+              "prompt": "The skater lands the trick and rolls smoothly toward the camera, keeping the same outfit and location.",
+              "description": "Keep the prompt focused on one clear action for more consistent results."
             },
             {
-              "title": "Extend a product video for ads",
-              "description": "Stretch a product shot so there is room for a voiceover or a call to action.",
-              "model": "Seedance 2.5",
-              "length": "+10 seconds",
-              "prompt": "Slow rotation around the bottle, soft light sweeping across the label."
+              "title": "Landscape Scene",
+              "prompt": "Waves continue rolling onto the shore as the camera tilts toward the sunset. Keep the calm pace and warm evening light.",
+              "description": "Flowing motion, such as water, clouds, and changing light, can work well for extensions."
             },
             {
-              "title": "Extend a film or story shot",
-              "description": "Carry a scene past its original ending without reshooting.",
-              "model": "Gemini Omni 1.2 Flash",
-              "length": "+8 seconds",
-              "prompt": "She turns toward the window as rain starts to streak the glass."
-            },
-            {
-              "title": "Extend a music visual or loop",
-              "description": "Match a visual loop to a longer track or a full verse.",
-              "model": "Seedance 2.5",
-              "length": "+15 seconds",
-              "prompt": "The neon city keeps pulsing to the beat while the camera glides down the street."
-            }
-          ]
-        },
-        "promptGuide": {
-          "title": "How to write prompts for AI video extension",
-          "description": "A prompt tells the model what happens after your clip ends. Short and specific works best.",
-          "formula": {
-            "title": "A simple formula",
-            "description": "Subject + action + camera + mood. For example: \"The dog leaps into the lake, the camera follows low across the water, golden evening light.\""
-          },
-          "labels": {
-            "weak": "Weak prompt",
-            "strong": "Stronger prompt"
-          },
-          "comparisons": [
-            {
-              "weak": "Make it longer.",
-              "strong": "The skater lands the trick and rolls toward the camera."
-            },
-            {
-              "weak": "Something cool happens.",
-              "strong": "Steam rises from the cup as the camera pushes in slowly."
-            },
-            {
-              "weak": "Keep going with lots of motion.",
-              "strong": "The waves keep rolling in while the camera tilts up to the sunset."
+              "title": "Product Shot",
+              "prompt": "Continue the bottle's slow rotation as a soft highlight moves across the label. Keep the bottle centered against the same clean background.",
+              "description": "This works best when the product is already rotating in the source clip."
             }
           ],
-          "tips": {
-            "title": "Tips that improve results",
-            "items": [
-              "Leave the prompt blank if you want the scene to continue naturally.",
-              "Describe one action at a time. Two or three competing actions confuse the model.",
-              "Mention the camera if you want it to move or hold still.",
-              "To go beyond one extension, download the result and upload it as a new source. Keep within the source length limit of the model you choose."
-            ]
+          "formula": {
+            "label": "A simple prompt formula",
+            "text": "Subject + action + camera movement + mood. For example: “A dog leaps into the lake as the camera follows low over the water in the warm light of a summer evening.”"
           }
         },
-        "limits": {
-          "title": "Limits and what to expect from AI video extension",
-          "description": "AI extension is powerful, not perfect. Knowing the limits saves credits and time.",
-          "items": [
-            {
-              "title": "Source video limits",
-              "description": "Seedance 2.5 accepts sources up to 30 seconds and Gemini Omni 1.2 Flash up to 15 seconds. Files must be MP4, WebM, or MOV and no larger than 100 MB."
-            },
-            {
-              "title": "Results can vary",
-              "description": "Faces, hands, and on-screen text can drift or distort, especially across long extensions. Try a shorter extension or adjust the prompt if a result looks off."
-            },
-            {
-              "title": "Generation takes time",
-              "description": "Extensions are not instant. Your video appears in My Creations when it is ready."
-            },
-            {
-              "title": "Review before you publish",
-              "description": "You are responsible for checking each result and for having the right to use the video you upload."
-            }
-          ]
+        "bestVideos": {
+          "title": "Which Videos Work Best for Extension?",
+          "description": "Some clips are easier to extend than others. These tips can help you get better results and make the most of your credits.",
+          "works": {
+            "title": "Footage That Extends Well",
+            "items": [
+              "Steady camera movement, such as a slow pan or push",
+              "A clear, well-lit subject performing one distinct action",
+              "Natural movement, such as waves, clouds, or smoke",
+              "Product shots against a simple background"
+            ]
+          },
+          "problems": {
+            "title": "Footage That Can Cause Problems",
+            "items": [
+              "Fast cuts or multiple scenes in one clip",
+              "Busy frames with many moving elements",
+              "Close-ups of hands, faces, or on-screen text",
+              "Dark or heavily compressed footage"
+            ]
+          },
+          "prep": {
+            "title": "Before You Upload",
+            "items": [
+              "Trim your video to one continuous shot.",
+              "Choose an ending with clear, ongoing motion.",
+              "Check your video against the selected model's limits: up to 30 seconds for Seedance 2.5, 45 seconds for HappyWan Prime, and 15 seconds for Grok Imagine Video.",
+              "Start with a short extension and review the result before adding more."
+            ]
+          },
+          "videoAlt": "A clean extension next to one that drifted, with a note on why",
+          "footnote": "Results may vary. If an extension doesn’t look right, try a shorter duration or refine your prompt."
         },
-        "pricing": {
-          "title": "Try the AI video extender for free",
-          "description": "Creating an account is free and needs no credit card, and new accounts can receive welcome credits to try the tools. Each extension uses credits, and the exact cost is shown on the Create button before you submit. Add credits or choose a plan whenever you need more.",
-          "cta": "See pricing"
+        "settings": {
+          "title": "Compare Video Extension Models",
+          "description": "Compare maximum extension lengths, highest resolutions, and native audio support across models.",
+          "table": {
+            "caption": "Maximum extension length, resolution, and native audio support by model",
+            "featureHeader": "Model",
+            "columns": [
+              "Max extension",
+              "Max resolution",
+              "Native audio"
+            ],
+            "rows": [
+              {
+                "label": "Seedance 2.5",
+                "values": [
+                  "30 seconds",
+                  "720p",
+                  "Yes"
+                ]
+              },
+              {
+                "label": "HappyWan Prime",
+                "values": [
+                  "45 seconds",
+                  "1080p",
+                  "Yes"
+                ]
+              },
+              {
+                "label": "Grok Imagine Video",
+                "values": [
+                  "10 seconds",
+                  "Source resolution",
+                  "Yes"
+                ]
+              }
+            ],
+            "footnote": "Shorter extension lengths are available in the tool. This table shows the maximum for each model."
+          }
         },
         "faq": {
-          "title": "Frequently asked questions",
+          "title": "FAQs",
           "items": [
             {
-              "question": "Is there a free AI video extender?",
-              "answer": "You can create a Reeloop account for free with no credit card, and new accounts can receive welcome credits to try the tools. Each extension uses credits, so longer or higher-resolution results cost more. The exact cost is shown before you submit."
+              "question": "Can I try the extender before signing in?",
+              "answer": "Yes. You can upload a video and explore the available settings before signing in. When you select Create, your video and settings are saved while you sign in."
             },
             {
-              "question": "Can I use the AI video extender with no sign up?",
-              "answer": "You can open the extender, upload a video, and try the models and settings without an account. You need to sign in to generate, because each extension runs on paid GPU models. Sign-up takes a one-time email code, and your video and settings are kept while you sign in."
+              "question": "Can I generate a video for free?",
+              "answer": "Creating an account is free and doesn’t require a credit card. Eligible new accounts may receive welcome credits. Each extension uses credits, and the cost is shown before you submit."
             },
             {
-              "question": "How does AI video extension work?",
-              "answer": "Reeloop sends your clip to the model you choose, and the model continues the scene beyond its original ending. An optional prompt lets you guide what happens next."
+              "question": "What video files can I upload?",
+              "answer": "Videos can be up to 100 MB. Seedance 2.5 and HappyWan Prime accept MP4, WebM, and MOV files. Grok Imagine Video accepts MP4 only. Source length limits vary by model: 30 seconds for Seedance, 45 seconds for HappyWan, and 2 to 15 seconds for Grok."
             },
             {
-              "question": "What video formats can I upload?",
-              "answer": "You can upload MP4, WebM, and MOV videos up to 100 MB. Seedance 2.5 accepts sources up to 30 seconds long and Gemini Omni 1.2 Flash up to 15 seconds."
+              "question": "Which model should I choose?",
+              "answer": "HappyWan Prime supports the longest extensions, up to 45 seconds, and resolutions up to 1080p. Seedance 2.5 supports native audio and extensions up to 30 seconds. Grok Imagine Video returns the complete extended video at the source resolution. Both Seedance and HappyWan support native audio."
             },
             {
-              "question": "How many seconds can I add to a video?",
-              "answer": "With Seedance 2.5 you can add 5, 10, 15, 20, or 30 seconds. With Gemini Omni 1.2 Flash you can add any length from 3 to 15 seconds."
-            },
-            {
-              "question": "How many credits does an extension cost?",
-              "answer": "The cost depends on the model, the seconds you add, and the resolution. It is shown on the Create button before you submit, so you always know the price first."
-            },
-            {
-              "question": "Which AI model should I choose?",
-              "answer": "Choose Seedance 2.5 when you want the scene to continue with synchronized audio. Choose Gemini Omni 1.2 Flash when you want a fresh take built from your footage, or a higher resolution up to 4K."
+              "question": "How much does an extension cost?",
+              "answer": "The cost depends on the model, extension length, and resolution. For some models, source video length also affects the cost. You’ll see the total credit cost before you submit."
             },
             {
               "question": "Can I extend a video more than once?",
-              "answer": "Yes. Download the result and upload it as a new source, as long as it stays within the source length limit of the model you choose. Quality can drift over repeated extensions, so review each step."
-            },
-            {
-              "question": "What resolution is the extended video?",
-              "answer": "Seedance 2.5 outputs 480p or 720p. Gemini Omni 1.2 Flash outputs 360p, 720p, 1080p, or 4K. Higher resolutions cost more credits."
-            },
-            {
-              "question": "Where can I find my extended videos?",
-              "answer": "Finished videos appear under My Creations, where you can preview and download them."
+              "answer": "Yes. Download the result and upload it as a new source if it meets the selected model’s limits. Repeated extensions can reduce visual consistency, so review each result before continuing."
             }
           ]
         },
         "closing": {
-          "title": "Ready to extend your first video?",
-          "description": "Upload a clip, choose a model, and see where your story goes next.",
-          "cta": "Start extending"
+          "title": "Ready to Extend a Video?",
+          "description": "Upload a clip and choose how you want the scene to continue. Create a free account to get started.",
+          "cta": "Extend a video"
         }
       }
     },

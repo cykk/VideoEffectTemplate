@@ -10,7 +10,7 @@ import type {
 } from "@markless/shared/src/i18n/types";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
-import { ProductTopBar } from "@/components/layout/product-top-bar";
+import { WorkspaceHeader } from "@/components/layout/workspace-header";
 import { useLocale } from "@/hooks";
 import { WorkspaceSidebarChrome } from "./workspace-sidebar-chrome";
 import { WorkspaceStudioPanel } from "./studio/workspace-studio-panel";
@@ -20,7 +20,6 @@ import { buildWorkspacePath } from "@/lib/workspace/paths";
 interface WorkspaceShellProps {
   children: React.ReactNode;
   locale: Locale;
-  initialSidebarCollapsed?: boolean;
   headerDictionary: HeaderDictionary;
   navDictionary: WorkspaceNavDictionary;
   sidebarDictionary: ToolsSidebarDictionary;
@@ -29,7 +28,6 @@ interface WorkspaceShellProps {
 export function WorkspaceShell({
   children,
   locale,
-  initialSidebarCollapsed = false,
   headerDictionary,
   navDictionary,
   sidebarDictionary,
@@ -41,7 +39,7 @@ export function WorkspaceShell({
   /** Home：工作台 + 营销内容，由页面自行渲染两栏与营销板块，壳层仅提供滚动容器 */
   const isHomeLanding = pathname === buildWorkspacePath("/", locale);
   const isStudioRoute = !isHomeLanding
-    && /\/(raindance|image-to-video|music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
+    && /\/(music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
   const showcaseItems = useShowcaseVideos("workspace", isStudioRoute);
 
   return (
@@ -53,13 +51,12 @@ export function WorkspaceShell({
           sidebarDictionary={sidebarDictionary}
           brandName={brand.primary_name}
           homeAriaLabel={brand.home_aria_label}
-          initialSidebarCollapsed={initialSidebarCollapsed}
           mode="desktop"
         />
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <ProductTopBar
+        <WorkspaceHeader
           locale={locale}
           headerDictionary={headerDictionary}
           onOpenMobileNav={() => setMobileNavOpen(true)}
@@ -67,8 +64,9 @@ export function WorkspaceShell({
         />
         <main
           className={cn(
-            "min-h-0 flex-1 bg-workspace",
-            isStudioRoute ? "overflow-hidden" : "overflow-y-auto scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent",
+            // relative：让 sr-only 等 absolute 子元素以 main 为包含块，避免溢出到 document 造成底部空白滚动
+            "relative min-h-0 flex-1 bg-workspace",
+            isStudioRoute ? "overflow-hidden" : "overflow-y-auto overscroll-contain scrollbar-thin scrollbar-thumb-neutral-800 scrollbar-track-transparent",
           )}
         >
           {isStudioRoute ? (

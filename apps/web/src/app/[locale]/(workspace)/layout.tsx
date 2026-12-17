@@ -1,11 +1,6 @@
 import { getDictionary, locales } from "@markless/shared/src/i18n";
 import type { Locale } from "@markless/shared/src/i18n/types";
 import { WorkspaceShell } from "@/components/workspace/workspace-shell";
-import {
-  WORKSPACE_SIDEBAR_COLLAPSED_COOKIE,
-  parseSidebarCollapsedCookie,
-} from "@/lib/workspace/sidebar-collapsed-preference";
-import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 export default async function WorkspaceLayout({
@@ -20,16 +15,13 @@ export default async function WorkspaceLayout({
   if (!normalizedLocale) notFound();
 
   const dictionary = getDictionary(normalizedLocale);
-  const cookieStore = await cookies();
-  const initialSidebarCollapsed = parseSidebarCollapsedCookie(
-    cookieStore.get(WORKSPACE_SIDEBAR_COLLAPSED_COOKIE)?.value,
-  );
 
+  // 注意：这里不要读取 cookies()/headers()，否则整条工作台路由（含首页）会变成动态渲染，无法静态化/缓存。
+  // 侧栏折叠态由客户端读取，首帧闪动由 root layout 的内联脚本 + globals.css 处理。
   return (
     <>
       <WorkspaceShell
         locale={normalizedLocale as Locale}
-        initialSidebarCollapsed={initialSidebarCollapsed}
         headerDictionary={dictionary.header}
         navDictionary={dictionary.tools.workspace.nav}
         sidebarDictionary={dictionary.tools.sidebar}

@@ -83,7 +83,7 @@ export function AiJobsAdminPage() {
 
   return <div className="space-y-6">
     <header className="flex items-center justify-between gap-4">
-      <div><h1 className="text-2xl font-semibold text-neutral-50">AI jobs requiring review</h1>
+      <div><h1 className="text-2xl font-semibold text-neutral-50">AI Job Review</h1>
         <p className="mt-1 text-sm text-neutral-300">Check Replicate before releasing any reserved credits.</p></div>
       <Button type="button" variant="outline" onClick={() => void refresh()} title="Refresh jobs">
         <RefreshCw className="size-4" /><span className="sr-only">Refresh jobs</span>

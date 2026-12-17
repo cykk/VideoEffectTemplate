@@ -130,6 +130,9 @@ export interface HeaderDictionary {
         billing: string;
         account: string;
         adminMenu: string;
+        privacy: string;
+        terms: string;
+        support: string;
         signOut: string;
     };
     notificationCenter: {
@@ -576,7 +579,11 @@ export interface ToolsDictionary {
 
 export interface WorkspaceStudioDictionary {
     tabs: { templates: string; myTasks: string; myCreations: string };
-    templates: { empty: string; videoAlt: string };
+    templates: {
+        empty: string;
+        videoAlt: string;
+        demoSegment: { original: string; extended: string };
+    };
     tasks: {
         title: string;
         empty: string;
@@ -1228,6 +1235,14 @@ export interface PricingPageDictionary extends PageDictionary {
     plansSectionTitle: string;
     faqTitle: string;
     faqSubtitle: string;
+    legalNote: {
+        billing: string;
+        /** 含 {terms} 与 {privacy} 占位符 */
+        agreement: string;
+        termsLabel: string;
+        privacyLabel: string;
+        supportLabel: string;
+    };
     faqs: FAQItem[];
     subscriptionChangeModal: SubscriptionChangeModalDictionary;
     premiumUpgradeModal: PremiumUpgradeModalDictionary;
@@ -2543,10 +2558,30 @@ export interface VideoExtendHomeDictionary {
     };
     landing: {
         startAnchorLabel: string;
-        intro: { title: string; paragraphs: string[] };
+        useCases: {
+            title: string;
+            description: string;
+            items: Array<{ title: string; description: string; videoAlt: string }>;
+            labels: { before: string; after: string };
+        };
         keyFeatures: { title: string; description: string; items: Array<{ title: string; description: string }> };
         howItWorks: { title: string; description: string; steps: Array<{ title: string; description: string }> };
-        models: {
+        promptExamples: {
+            title: string;
+            description: string;
+            items: Array<{ title: string; prompt: string; description: string }>;
+            formula: { label: string; text: string };
+        };
+        bestVideos: {
+            title: string;
+            description: string;
+            works: { title: string; items: string[] };
+            problems: { title: string; items: string[] };
+            prep: { title: string; items: string[] };
+            videoAlt: string;
+            footnote: string;
+        };
+        settings: {
             title: string;
             description: string;
             table: {
@@ -2554,25 +2589,9 @@ export interface VideoExtendHomeDictionary {
                 featureHeader: string;
                 columns: string[];
                 rows: Array<{ label: string; values: string[] }>;
+                footnote: string;
             };
-            items: Array<{ name: string; description: string }>;
         };
-        examples: {
-            title: string;
-            description: string;
-            labels: { model: string; length: string; prompt: string; before: string; after: string };
-            items: Array<{ title: string; description: string; model: string; length: string; prompt: string }>;
-        };
-        promptGuide: {
-            title: string;
-            description: string;
-            formula: { title: string; description: string };
-            comparisons: Array<{ weak: string; strong: string }>;
-            labels: { weak: string; strong: string };
-            tips: { title: string; items: string[] };
-        };
-        limits: { title: string; description: string; items: Array<{ title: string; description: string }> };
-        pricing: { title: string; description: string; cta: string };
         faq: { title: string; items: FAQItem[] };
         closing: { title: string; description: string; cta: string };
     };

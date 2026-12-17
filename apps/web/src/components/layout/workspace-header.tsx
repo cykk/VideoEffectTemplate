@@ -14,7 +14,7 @@ import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { buildWorkspacePath } from "@/lib/workspace/paths";
 import { AppUpgradeDialog } from "@/components/pricing/app-upgrade-dialog";
 
-interface ProductTopBarProps {
+interface WorkspaceHeaderProps {
   locale: Locale;
   headerDictionary: HeaderDictionary;
   onOpenMobileNav?: () => void;
@@ -23,13 +23,13 @@ interface ProductTopBarProps {
   upgradeEntrySurface?: string;
 }
 
-export function ProductTopBar({
+export function WorkspaceHeader({
   locale,
   headerDictionary,
   onOpenMobileNav,
   showNotifications = true,
   upgradeEntrySurface = "product_top_bar_credits",
-}: ProductTopBarProps) {
+}: WorkspaceHeaderProps) {
   const { dictionary: fullDictionary } = useLocale();
   const { data: bootstrap, loading } = useUserBootstrap();
   const { showAuthModal, authMode, openLogin, openSignUp, closeAuth, setAuthMode } = useAuthAction();

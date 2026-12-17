@@ -5,7 +5,8 @@ import { LoaderCircle, Sparkles } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@markless/shared/src/lib/http/client";
 import type { ImageToVideoTaskCardDictionary, Locale, WorkspaceCreationsDictionary, WorkspaceStudioDictionary } from "@markless/shared/src/i18n/types";
-import { buildWorkspacePath } from "@/lib/workspace/paths";
+import { buildWorkspacePath, normalizeWorkspacePath } from "@/lib/workspace/paths";
+import { VIDEO_EXTEND_REPROMPT_EVENT } from "@/components/video-extend/video-extend-api";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
 import { useStreamIdentity } from "@/hooks/use-stream-identity";
 import { useUserStream } from "@/hooks/use-user-stream";
@@ -31,6 +32,7 @@ interface WorkspaceStudioPanelProps {
   className?: string;
   /** 页面 H1：仅在 Examples 内容区顶部渲染（演示视频上方） */
   heading?: string;
+  headingAlign?: "left" | "center";
 }
 
 async function fetchJobsPage(cursor?: string | null): Promise<JobsPage> {
@@ -85,7 +87,16 @@ function studioStatusLabel(status: string, dictionary: WorkspaceStudioDictionary
   return dictionary.statuses.processing;
 }
 
-export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, cardDictionary, templateVideos, className, heading }: WorkspaceStudioPanelProps) {
+export function WorkspaceStudioPanel({
+  locale,
+  dictionary,
+  creationsDictionary,
+  cardDictionary,
+  templateVideos,
+  className,
+  heading,
+  headingAlign = "left",
+}: WorkspaceStudioPanelProps) {
   const { data: bootstrap, isFetched } = useUserBootstrap();
   const router = useRouter();
   const streamIdentity = useStreamIdentity(!!bootstrap?.authenticated);
@@ -171,8 +182,6 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
 
   const featureOptions = useMemo(
     () => [...new Set([
-      "raindance",
-      "image-to-video",
       "music-video",
       "video-extend",
       ...jobs.map((job) => job.featureKey),
@@ -205,7 +214,17 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
   const creationsHref = buildWorkspacePath("/creations", locale);
 
   function repromptJob(job: WorkspaceJobRow) {
-    const page = job.featureKey === "music-video" ? "/music-video" : `/${job.featureKey}`;
+    if (job.featureKey === "video-extend") {
+      // 视频续写工作台就是首页；已在首页时不会重新挂载，改用事件通知并滚回工作台
+      if (normalizeWorkspacePath(window.location.pathname, locale) === "/") {
+        window.dispatchEvent(new CustomEvent(VIDEO_EXTEND_REPROMPT_EVENT, { detail: job.id }));
+        document.getElementById("home-start")?.scrollIntoView({ block: "start" });
+        return;
+      }
+    }
+    const page = job.featureKey === "music-video"
+      ? "/music-video"
+      : job.featureKey === "video-extend" ? "/" : `/${job.featureKey}`;
     router.push(`${buildWorkspacePath(page, locale)}?repromptJob=${encodeURIComponent(job.id)}`);
   }
 
@@ -227,17 +246,31 @@ export function WorkspaceStudioPanel({ locale, dictionary, creationsDictionary, 
       {tab === "templates" ? (
         <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pr-8">
           {heading ? (
-            <h1 className="text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl">{heading}</h1>
+            <div className={cn(headingAlign === "center" && "-mr-4")}>
+              <h1
+                className={cn(
+                  "text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl",
+                  headingAlign === "center" && "w-full text-center",
+                )}
+              >
+                {heading}
+              </h1>
+            </div>
           ) : null}
           {templateVideos.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center text-center">
               <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-indigo-300/15 bg-indigo-300/5 text-indigo-200">
                 <Sparkles className="size-6" aria-hidden="true" />
               </div>
-              <p className="max-w-sm text-sm text-neutral-400">{dictionary.templates.empty}</p>
             </div>
           ) : templateVideos.map((template, index) => index === 0 ? (
-            <StudioDemoVideo key={template.video} video={template.video} poster={template.poster} label={template.label} />
+            <StudioDemoVideo
+              key={template.video}
+              video={template.video}
+              poster={template.poster}
+              label={template.label}
+              segmentLabels={dictionary.templates.demoSegment}
+            />
           ) : (
             <div key={template.video} className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
               <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline preload="none" aria-label={template.label} />

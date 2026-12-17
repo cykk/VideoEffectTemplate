@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return {
     title: metadata.title,
     description: metadata.description,
-    alternates: { canonical: normalizedLocale === "en" ? "/" : `/${normalizedLocale}` },
+    // 仅 noindex，不再声明指向首页的 canonical（二者组合会给搜索引擎相互矛盾的信号）
     robots: { index: false, follow: true },
   };
 }

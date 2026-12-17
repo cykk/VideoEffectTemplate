@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@markless/shared/src/lib/utils";
-import { LayoutDashboard, Users, Receipt, Repeat, Activity, ImageOff, Sparkles, BarChart3, Film } from "lucide-react";
+import { Users, Receipt, Repeat, Activity, ImageOff, Sparkles, BarChart3, Film, Clapperboard } from "lucide-react";
 import { useLocale } from "@/hooks/use-locale";
 
 export function AdminSidebar() {
@@ -13,16 +13,11 @@ export function AdminSidebar() {
   const pathname = usePathname();
 
   const sidebarItems = [
-    { title: 'AI jobs', href: '/admin/ai-jobs', icon: Sparkles },
+    { title: 'AI Job Review', href: '/admin/ai-jobs', icon: Sparkles },
     { title: 'Attribution', href: '/admin/attribution', icon: BarChart3 },
     { title: 'Waffo payments', href: '/admin/payments/waffo', icon: Receipt },
-    { title: 'Showcase videos', href: '/admin/showcase-videos', icon: Film },
-    {
-      title: dict.nav.overview.label,
-      href: "/admin",
-      icon: LayoutDashboard,
-      exact: true,
-    },
+    { title: 'Workspace Examples', href: '/admin/showcase-videos', icon: Film },
+    { title: 'Marketing Media', href: '/admin/marketing-media', icon: Clapperboard },
     {
       title: dict.nav.users.label,
       href: "/admin/users",
@@ -63,7 +58,7 @@ export function AdminSidebar() {
 
       <nav className="flex-1 px-4 py-6 space-y-1">
         {sidebarItems.map((item) => {
-          const isActive = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+          const isActive = pathname.startsWith(item.href);
 
           return (
             <Link

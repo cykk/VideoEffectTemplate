@@ -27,7 +27,7 @@ const PUBLIC_PAGES: readonly SitemapPageConfig[] = [
     path: "",
     priority: 0.9,
     changeFrequency: "weekly",
-    lastModified: new Date("2026-12-12"),
+    lastModified: new Date("2026-12-17"),
   },
   {
     path: "pricing",
