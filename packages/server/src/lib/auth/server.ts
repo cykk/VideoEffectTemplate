@@ -12,6 +12,7 @@ import { BRAND_CONFIG } from "@markless/shared/src/lib/config/brand";
 import { getWebBaseUrl } from "@markless/shared/src/lib/config/urls";
 import { getEnv } from "@markless/shared/src/lib/config/env";
 import { bindFirstTouch, createRegistrationMarker, getRequestFromAuthContext, markSignupMethod, readAttribution, FIRST_TOUCH_COOKIE } from "@markless/server/src/lib/attribution/first-touch";
+import { grantWelcomeCredits } from "@markless/server/src/lib/credits/welcome-credits";
 
 type OtpSendFailureCode = "EMAIL_SEND_FAILED" | "RATE_LIMITED";
 
@@ -180,6 +181,15 @@ export const auth = betterAuth({
                         await bindFirstTouch(user.id, readAttribution(cookie), request?.headers, signupMethod);
                     } catch (error) {
                         console.error("[Attribution] Registration attribution could not be saved", error);
+                    }
+
+                    try {
+                        await grantWelcomeCredits(user.id);
+                    } catch (error) {
+                        console.error("[Welcome credits] Signup bonus could not be granted", {
+                            userId: user.id,
+                            error,
+                        });
                     }
                 },
             },

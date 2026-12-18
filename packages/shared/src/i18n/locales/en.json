@@ -6,13 +6,13 @@
     },
     "signup": {
       "title": "Create your account",
-      "description": "Create an account to manage your projects and credits.",
+      "description": "Get 30 free credits when you create an account. No credit card required.",
       "descriptionPrefix": "Get ",
       "creditHighlight": "Your account and credits",
       "descriptionSuffix": " are available in your dashboard.",
       "badgeSubtext": "Manage your work in one place.",
       "fallbackTitle": "Create your free account",
-      "fallbackDescription": "Create an account to manage your work and credits.",
+      "fallbackDescription": "Get 30 free credits when you create an account. No credit card required.",
       "noCreditCardHint": "No credit card required."
     },
     "signedInAs": "Signed in as {name}",
@@ -97,7 +97,7 @@
     "docs": "Docs",
     "tools": "Tools",
     "login": "Login",
-    "signup": "Sign up free",
+    "signup": "Get 30 free credits",
     "workspace": "Open workspace",
     "languageSwitch": "Language",
     "themeSwitch": "Theme",
@@ -544,7 +544,7 @@
       },
       "signup": {
         "title": "Create your account",
-        "description": "Create an account to manage your projects and credits.",
+        "description": "Get 30 free credits when you create an account. No credit card required.",
         "descriptionPrefix": "Get ",
         "creditHighlight": "Your account and credits",
         "descriptionSuffix": " are available in your dashboard.",
@@ -554,7 +554,7 @@
         "offerSuffix": " — no credit card required",
         "offerLine": "Create an account without a credit card",
         "fallbackTitle": "Create your free account",
-        "fallbackDescription": ""
+        "fallbackDescription": "Get 30 free credits when you create an account. No credit card required."
       },
       "withGoogle": "Continue with Google",
       "withGitHub": "Continue with GitHub",
@@ -3145,7 +3145,7 @@
             },
             {
               "title": "Generate and Download",
-              "description": "Click Create. When your video is ready, preview it or download it from My Creations."
+              "description": "Click Create. Most extensions finish in about 15–30 seconds, and you can preview or download the result from My Creations."
             }
           ],
           "cta": "Try Extending a Video"
@@ -3254,22 +3254,52 @@
               }
             ]
           },
+          "specs": [
+            {
+              "label": "Supported formats",
+              "value": "MP4, WebM, MOV"
+            },
+            {
+              "label": "Max file size",
+              "value": "Up to 100 MB"
+            },
+            {
+              "label": "Aspect ratio",
+              "value": "Auto · 16:9, 9:16, 4:3, 3:4, 1:1"
+            },
+            {
+              "label": "Processing time",
+              "value": "Usually 15–30 seconds"
+            }
+          ],
           "cta": "Try These Models Now"
         },
         "faq": {
           "title": "FAQs",
           "items": [
             {
-              "question": "Can I try the AI video extender free before signing in?",
-              "answer": "Yes. You can upload a video and review the available settings before signing in. When you click Create, your video and settings are saved while you sign in. Creating an account is free, and eligible new accounts may receive welcome credits."
+              "question": "Can I try the AI video extender free?",
+              "answer": "Yes. New accounts receive 30 free credits when you sign up—no credit card required—so you can try extending a video right away."
             },
             {
-              "question": "What video files and lengths are supported?",
-              "answer": "Videos can be up to 100 MB. Seedance 2.5 and HappyWan Prime support MP4, WebM, and MOV files. Grok Imagine Video supports MP4 only. Source length limits depend on the model: up to 30 seconds for Seedance, 45 seconds for HappyWan, and 2 to 15 seconds for Grok."
+              "question": "Who is this tool best for, and when is it not a fit?",
+              "answer": "It works best for creators, marketers, and editors who need extra seconds on a single shot—for voiceover room, smoother pacing, product holds, or growing short AI clips. It is not ideal for turning multi-scene edits into long narrative videos, or for shots that rely on sharp small text, complex hand close-ups, or exact scripted dialogue."
+            },
+            {
+              "question": "What video formats, sizes, and aspect ratios are supported?",
+              "answer": "Uploads can be up to 100 MB, and output automatically keeps your original video's aspect ratio—including 16:9, 9:16, 4:3, 3:4, and 1:1. Seedance 2.5 and HappyWan Prime accept MP4, WebM, and MOV files, while Grok Imagine Video accepts MP4 only. Source length limits depend on the model: up to 30 seconds for Seedance, 45 seconds for HappyWan, and 2 to 15 seconds for Grok."
             },
             {
               "question": "Which model should I choose?",
               "answer": "Choose HappyWan Prime for the longest extensions and up to 1080p output. Choose Seedance 2.5 for extensions up to 30 seconds with native audio. Grok Imagine Video returns the original video with the generated continuation at the source resolution."
+            },
+            {
+              "question": "How long does it take to extend a video?",
+              "answer": "Most extensions finish in about 15 to 30 seconds. Longer continuations, higher resolutions, or certain models can take a bit longer. Once it is done, your video is ready to preview and download in My Creations."
+            },
+            {
+              "question": "How are my uploaded videos processed and saved?",
+              "answer": "Uploaded videos are used only to generate the extension you request. Temporary source-video uploads are scheduled for automatic deletion after 24 hours. Generated outputs are kept in private storage in your account until you choose to delete them."
             },
             {
               "question": "How many credits does an extension use?",
@@ -3278,6 +3308,10 @@
             {
               "question": "What happens if my video cannot be generated?",
               "answer": "If a generation fails, the credits used for that video are returned to your account automatically. You can try again with a different model, a shorter extension, or a clearer source video."
+            },
+            {
+              "question": "Can I request a refund?",
+              "answer": "Yes, for unused purchased credits. If you bought credits and have not used them, email support@reeloop.app with your account and order details to request a refund. For failed generations, the credits used for that task are refunded automatically to your balance."
             },
             {
               "question": "Can I extend a video more than once?",

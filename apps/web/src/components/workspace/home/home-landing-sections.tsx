@@ -345,6 +345,21 @@ export function HomeLandingSections({ dictionary, startAnchorId }: HomeLandingSe
               </tbody>
             </table>
           </div>
+          <dl className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {settings.specs.map((spec) => (
+              <div
+                key={spec.label}
+                className="rounded-xl border border-white/[0.08] bg-panel/70 px-4 py-3.5"
+              >
+                <dt className="text-xs font-medium tracking-wide text-neutral-400 uppercase">
+                  {spec.label}
+                </dt>
+                <dd className="mt-1 text-sm font-semibold text-neutral-100">
+                  {spec.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
           <div className="mt-8 flex justify-center">
             <ScrollToTargetButton label={settings.cta} targetId={startAnchorId} />
           </div>

@@ -2591,6 +2591,7 @@ export interface VideoExtendHomeDictionary {
                 columns: string[];
                 rows: Array<{ label: string; values: string[] }>;
             };
+            specs: Array<{ label: string; value: string }>;
             cta: string;
         };
         faq: { title: string; items: FAQItem[] };

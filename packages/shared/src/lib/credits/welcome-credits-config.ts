@@ -1,6 +1,6 @@
 import { getEnv } from "@markless/shared/src/lib/config/env";
 
-export const DEFAULT_WELCOME_CREDITS_AMOUNT = 60;
+export const DEFAULT_WELCOME_CREDITS_AMOUNT = 30;
 const DISABLED_VALUES = new Set(["0", "false", "off", "no"]);
 
 export type WelcomeCreditsPublicConfig = {
