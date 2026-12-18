@@ -244,38 +244,72 @@ export function WorkspaceStudioPanel({
       </div>
 
       {tab === "templates" ? (
-        <div className="scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pr-8">
+        <div
+          className={cn(
+            "scrollbar-thin scrollbar-thumb-neutral-700 scrollbar-track-transparent min-h-0 flex-1 overflow-y-auto px-4 pr-8",
+            heading ? "pt-4" : "space-y-4",
+          )}
+        >
           {heading ? (
-            <div className={cn(headingAlign === "center" && "-mr-4")}>
-              <h1
-                className={cn(
-                  "text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl",
-                  headingAlign === "center" && "w-full text-center",
-                )}
-              >
-                {heading}
-              </h1>
+            <div
+              className={cn(
+                "space-y-6 sm:space-y-8",
+                templateVideos.length === 1 && "pb-6",
+              )}
+            >
+              <div className={cn(headingAlign === "center" && "-mr-4")}>
+                <h1
+                  className={cn(
+                    "text-2xl font-semibold tracking-tight text-neutral-50 sm:text-3xl",
+                    headingAlign === "center" && "w-full text-center",
+                  )}
+                >
+                  {heading}
+                </h1>
+              </div>
+              {templateVideos.length === 0 ? (
+                <div className="flex min-h-64 flex-col items-center justify-center text-center">
+                  <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-indigo-300/15 bg-indigo-300/5 text-indigo-200">
+                    <Sparkles className="size-6" aria-hidden="true" />
+                  </div>
+                </div>
+              ) : templateVideos.map((template, index) => index === 0 ? (
+                <StudioDemoVideo
+                  key={template.video}
+                  video={template.video}
+                  poster={template.poster}
+                  label={template.label}
+                  segmentLabels={dictionary.templates.demoSegment}
+                />
+              ) : (
+                <div key={template.video} className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
+                  <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline preload="none" aria-label={template.label} />
+                </div>
+              ))}
             </div>
-          ) : null}
-          {templateVideos.length === 0 ? (
+          ) : templateVideos.length === 0 ? (
             <div className="flex min-h-64 flex-col items-center justify-center text-center">
               <div className="mb-4 flex size-14 items-center justify-center rounded-2xl border border-indigo-300/15 bg-indigo-300/5 text-indigo-200">
                 <Sparkles className="size-6" aria-hidden="true" />
               </div>
             </div>
-          ) : templateVideos.map((template, index) => index === 0 ? (
-            <StudioDemoVideo
-              key={template.video}
-              video={template.video}
-              poster={template.poster}
-              label={template.label}
-              segmentLabels={dictionary.templates.demoSegment}
-            />
           ) : (
-            <div key={template.video} className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
-              <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline preload="none" aria-label={template.label} />
+            <div className="space-y-4">
+              {templateVideos.map((template, index) => index === 0 ? (
+                <StudioDemoVideo
+                  key={template.video}
+                  video={template.video}
+                  poster={template.poster}
+                  label={template.label}
+                  segmentLabels={dictionary.templates.demoSegment}
+                />
+              ) : (
+                <div key={template.video} className="overflow-hidden rounded-xl border border-white/5 bg-elevated">
+                  <video className="aspect-video w-full bg-neutral-950 object-contain" src={template.video} poster={template.poster} controls playsInline preload="none" aria-label={template.label} />
+                </div>
+              ))}
             </div>
-          ))}
+          )}
         </div>
       ) : !bootstrap?.authenticated ? (
         <div className="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-sm text-neutral-400">

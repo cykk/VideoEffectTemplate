@@ -10,20 +10,24 @@ export type ShowcaseVideoItem = {
   sortOrder: number;
 };
 
-export function useShowcaseVideos(placement: 'home' | 'workspace', enabled = true) {
+export function useShowcaseVideos(
+  placement: 'home' | 'workspace',
+  pageKey: 'home' | 'video-extend' | 'music-video',
+  enabled = true,
+) {
   const [items, setItems] = useState<ShowcaseVideoItem[]>([]);
 
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    void apiFetch(`/api/marketing/showcase-videos?placement=${placement}`, { cache: 'no-store' })
+    void apiFetch(`/api/marketing/showcase-videos?placement=${placement}&pageKey=${pageKey}`, { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
       .then(payload => {
         if (active && Array.isArray(payload?.items)) setItems(payload.items as ShowcaseVideoItem[]);
       })
       .catch(() => undefined);
     return () => { active = false; };
-  }, [enabled, placement]);
+  }, [enabled, pageKey, placement]);
 
   return items;
 }

@@ -12,16 +12,12 @@ export interface LandingFinalCtaProps {
   /** 供外层 section `aria-labelledby` 使用 */
   headingId?: string;
   className?: string;
-  /** 默认略暗 Cyan 底 + Indigo 描边，与顶栏实心 Sign up 区分 */
+  /** 覆盖默认按钮样式（默认实心 Cyan，对齐设计 token） */
   buttonClassName?: string;
 }
 
-/** cta 色阶半透明（cyan-500），primary 描边区分顶栏实心 Sign up；须带 dark: */
-const landingFinalCtaButtonClassName =
-  "h-12 rounded-full border border-primary/55 bg-cyan-500/45 px-8 text-base font-semibold text-white shadow-[inset_0_0_16px_rgb(99_102_241_/_0.1),0_0_20px_rgb(6_182_212_/_0.16)] hover:border-primary/70 hover:bg-cyan-500/55 hover:text-white hover:shadow-[inset_0_0_20px_rgb(99_102_241_/_0.12),0_0_24px_rgb(6_182_212_/_0.22)] dark:border-primary/55 dark:bg-cyan-500/45 dark:hover:border-primary/70 dark:hover:bg-cyan-500/55 dark:hover:text-white sm:h-14 sm:px-10 sm:text-lg";
-
 /**
- * 营销页底部收尾 CTA（结构对齐 mp3totextio LandingFinalCTA；深色工作台皮肤）。
+ * 营销页底部收尾 CTA（结构对齐 mp3totextio；实心 Cyan + 明确 hover，深色工作台皮肤）。
  */
 export function LandingFinalCta({
   title,
@@ -61,10 +57,13 @@ export function LandingFinalCta({
 
         <Button
           type="button"
-          variant="ghost"
+          variant="default"
           size="lg"
           onClick={scrollToTarget}
-          className={cn(landingFinalCtaButtonClassName, buttonClassName)}
+          className={cn(
+            "h-12 rounded-full px-8 text-base font-semibold text-cta-foreground shadow-sm transition-all hover:shadow-md hover:scale-[1.02] active:scale-[0.98] sm:h-14 sm:px-10 sm:text-lg",
+            buttonClassName,
+          )}
         >
           {buttonText}
         </Button>

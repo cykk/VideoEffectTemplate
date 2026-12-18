@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { requireAdminSession } from '@markless/server/src/lib/admin/require-admin-session'
 import { db } from '@markless/server/src/lib/db/client'
 import { showcaseVideos } from '@markless/server/src/lib/db/schema/showcase-videos'
+import { SHOWCASE_PAGE_KEYS, SHOWCASE_PANEL, type ShowcasePageKey } from '@markless/server/src/lib/db/schema/showcase-videos'
 import { deleteFromR2, getPresignedDownloadUrl } from '@markless/server/src/lib/storage/r2-storage'
 
 export const runtime = 'nodejs'
@@ -30,7 +31,9 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const body = await request.json().catch(() => null) as Record<string, unknown> | null
   if (!body || typeof body.videoUrl !== 'string' || typeof body.videoKey !== 'string'
     || (!body.videoKey.startsWith('public/showcase-videos/') && !body.videoKey.startsWith('public/marketing-media/'))
-    || (body.placement !== 'home' && body.placement !== 'workspace')
+    || body.placement !== 'workspace'
+    || typeof body.pageKey !== 'string' || !SHOWCASE_PAGE_KEYS.includes(body.pageKey as ShowcasePageKey)
+    || body.panelKey !== SHOWCASE_PANEL
     || (body.status !== 'draft' && body.status !== 'active' && body.status !== 'hidden')
     || !Number.isInteger(body.sortOrder)
     || (body.title !== undefined && body.title !== null && (typeof body.title !== 'string' || body.title.length > 120))
@@ -57,6 +60,8 @@ export async function PUT(request: NextRequest, context: RouteContext) {
   const [item] = await db.update(showcaseVideos).set({
     title: typeof body.title === 'string' && body.title.trim() ? body.title.trim() : null,
     placement: body.placement,
+    pageKey: body.pageKey as ShowcasePageKey,
+    panelKey: SHOWCASE_PANEL,
     status: body.status,
     sortOrder: body.sortOrder as number,
     videoUrl: body.videoUrl,

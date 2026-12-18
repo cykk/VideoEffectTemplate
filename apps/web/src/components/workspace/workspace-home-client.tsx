@@ -8,6 +8,7 @@ import { WorkspaceStudioPanel } from "@/components/workspace/studio/workspace-st
 import { useLocale } from "@/hooks";
 import { useShowcaseVideos } from "@/hooks/use-showcase-videos";
 import { useUserBootstrap } from "@/hooks/use-user-bootstrap";
+import { MARKETING_MEDIA } from "@/config/marketing-media";
 
 interface WorkspaceHomeClientProps {
   locale: Locale;
@@ -32,7 +33,7 @@ export function WorkspaceHomeClient({
   startAnchorId = HOME_START_ANCHOR_ID,
 }: WorkspaceHomeClientProps) {
   const { dictionary: fullDictionary } = useLocale();
-  const showcaseItems = useShowcaseVideos("workspace", variant === "landing");
+  const showcaseItems = useShowcaseVideos("workspace", "home", variant === "landing");
   const { data: user } = useUserBootstrap();
   // 营销文案仅面向未登录访客；服务端 HTML 始终包含（Googlebot 为未登录态），登录用户在客户端拿到身份后隐藏
   const showLanding = !user?.authenticated;
@@ -61,12 +62,18 @@ export function WorkspaceHomeClient({
           dictionary={studioDictionary}
           creationsDictionary={fullDictionary.tools.workspace.creations}
           cardDictionary={fullDictionary.tools.imageToVideo.interface.tasksPanel.card}
-          templateVideos={showcaseItems.map((item, index) => ({
-            video: item.videoUrl,
-            poster: item.posterUrl ?? "",
-            label: fullDictionary.marketing.raindanceHome.showcase.items[index]?.alt
-              ?? studioDictionary.templates.videoAlt,
-          }))}
+          templateVideos={variant === "landing"
+            ? [{
+                video: MARKETING_MEDIA.home.featuredDemo.videoUrl,
+                poster: MARKETING_MEDIA.home.featuredDemo.posterUrl,
+                label: studioDictionary.templates.videoAlt,
+              }]
+            : showcaseItems.map((item, index) => ({
+                video: item.videoUrl,
+                poster: item.posterUrl ?? "",
+                label: fullDictionary.marketing.raindanceHome.showcase.items[index]?.alt
+                  ?? studioDictionary.templates.videoAlt,
+              }))}
         />
       </div>
 

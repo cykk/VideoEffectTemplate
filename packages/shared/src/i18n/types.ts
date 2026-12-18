@@ -582,7 +582,7 @@ export interface WorkspaceStudioDictionary {
     templates: {
         empty: string;
         videoAlt: string;
-        demoSegment: { original: string; extended: string };
+        demoSegment: { original: string; extended: string; extendedCaption: string };
     };
     tasks: {
         title: string;
@@ -2579,7 +2579,6 @@ export interface VideoExtendHomeDictionary {
             problems: { title: string; items: string[] };
             prep: { title: string; items: string[] };
             videoAlt: string;
-            footnote: string;
         };
         settings: {
             title: string;
@@ -2589,7 +2588,6 @@ export interface VideoExtendHomeDictionary {
                 featureHeader: string;
                 columns: string[];
                 rows: Array<{ label: string; values: string[] }>;
-                footnote: string;
             };
         };
         faq: { title: string; items: FAQItem[] };

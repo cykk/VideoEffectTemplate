@@ -10,7 +10,7 @@ import { cn } from "@markless/shared/src/lib/utils";
 import { LogoMark } from "@/components/ui/logo";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import {
-  WORKSPACE_NAV,
+  visibleWorkspaceNavItems,
   type WorkspaceNavBadge,
   type WorkspaceNavConfig,
   type WorkspaceNavGroupConfig,
@@ -89,7 +89,9 @@ export function WorkspaceSidebarChrome({
     return current === path || current.startsWith(`${path}/`);
   };
 
-  const activeGroup = WORKSPACE_NAV.find((item) =>
+  const sidebarNavItems = visibleWorkspaceNavItems();
+
+  const activeGroup = sidebarNavItems.find((item) =>
     item.type === "group" && (
       item.children.some((child) => child.path && isPathActive(child.path)) ||
       (item.defaultPath ? isPathActive(item.defaultPath) : false)
@@ -187,7 +189,7 @@ export function WorkspaceSidebarChrome({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [closeFlyout]);
 
-  const activeFlyoutGroup = WORKSPACE_NAV.find(
+  const activeFlyoutGroup = sidebarNavItems.find(
     (item): item is WorkspaceNavGroupConfig => item.type === "group" && item.id === flyoutGroupId,
   );
 
@@ -277,7 +279,7 @@ export function WorkspaceSidebarChrome({
           />
         ) : (
           <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overflow-x-hidden px-2 pb-3 pt-3">
-            {WORKSPACE_NAV.map((item) => (
+            {sidebarNavItems.map((item) => (
               <NavRow
                 key={item.id}
                 item={item}
@@ -488,8 +490,8 @@ function MobileNav({
     return current === path || current.startsWith(`${path}/`);
   };
 
-  const linkItems = WORKSPACE_NAV.filter((item) => item.type === "link");
-  const groupItems = WORKSPACE_NAV.filter((item) => item.type === "group");
+  const linkItems = visibleWorkspaceNavItems().filter((item) => item.type === "link");
+  const groupItems = visibleWorkspaceNavItems().filter((item) => item.type === "group");
 
   return (
     <div className="flex-1 overflow-y-auto px-2 pb-3 pt-3">

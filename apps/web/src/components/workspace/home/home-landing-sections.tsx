@@ -167,7 +167,6 @@ export function HomeLandingSections({ dictionary, startAnchorId }: HomeLandingSe
             </ol>
           </article>
         </div>
-        <p className={`mt-6 max-w-3xl ${footnoteClassName}`}>{bestVideos.footnote}</p>
       </section>
 
       {/* 6. Settings & supported formats */}
@@ -227,7 +226,6 @@ export function HomeLandingSections({ dictionary, startAnchorId }: HomeLandingSe
             </tbody>
           </table>
         </div>
-        <p className={`mt-4 text-center ${footnoteClassName}`}>{settings.table.footnote}</p>
       </section>
 
       {/* 7. FAQ */}

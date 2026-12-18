@@ -10,6 +10,8 @@ type ShowcaseVideo = {
   id: string;
   title: string | null;
   placement: "home" | "workspace";
+  pageKey: "home" | "video-extend" | "music-video";
+  panelKey: "examples";
   status: "draft" | "active" | "hidden";
   sortOrder: number;
   videoUrl: string;
@@ -28,6 +30,8 @@ type FormState = Omit<ShowcaseVideo, "id">;
 const emptyForm: FormState = {
   title: "",
   placement: "workspace",
+  pageKey: "home",
+  panelKey: "examples",
   status: "draft",
   sortOrder: 0,
   videoUrl: "",
@@ -103,6 +107,8 @@ export function ShowcaseVideosAdminPage() {
     setForm({
       title: item.title ?? "",
       placement: item.placement,
+      pageKey: item.pageKey,
+      panelKey: item.panelKey,
       status: item.status,
       sortOrder: item.sortOrder,
       videoUrl: item.videoUrl,
@@ -248,7 +254,7 @@ export function ShowcaseVideosAdminPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <h2 className="truncate text-sm font-semibold text-neutral-100">{item.title || "Untitled video"}</h2>
-                    <p className="mt-1 text-xs text-neutral-400">{item.placement} · {item.status} · Order {item.sortOrder}</p>
+                    <p className="mt-1 text-xs text-neutral-400">{item.pageKey} · {item.status} · Order {item.sortOrder}</p>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <Button type="button" variant="ghost" size="icon" onClick={() => openEdit(item)} aria-label="Edit showcase video"><Pencil className="size-4" /></Button>
@@ -272,14 +278,14 @@ export function ShowcaseVideosAdminPage() {
               Admin title
               <input className={inputClassName} maxLength={120} value={form.title ?? ""} onChange={event => setForm(current => ({ ...current, title: event.target.value }))} />
             </label>
-            {editingId && form.placement === "home" ? (
-              <label className="block space-y-1.5 text-sm text-neutral-300">Legacy showcase placement
-                <select className={inputClassName} value={form.placement} onChange={event => setForm(current => ({ ...current, placement: event.target.value as FormState["placement"] }))}>
-                  <option value="home">Marketing home showcase</option><option value="workspace">Workspace Examples</option>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <label className="block space-y-1.5 text-sm text-neutral-300">Page
+                <select className={inputClassName} value={form.pageKey} onChange={event => setForm(current => ({ ...current, pageKey: event.target.value as FormState["pageKey"] }))}>
+                  <option value="home">Home</option>
+                  <option value="video-extend">Video Extend</option>
+                  <option value="music-video">Music Video</option>
                 </select>
               </label>
-            ) : null}
-            <div className="grid gap-4 sm:grid-cols-2">
               <label className="block space-y-1.5 text-sm text-neutral-300">Status
                 <select className={inputClassName} value={form.status} onChange={event => setForm(current => ({ ...current, status: event.target.value as FormState["status"] }))}>
                   <option value="draft">Draft</option><option value="active">Active</option><option value="hidden">Hidden</option>

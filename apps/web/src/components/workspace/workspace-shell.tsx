@@ -40,7 +40,8 @@ export function WorkspaceShell({
   const isHomeLanding = pathname === buildWorkspacePath("/", locale);
   const isStudioRoute = !isHomeLanding
     && /\/(music-video|video-extend)(?:\/|$)/.test(pathname ?? "");
-  const showcaseItems = useShowcaseVideos("workspace", isStudioRoute);
+  const studioPageKey = pathname?.includes('/music-video') ? 'music-video' : 'video-extend';
+  const showcaseItems = useShowcaseVideos("workspace", studioPageKey, isStudioRoute);
 
   return (
     <div className="workspace-theme flex h-[100dvh] flex-row overflow-hidden bg-workspace text-neutral-50">

@@ -270,7 +270,8 @@
           "videoAlt": "Featured video",
           "demoSegment": {
             "original": "Original",
-            "extended": "+ Extended"
+            "extended": "Extended",
+            "extendedCaption": "+ Extended"
           }
         },
         "tasks": {
@@ -3079,7 +3080,7 @@
           "items": [
             {
               "title": "Product Videos & Commercials",
-              "description": "A product shot rarely runs long enough for a voiceover, a price, and a call to action. Extend the clip by 5 or 10 seconds and you get the breathing room without booking another shoot. Keep the prompt simple: a slow rotation, a light sweep, steam rising off a cup.",
+              "description": "An AI Video Extender can give a product shot enough time for a voiceover, a price, and a call to action. Extend the clip by 5 or 10 seconds and you get the breathing room without booking another shoot. Keep the prompt simple: a slow rotation, a light sweep, steam rising off a cup.",
               "videoAlt": "Original product clip next to the extended version"
             },
             {
@@ -3089,7 +3090,7 @@
             },
             {
               "title": "Cinematic Footage",
-              "description": "Sometimes the scene is right and the cut is too early. Maybe the actor turned a beat late, or the camera stopped before the payoff. Extending lets the shot carry past its original ending, so you can test an edit before deciding whether a reshoot is worth the money.",
+              "description": "Sometimes the scene is right and the cut is too early. Maybe the actor turned a beat late, or the camera stopped before the payoff. An AI Video Extender lets the shot continue past its original ending, so you can test an edit before deciding whether a reshoot is worth the money.",
               "videoAlt": "Film-style shot continuing past its last frame"
             },
             {
@@ -3104,32 +3105,24 @@
           }
         },
         "keyFeatures": {
-          "title": "Why Use Reeloop to Extend Videos?",
-          "description": "Continue the scene, guide what happens next, and choose the model and settings that fit your video.",
+          "title": "What You Can Control",
+          "description": "Guide the next part of your video while keeping the original motion and style in mind.",
           "items": [
             {
               "title": "Continue from the Final Frame",
-              "description": "Upload a clip and the model will continue the scene from its final frame, rather than looping or slowing down the existing footage."
+              "description": "Start from the last frame and continue the scene without looping or slowing down the original footage."
             },
             {
-              "title": "Carry Motion into the Next Scene",
-              "description": "The model uses the movement in your clip to shape what happens next, helping the continuation feel like a natural part of the shot."
+              "title": "Keep the Motion Going",
+              "description": "The model uses the movement, camera direction, and subject motion in your clip to shape the continuation."
             },
             {
               "title": "Guide the Continuation with a Prompt",
-              "description": "Add a prompt to describe what should happen next, or leave it blank to let the model continue the scene."
+              "description": "Use a short prompt to guide the next action, or leave it blank when you want a more natural continuation."
             },
             {
-              "title": "Choose How Much to Add",
-              "description": "Extension lengths vary by model. Seedance 2.5 offers 5 to 30 seconds, HappyWan Prime offers 5 to 45 seconds, and Grok Imagine Video adds 2 to 10 seconds."
-            },
-            {
-              "title": "Choose the Output Resolution",
-              "description": "Resolution options vary by model, from 480p to 1080p or the source resolution. The credit cost is shown before you create the video."
-            },
-            {
-              "title": "Add Synchronized Audio",
-              "description": "Seedance 2.5 and HappyWan Prime can generate audio with the continuation. Enable audio when choosing either model."
+              "title": "Generate Audio with Supported Models",
+              "description": "Seedance 2.5 and HappyWan Prime can generate synchronized audio with the extended footage."
             }
           ]
         },
@@ -3139,15 +3132,15 @@
           "steps": [
             {
               "title": "Upload Your Video",
-              "description": "Drop in an MP4, WebM, or MOV file up to 100 MB. Seedance 2.5 accepts sources up to 30 seconds. Gemini Omni 1.2 Flash accepts up to 15 seconds. You can open the page and try the settings before you sign in, and your video stays put while you do."
+              "description": "Upload an MP4, WebM, or MOV file up to 100 MB to use the AI Video Extender. You can review the settings before signing in."
             },
             {
               "title": "Describe What Happens Next",
-              "description": "Pick a model, choose how many seconds to add, and set the resolution. Then write a short prompt if you want control over the next moment. Skip it if you'd rather let the model decide."
+              "description": "Choose a model, extension length, and resolution. Add a short prompt to guide the next moment, or leave it blank."
             },
             {
               "title": "Generate and Download",
-              "description": "Hit Create. The finished video shows up in My Creations, where you can preview it and download it. Generation isn't instant, so give it a few minutes."
+              "description": "Click Create. When your video is ready, preview it or download it from My Creations."
             }
           ]
         },
@@ -3182,24 +3175,26 @@
           }
         },
         "bestVideos": {
-          "title": "Which Videos Work Best for Extension?",
-          "description": "Some clips are easier to extend than others. These tips can help you get better results and make the most of your credits.",
+          "title": "What Videos Work Best with AI Extension?",
+          "description": "The best results come from clear, continuous shots with motion that can naturally continue.",
           "works": {
-            "title": "Footage That Extends Well",
+            "title": "Videos That Extend Well",
             "items": [
-              "Steady camera movement, such as a slow pan or push",
-              "A clear, well-lit subject performing one distinct action",
-              "Natural movement, such as waves, clouds, or smoke",
-              "Product shots against a simple background"
+              "One continuous shot with no cuts",
+              "A clear subject with steady movement",
+              "A visible action that can naturally continue",
+              "Good lighting and a simple background",
+              "A final frame with the subject still in view"
             ]
           },
           "problems": {
-            "title": "Footage That Can Cause Problems",
+            "title": "Videos That May Affect Results",
             "items": [
-              "Fast cuts or multiple scenes in one clip",
-              "Busy frames with many moving elements",
-              "Close-ups of hands, faces, or on-screen text",
-              "Dark or heavily compressed footage"
+              "Fast cuts or multiple scenes",
+              "Several subjects moving in different directions",
+              "Heavy camera shake or sudden zooms",
+              "Busy backgrounds, small text, or complex hand movements",
+              "Dark, blurry, or heavily compressed footage"
             ]
           },
           "prep": {
@@ -3207,12 +3202,11 @@
             "items": [
               "Trim your video to one continuous shot.",
               "Choose an ending with clear, ongoing motion.",
-              "Check your video against the selected model's limits: up to 30 seconds for Seedance 2.5, 45 seconds for HappyWan Prime, and 15 seconds for Grok Imagine Video.",
-              "Start with a short extension and review the result before adding more."
+              "Start with a short extension.",
+              "Use a prompt to describe the next action when needed."
             ]
           },
-          "videoAlt": "A clean extension next to one that drifted, with a note on why",
-          "footnote": "Results may vary. If an extension doesn’t look right, try a shorter duration or refine your prompt."
+          "videoAlt": "A comparison of video footage that extends naturally and footage that produces an inconsistent result"
         },
         "settings": {
           "title": "Compare Video Extension Models",
@@ -3250,42 +3244,41 @@
                   "Yes"
                 ]
               }
-            ],
-            "footnote": "Shorter extension lengths are available in the tool. This table shows the maximum for each model."
+            ]
           }
         },
         "faq": {
           "title": "FAQs",
           "items": [
             {
-              "question": "Can I try the extender before signing in?",
-              "answer": "Yes. You can upload a video and explore the available settings before signing in. When you select Create, your video and settings are saved while you sign in."
+              "question": "Can I try video extension before signing in?",
+              "answer": "Yes. You can upload a video and review the available settings before signing in. When you click Create, your video and settings are saved while you sign in. Creating an account is free, and eligible new accounts may receive welcome credits."
             },
             {
-              "question": "Can I generate a video for free?",
-              "answer": "Creating an account is free and doesn’t require a credit card. Eligible new accounts may receive welcome credits. Each extension uses credits, and the cost is shown before you submit."
-            },
-            {
-              "question": "What video files can I upload?",
-              "answer": "Videos can be up to 100 MB. Seedance 2.5 and HappyWan Prime accept MP4, WebM, and MOV files. Grok Imagine Video accepts MP4 only. Source length limits vary by model: 30 seconds for Seedance, 45 seconds for HappyWan, and 2 to 15 seconds for Grok."
+              "question": "What video files and lengths are supported?",
+              "answer": "Videos can be up to 100 MB. Seedance 2.5 and HappyWan Prime support MP4, WebM, and MOV files. Grok Imagine Video supports MP4 only. Source length limits depend on the model: up to 30 seconds for Seedance, 45 seconds for HappyWan, and 2 to 15 seconds for Grok."
             },
             {
               "question": "Which model should I choose?",
-              "answer": "HappyWan Prime supports the longest extensions, up to 45 seconds, and resolutions up to 1080p. Seedance 2.5 supports native audio and extensions up to 30 seconds. Grok Imagine Video returns the complete extended video at the source resolution. Both Seedance and HappyWan support native audio."
+              "answer": "Choose HappyWan Prime for the longest extensions and up to 1080p output. Choose Seedance 2.5 for extensions up to 30 seconds with native audio. Grok Imagine Video returns the original video with the generated continuation at the source resolution."
             },
             {
-              "question": "How much does an extension cost?",
-              "answer": "The cost depends on the model, extension length, and resolution. For some models, source video length also affects the cost. You’ll see the total credit cost before you submit."
+              "question": "How many credits does an extension use?",
+              "answer": "The cost depends on the model, extension length, and output resolution. For some models, the source video length also affects the cost. You will see the exact credit cost before you submit."
+            },
+            {
+              "question": "What happens if my video cannot be generated?",
+              "answer": "If a generation fails, the credits used for that video are returned to your account automatically. You can try again with a different model, a shorter extension, or a clearer source video."
             },
             {
               "question": "Can I extend a video more than once?",
-              "answer": "Yes. Download the result and upload it as a new source if it meets the selected model’s limits. Repeated extensions can reduce visual consistency, so review each result before continuing."
+              "answer": "Yes. Download the result and upload it as a new source if it meets the selected model's limits. Each additional extension uses credits, and repeated extensions may reduce visual consistency."
             }
           ]
         },
         "closing": {
           "title": "Ready to Extend a Video?",
-          "description": "Upload a clip and choose how you want the scene to continue. Create a free account to get started.",
+          "description": "Upload a clip and use the AI Video Extender to choose how you want the scene to continue. Create a free account to get started.",
           "cta": "Extend a video"
         }
       }

@@ -9,6 +9,25 @@ export const runtime = 'nodejs'
 
 type RouteContext = { params: Promise<{ id: string }> }
 
+export async function PATCH(request: NextRequest, context: RouteContext) {
+  if (!await requireAdminSession(request.headers)) return NextResponse.json({ ok: false }, { status: 401 })
+  const { id } = await context.params
+  const body = await request.json().catch(() => null) as { name?: unknown } | null
+  if (!body || typeof body.name !== 'string') {
+    return NextResponse.json({ ok: false, error: 'invalid_name' }, { status: 400 })
+  }
+  const name = body.name.trim()
+  if (name.length < 1 || name.length > 120) {
+    return NextResponse.json({ ok: false, error: 'invalid_name' }, { status: 400 })
+  }
+  const [item] = await db.update(marketingMedia)
+    .set({ name, updatedAt: new Date() })
+    .where(eq(marketingMedia.id, id))
+    .returning()
+  if (!item) return NextResponse.json({ ok: false }, { status: 404 })
+  return NextResponse.json({ ok: true, item }, { headers: { 'Cache-Control': 'no-store' } })
+}
+
 export async function DELETE(request: NextRequest, context: RouteContext) {
   if (!await requireAdminSession(request.headers)) return NextResponse.json({ ok: false }, { status: 401 })
   const { id } = await context.params

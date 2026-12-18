@@ -344,6 +344,7 @@ export function CancelSubscriptionModal({
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[500px] bg-card border-border text-foreground shadow-2xl [&>button]:text-muted-foreground [&>button]:hover:text-foreground [&>button]:cursor-pointer rounded-3xl">
+        <DialogTitle className="sr-only">{dict?.benefits.title}</DialogTitle>
         {step === "benefits" && renderBenefitsStep()}
         {step === "survey" && renderSurveyStep()}
         {step === "confirm" && renderConfirmStep()}

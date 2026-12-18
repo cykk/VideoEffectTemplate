@@ -26,6 +26,8 @@ export type WorkspaceNavLinkConfig = {
   icon: LucideIcon;
   path: string;
   badge?: WorkspaceNavBadge;
+  /** 为 true 时不在侧栏展示（配置保留，便于恢复） */
+  hidden?: boolean;
 };
 
 export type WorkspaceNavGroupConfig = {
@@ -36,6 +38,8 @@ export type WorkspaceNavGroupConfig = {
   badge?: WorkspaceNavBadge;
   defaultPath?: string;
   children: WorkspaceNavChildConfig[];
+  /** 为 true 时不在侧栏展示（配置保留，便于恢复） */
+  hidden?: boolean;
 };
 
 export type WorkspaceNavConfig = WorkspaceNavLinkConfig | WorkspaceNavGroupConfig;
@@ -48,6 +52,7 @@ export const WORKSPACE_NAV: WorkspaceNavConfig[] = [
     labelKey: "aiVideo",
     icon: Clapperboard,
     badge: "dot",
+    hidden: true,
     children: [
       { id: "ai-head-swap", labelKey: "aiHeadSwap", icon: UserRound, placeholder: true },
       { id: "ai-body-swap", labelKey: "aiBodySwap", icon: Accessibility, placeholder: true },
@@ -56,3 +61,7 @@ export const WORKSPACE_NAV: WorkspaceNavConfig[] = [
   { type: "link", id: "creations", labelKey: "myCreations", icon: LayoutGrid, path: "/creations" },
   { type: "link", id: "pricing", labelKey: "pricing", icon: CreditCard, path: "/pricing" },
 ];
+
+export function visibleWorkspaceNavItems(): WorkspaceNavConfig[] {
+  return WORKSPACE_NAV.filter(item => !item.hidden);
+}

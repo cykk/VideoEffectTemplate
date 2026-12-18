@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export interface StudioDemoVideoSegmentLabels {
   original: string;
   extended: string;
+  extendedCaption: string;
 }
 
 interface StudioDemoVideoProps {
@@ -30,11 +31,18 @@ export function StudioDemoVideo({ video, poster, label, segmentLabels }: StudioD
   const ref = useRef<HTMLVideoElement>(null);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [phase, setPhase] = useState<DemoPhase>("original");
+  const [progress, setProgress] = useState(0);
 
-  const syncPhaseFromVideo = useCallback(() => {
+  const syncFromVideo = useCallback(() => {
     const element = ref.current;
     if (!element) return;
-    setPhase(resolvePhase(element.currentTime, element.duration));
+    const { currentTime, duration } = element;
+    setPhase(resolvePhase(currentTime, duration));
+    if (Number.isFinite(duration) && duration > 0) {
+      setProgress(Math.min(1, Math.max(0, currentTime / duration)));
+    } else {
+      setProgress(0);
+    }
   }, []);
 
   useEffect(() => {
@@ -80,9 +88,9 @@ export function StudioDemoVideo({ video, poster, label, segmentLabels }: StudioD
           controls={reducedMotion}
           preload="metadata"
           aria-label={label}
-          onLoadedMetadata={syncPhaseFromVideo}
-          onTimeUpdate={syncPhaseFromVideo}
-          onSeeked={syncPhaseFromVideo}
+          onLoadedMetadata={syncFromVideo}
+          onTimeUpdate={syncFromVideo}
+          onSeeked={syncFromVideo}
         />
         <span
           className="absolute left-3 top-3 rounded-md bg-black/55 px-2.5 py-1 text-xs font-medium text-white"
@@ -93,18 +101,20 @@ export function StudioDemoVideo({ video, poster, label, segmentLabels }: StudioD
       </div>
 
       <div className="px-3 pb-3 pt-2">
-        <div
-          className="flex h-1 w-full overflow-hidden rounded-full"
-          role="presentation"
-          aria-hidden="true"
-        >
-          <span className="h-full w-1/2 bg-neutral-500" />
-          <span className="h-full w-1/2 bg-primary" />
+        <div className="relative w-full" role="presentation" aria-hidden="true">
+          <div className="flex h-1 w-full overflow-hidden rounded-full">
+            <span className="h-full w-1/2 bg-neutral-500" />
+            <span className="h-full w-1/2 bg-primary" />
+          </div>
+          <span
+            className="pointer-events-none absolute top-1/2 h-2 w-0.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_3px_rgba(0,0,0,0.4)]"
+            style={{ left: `${progress * 100}%` }}
+          />
         </div>
         <div className="relative mt-2 h-4 text-xs">
           <span className="text-neutral-400">{segmentLabels.original}</span>
-          <span className="absolute left-1/2 -translate-x-1/2 font-medium text-primary">
-            {segmentLabels.extended}
+          <span className="absolute left-1/2 font-medium text-primary">
+            {segmentLabels.extendedCaption}
           </span>
         </div>
       </div>
