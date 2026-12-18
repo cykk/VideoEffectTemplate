@@ -19,6 +19,15 @@ import { apiFetch } from "@markless/shared/src/lib/http/client";
 import { cn } from "@markless/shared/src/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -110,6 +119,13 @@ function isLargeAsset(item: MarketingMediaAsset) {
   return item.fileSizeBytes > SOFT_SIZE_BYTES;
 }
 
+function truncateMiddle(text: string, maxLength = 56) {
+  if (text.length <= maxLength) return text;
+  const head = Math.ceil((maxLength - 1) / 2);
+  const tail = Math.floor((maxLength - 1) / 2);
+  return `${text.slice(0, head)}…${text.slice(-tail)}`;
+}
+
 export function MarketingMediaAdminPage() {
   const [nameDraft, setNameDraft] = useState("");
   const [name, setName] = useState("");
@@ -130,6 +146,10 @@ export function MarketingMediaAdminPage() {
   const [editItem, setEditItem] = useState<MarketingMediaAsset | null>(null);
   const [editName, setEditName] = useState("");
   const [savingEditName, setSavingEditName] = useState(false);
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<MarketingMediaAsset | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const listQuery = useMemo(() => {
     const params = new URLSearchParams({
@@ -286,20 +306,41 @@ export function MarketingMediaAdminPage() {
     }
   }
 
-  async function remove(item: MarketingMediaAsset) {
-    const confirmed = window.confirm(
-      `Delete “${item.name}”? Any page using this video or poster URL will stop displaying it.`,
-    );
-    if (!confirmed) return;
-    const response = await apiFetch(`/api/admin/marketing-media/${encodeURIComponent(item.id)}`, { method: "DELETE" });
-    if (!response.ok) {
-      toast.error("Could not delete this marketing media asset.");
-      return;
+  function openDeleteDialog(item: MarketingMediaAsset) {
+    setPendingDelete(item);
+    setDeleting(false);
+    setDeleteDialogOpen(true);
+  }
+
+  function changeDeleteDialogOpen(open: boolean) {
+    if (!open && deleting) return;
+    setDeleteDialogOpen(open);
+    if (!open) {
+      window.setTimeout(() => {
+        setPendingDelete(null);
+        setDeleting(false);
+      }, 200);
     }
-    if (detailItem?.id === item.id) changeDetailDialogOpen(false);
-    if (items.length <= 1 && page > 1) setPage(current => current - 1);
-    else await reload();
-    toast.success("Marketing media deleted.");
+  }
+
+  async function confirmDelete() {
+    if (!pendingDelete || deleting) return;
+    const item = pendingDelete;
+    setDeleting(true);
+    try {
+      const response = await apiFetch(`/api/admin/marketing-media/${encodeURIComponent(item.id)}`, { method: "DELETE" });
+      if (!response.ok) {
+        toast.error("Could not delete this marketing media asset.");
+        return;
+      }
+      changeDeleteDialogOpen(false);
+      if (detailItem?.id === item.id) changeDetailDialogOpen(false);
+      if (items.length <= 1 && page > 1) setPage(current => current - 1);
+      else await reload();
+      toast.success("Marketing media deleted.");
+    } finally {
+      setDeleting(false);
+    }
   }
 
   function renderCopyMenu(item: MarketingMediaAsset, triggerLabel: string) {
@@ -329,7 +370,7 @@ export function MarketingMediaAdminPage() {
           <Pencil className="size-4" aria-hidden="true" />
         </Button>
         {renderCopyMenu(item, `Copy URLs for ${item.name}`)}
-        <Button type="button" variant="ghost" size="icon" onClick={() => void remove(item)} aria-label={`Delete ${item.name}`}>
+        <Button type="button" variant="ghost" size="icon" onClick={() => openDeleteDialog(item)} aria-label={`Delete ${item.name}`}>
           <Trash2 className="size-4" aria-hidden="true" />
         </Button>
       </div>
@@ -510,6 +551,52 @@ export function MarketingMediaAdminPage() {
           </div>
         </div>
       )}
+
+      <AlertDialog open={deleteDialogOpen} onOpenChange={changeDeleteDialogOpen}>
+        {deleteDialogOpen && pendingDelete ? (
+          <AlertDialogContent className="max-w-md border-studio-border bg-studio-card text-neutral-50">
+            <AlertDialogHeader>
+              <AlertDialogTitle>Delete “{pendingDelete.name}”?</AlertDialogTitle>
+              <AlertDialogDescription asChild>
+                <div className="space-y-4 text-sm text-neutral-400">
+                  <p>
+                    This removes the asset from the library and deletes the public video and poster files. Any page or
+                    config still pointing at these URLs will show broken media until you update them.
+                  </p>
+                  <div className="flex gap-3 rounded-lg border border-studio-border bg-studio-black/50 p-3">
+                    <Image
+                      src={pendingDelete.posterUrl}
+                      alt=""
+                      width={96}
+                      height={54}
+                      unoptimized
+                      className="aspect-video w-24 shrink-0 rounded-md border border-white/10 object-cover"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1.5 text-left">
+                      <p className="truncate text-sm font-medium text-neutral-100">{pendingDelete.name}</p>
+                      <p className="text-xs text-neutral-400">{formatSpec(pendingDelete)}</p>
+                      <p className="font-mono text-xs text-neutral-500" title={pendingDelete.videoUrl}>
+                        {truncateMiddle(pendingDelete.videoUrl)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+              <Button
+                type="button"
+                disabled={deleting}
+                className="bg-red-600 text-white hover:bg-red-500"
+                onClick={() => void confirmDelete()}
+              >
+                {deleting ? "Deleting…" : "Delete"}
+              </Button>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        ) : null}
+      </AlertDialog>
 
       <Dialog open={editDialogOpen} onOpenChange={changeEditDialogOpen}>
         {editDialogOpen && editItem ? (

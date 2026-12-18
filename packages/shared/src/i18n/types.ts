@@ -2564,11 +2564,13 @@ export interface VideoExtendHomeDictionary {
             items: Array<{ title: string; description: string; videoAlt: string }>;
             labels: { before: string; after: string };
         };
-        keyFeatures: { title: string; description: string; items: Array<{ title: string; description: string }> };
-        howItWorks: { title: string; description: string; steps: Array<{ title: string; description: string }> };
+        keyFeatures: { title: string; description: string; items: Array<{ title: string; description: string; videoAlt: string }>; cta: string };
+        howItWorks: { title: string; description: string; steps: Array<{ title: string; description: string }>; cta: string };
         promptExamples: {
             title: string;
             description: string;
+            copy: string;
+            copied: string;
             items: Array<{ title: string; prompt: string; description: string }>;
             formula: { label: string; text: string };
         };
@@ -2589,6 +2591,7 @@ export interface VideoExtendHomeDictionary {
                 columns: string[];
                 rows: Array<{ label: string; values: string[] }>;
             };
+            cta: string;
         };
         faq: { title: string; items: FAQItem[] };
         closing: { title: string; description: string; cta: string };

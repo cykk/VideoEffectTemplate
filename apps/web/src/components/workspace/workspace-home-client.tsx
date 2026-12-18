@@ -64,8 +64,8 @@ export function WorkspaceHomeClient({
           cardDictionary={fullDictionary.tools.imageToVideo.interface.tasksPanel.card}
           templateVideos={variant === "landing"
             ? [{
-                video: MARKETING_MEDIA.home.featuredDemo.videoUrl,
-                poster: MARKETING_MEDIA.home.featuredDemo.posterUrl,
+                video: MARKETING_MEDIA.videoExtendHome.workspaceFeaturedDemo.videoUrl,
+                poster: MARKETING_MEDIA.videoExtendHome.workspaceFeaturedDemo.posterUrl,
                 label: studioDictionary.templates.videoAlt,
               }]
             : showcaseItems.map((item, index) => ({

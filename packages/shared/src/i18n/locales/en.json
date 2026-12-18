@@ -2956,7 +2956,7 @@
     "videoExtendHome": {
       "metadata": {
         "title": "AI Video Extender: Make Videos Longer | Reeloop",
-        "description": "Extend videos with Reeloop's AI video extender. Upload MP4, WebM, or MOV clips and generate up to 30 seconds of new footage. Try it free, no card required.",
+        "description": "Extend videos with Reeloop's AI Video Extender. Upload MP4, WebM, or MOV clips and generate up to 30 seconds of new footage. Try it free, no card required.",
         "openGraph": {
           "description": "Extend videos with Reeloop's AI video extender. Upload MP4, WebM, or MOV clips and generate up to 30 seconds of new footage. Try it free, no card required."
         }
@@ -3076,7 +3076,7 @@
         "startAnchorLabel": "Back to the extender",
         "useCases": {
           "title": "What Can You Make with an AI Video Extender?",
-          "description": "Extend product videos, social clips, cinematic shots, or AI-generated footage to give each scene more room to play out.",
+          "description": "Use an AI Video Extender to give product videos, social clips, cinematic shots, and AI-generated footage more room to play out.",
           "items": [
             {
               "title": "Product Videos & Commercials",
@@ -3085,7 +3085,7 @@
             },
             {
               "title": "Social Media Videos",
-              "description": "Reels, Shorts, and TikToks live or die on pacing. If your clip is three seconds shy of the length you need, extend it instead of re-recording. It's also a quick way to turn one good take into a longer loop for a background visual.",
+              "description": "An AI Video Extender can help Reels, Shorts, and TikToks reach the right length without re-recording. If your clip is three seconds short, extend it into a longer loop or background visual.",
               "videoAlt": "Vertical social clip, before and after"
             },
             {
@@ -3095,7 +3095,7 @@
             },
             {
               "title": "AI-Generated Videos",
-              "description": "Generated clips often come out short. Feed one back into the extender and keep building the scene, one segment at a time. It's a practical way to grow a five-second generation into something you can actually cut with.",
+              "description": "Generated clips often come out short. Feed one back into the AI Video Extender and keep building the scene, one segment at a time. It's a practical way to grow a five-second generation into something you can actually cut with.",
               "videoAlt": "Generated clip extended into a longer sequence"
             }
           ],
@@ -3105,26 +3105,31 @@
           }
         },
         "keyFeatures": {
-          "title": "What You Can Control",
-          "description": "Guide the next part of your video while keeping the original motion and style in mind.",
+          "title": "Key Features of the AI Video Extender",
+          "description": "Continue from your video's final frame, guide what happens next, and keep the new footage connected to the original scene.",
           "items": [
             {
               "title": "Continue from the Final Frame",
-              "description": "Start from the last frame and continue the scene without looping or slowing down the original footage."
+              "description": "The AI Video Extender picks up directly from the last frame of your clip instead of stretching, freezing, or looping old footage. New frames match the subject, lighting, and setting at the end of your video, so the extra seconds feel like part of the same shot.",
+              "videoAlt": "Video scene continuing seamlessly from its final frame"
             },
             {
-              "title": "Keep the Motion Going",
-              "description": "The model uses the movement, camera direction, and subject motion in your clip to shape the continuation."
+              "title": "Carry Motion into the Continuation",
+              "description": "Rather than treating the ending as a still image, the extension follows the movement already happening in your clip. Camera pushes, pans, and subject speed carry forward at a steady pace, helping the shot keep moving instead of stalling right after the cut.",
+              "videoAlt": "Video clip carrying camera and subject motion into the extended footage"
             },
             {
-              "title": "Guide the Continuation with a Prompt",
-              "description": "Use a short prompt to guide the next action, or leave it blank when you want a more natural continuation."
+              "title": "Guide the Next Moment with a Prompt",
+              "description": "You do not need a long prompt to steer the continuation. A short line describing the next action, camera shift, or change in mood is enough. If you only want the current motion to play out a little longer, leave it blank.",
+              "videoAlt": "Extended video clip guided by a short continuation prompt"
             },
             {
               "title": "Generate Audio with Supported Models",
-              "description": "Seedance 2.5 and HappyWan Prime can generate synchronized audio with the extended footage."
+              "description": "Extending a clip with video alone often leaves an awkward silent gap at the end. Supported models can generate synchronized audio alongside the new footage, carrying ambient sound and on-screen action forward so you do not have to patch the audio track separately.",
+              "videoAlt": "Extended video clip playing with synchronized generated audio"
             }
-          ]
+          ],
+          "cta": "Extend Your Video Now"
         },
         "howItWorks": {
           "title": "How to Extend a Video With AI",
@@ -3142,11 +3147,14 @@
               "title": "Generate and Download",
               "description": "Click Create. When your video is ready, preview it or download it from My Creations."
             }
-          ]
+          ],
+          "cta": "Try Extending a Video"
         },
         "promptExamples": {
           "title": "Video Extension Prompt Examples",
-          "description": "Use these prompts as a starting point. Describe one clear action, and include camera movement when it matters.",
+          "description": "Use these AI Video Extender prompts as a starting point. Describe one clear action, and include camera movement when it matters.",
+          "copy": "Copy",
+          "copied": "Copied",
           "items": [
             {
               "title": "Camera Movement",
@@ -3176,7 +3184,7 @@
         },
         "bestVideos": {
           "title": "What Videos Work Best with AI Extension?",
-          "description": "The best results come from clear, continuous shots with motion that can naturally continue.",
+          "description": "An AI Video Extender works best with clear, continuous shots and motion that can naturally continue.",
           "works": {
             "title": "Videos That Extend Well",
             "items": [
@@ -3210,7 +3218,7 @@
         },
         "settings": {
           "title": "Compare Video Extension Models",
-          "description": "Compare maximum extension lengths, highest resolutions, and native audio support across models.",
+          "description": "Compare maximum extension lengths, highest resolutions, and native audio support across the models available in our AI Video Extender.",
           "table": {
             "caption": "Maximum extension length, resolution, and native audio support by model",
             "featureHeader": "Model",
@@ -3245,13 +3253,14 @@
                 ]
               }
             ]
-          }
+          },
+          "cta": "Try These Models Now"
         },
         "faq": {
           "title": "FAQs",
           "items": [
             {
-              "question": "Can I try video extension before signing in?",
+              "question": "Can I try the AI video extender free before signing in?",
               "answer": "Yes. You can upload a video and review the available settings before signing in. When you click Create, your video and settings are saved while you sign in. Creating an account is free, and eligible new accounts may receive welcome credits."
             },
             {
@@ -3272,7 +3281,7 @@
             },
             {
               "question": "Can I extend a video more than once?",
-              "answer": "Yes. Download the result and upload it as a new source if it meets the selected model's limits. Each additional extension uses credits, and repeated extensions may reduce visual consistency."
+              "answer": "Yes. Download the result and upload it back into the AI Video Extender as a new source if it meets the selected model's limits. Each additional extension uses credits, and repeated extensions may reduce visual consistency."
             }
           ]
         },

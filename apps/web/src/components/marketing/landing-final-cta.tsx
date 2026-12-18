@@ -38,11 +38,15 @@ export function LandingFinalCta({
   return (
     <div
       className={cn(
-        "mx-auto max-w-4xl rounded-3xl border border-white/5 bg-panel px-6 py-10 text-center shadow-md sm:px-10 lg:px-12 lg:py-12",
+        "relative mx-auto max-w-4xl overflow-hidden rounded-3xl border border-white/10 bg-panel px-6 py-10 text-center shadow-xl shadow-black/30 sm:px-10 lg:px-12 lg:py-14",
         className,
       )}
     >
-      <div className="mx-auto max-w-2xl space-y-6">
+      <div
+        className="pointer-events-none absolute inset-x-0 -top-24 h-56 bg-[radial-gradient(ellipse_at_top,rgba(99,102,241,0.22),rgba(6,182,212,0.08)_45%,transparent_75%)]"
+        aria-hidden="true"
+      />
+      <div className="relative z-10 mx-auto max-w-2xl space-y-6">
         <div className="space-y-3">
           <h2
             id={headingId}
